@@ -24,6 +24,36 @@ subprojects {
     }
 }
 
+// The api submodule is pinned to an upstream commit. Apply the local fixes
+// before any module is compiled until they are released in Shizuku-API.
+def submodulePatches = [
+        'patches/RishConfig.java': 'api/rish/src/main/java/rikka/rish/RishConfig.java',
+        'patches/UserService.java': 'api/server-shared/src/main/java/rikka/shizuku/server/UserService.java',
+]
+
+tasks.register('applySubmodulePatches') {
+    doLast {
+        submodulePatches.each { source, target ->
+            def sourceFile = rootProject.file(source)
+            def targetFile = rootProject.file(target)
+            if (!sourceFile.exists()) {
+                throw new GradleException("Missing submodule patch: ${sourceFile}")
+            }
+            targetFile.parentFile.mkdirs()
+            copy {
+                from sourceFile
+                into targetFile.parentFile
+            }
+        }
+    }
+}
+
+subprojects {
+    tasks.matching { it.name == 'preBuild' }.configureEach {
+        dependsOn rootProject.tasks.named('applySubmodulePatches')
+    }
+}
+
 apply from: 'api/manifest.gradle'
 def gitCommitId = 'git rev-parse --short HEAD'.execute([], project.rootDir).text.trim()
 def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
