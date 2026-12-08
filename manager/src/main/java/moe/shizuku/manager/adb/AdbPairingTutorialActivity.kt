@@ -16,6 +16,7 @@ import androidx.core.view.isVisible
 import moe.shizuku.manager.AppConstants
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.databinding.AdbPairingTutorialActivityBinding
+import moe.shizuku.manager.home.AdbPairDialogFragment
 import rikka.compatibility.DeviceCompatibility
 
 @RequiresApi(Build.VERSION_CODES.R)
@@ -63,6 +64,13 @@ class AdbPairingTutorialActivity : AppBarActivity() {
                     context.startActivity(intent)
                 } catch (e: ActivityNotFoundException) {
                 }
+            }
+
+            // Fallback for ROMs where the pairing notification / RemoteInput does not work
+            // (for example MIUI or Android Go). The dialog can still pair when the system
+            // pairing dialog is visible in split screen.
+            pairInApp.setOnClickListener {
+                AdbPairDialogFragment().show(supportFragmentManager)
             }
         }
     }
