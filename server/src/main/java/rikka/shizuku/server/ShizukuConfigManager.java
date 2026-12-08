@@ -27,6 +27,7 @@ import kotlin.collections.ArraysKt;
 import rikka.hidden.compat.PackageManagerApis;
 import rikka.hidden.compat.PermissionManagerApis;
 import rikka.hidden.compat.UserManagerApis;
+import rikka.shizuku.server.api.PackageManagerCompat;
 import rikka.shizuku.server.ktx.HandlerKt;
 
 public class ShizukuConfigManager extends ConfigManager {
@@ -149,7 +150,7 @@ public class ShizukuConfigManager extends ConfigManager {
         }
 
         for (int userId : UserManagerApis.getUserIdsNoThrow()) {
-            for (PackageInfo pi : PackageManagerApis.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
+            for (PackageInfo pi : PackageManagerCompat.getInstalledPackages(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null
                         || pi.applicationInfo == null
                         || pi.requestedPermissions == null
@@ -169,7 +170,19 @@ public class ShizukuConfigManager extends ConfigManager {
                 List<String> packages = new ArrayList<>();
                 packages.add(pi.packageName);
 
-                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, allowed ? ConfigManager.FLAG_ALLOWED : 0);
+                // The runtime permission may not be granted (or may even be unreadable) on newer
+                // Android versions, but it must not override a decision that already exists in
+                // shizuku.json. Otherwise every server start would revoke all authorizations for
+                // clients that rely on the config flags (which is the normal case since v11).
+                ShizukuConfig.PackageEntry entry = findLocked(uid);
+                int values;
+                if (entry != null && (entry.flags & ConfigManager.MASK_PERMISSION) != 0) {
+                    values = entry.flags & ConfigManager.MASK_PERMISSION;
+                } else {
+                    values = allowed ? ConfigManager.FLAG_ALLOWED : 0;
+                }
+
+                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, values);
                 changed = true;
             }
         }
@@ -207,16 +220,18 @@ public class ShizukuConfigManager extends ConfigManager {
     }
 
     private void updateLocked(int uid, List<String> packages, int mask, int values) {
+        boolean changed = false;
         ShizukuConfig.PackageEntry entry = findLocked(uid);
         if (entry == null) {
             entry = new ShizukuConfig.PackageEntry(uid, mask & values);
             config.packages.add(entry);
+            changed = true;
         } else {
             int newValue = (entry.flags & ~mask) | (mask & values);
-            if (newValue == entry.flags) {
-                return;
+            if (newValue != entry.flags) {
+                entry.flags = newValue;
+                changed = true;
             }
-            entry.flags = newValue;
         }
         if (packages != null) {
             for (String packageName : packages) {
@@ -224,9 +239,12 @@ public class ShizukuConfigManager extends ConfigManager {
                     continue;
                 }
                 entry.packages.add(packageName);
+                changed = true;
             }
         }
-        scheduleWriteLocked();
+        if (changed) {
+            scheduleWriteLocked();
+        }
     }
 
     public void update(int uid, List<String> packages, int mask, int values) {
