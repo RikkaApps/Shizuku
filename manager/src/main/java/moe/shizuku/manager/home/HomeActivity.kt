@@ -74,6 +74,11 @@ abstract class HomeActivity : AppBarActivity() {
     override fun onResume() {
         super.onResume()
         checkServerStatus()
+        if (Shizuku.pingBinder()) {
+            // The count is not refreshed by the binder listeners when a permission is granted
+            // from the in-app confirmation dialog (no binder event happens in that case).
+            appsModel.load(onlyCount = true)
+        }
     }
 
     private fun checkServerStatus() {

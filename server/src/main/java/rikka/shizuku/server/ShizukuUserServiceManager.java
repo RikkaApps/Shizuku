@@ -21,6 +21,10 @@ public class ShizukuUserServiceManager extends UserServiceManager {
 
     public ShizukuUserServiceManager() {
         super();
+
+        // The previous server has already been killed by the starter at this point. Any helper
+        // process that is still alive is an orphan of the old server and will never be reaped.
+        UserServiceProcess.killOrphans();
     }
 
     @Override
@@ -79,5 +83,10 @@ public class ShizukuUserServiceManager extends UserServiceManager {
             ApkChangedObservers.stop(listener);
             apkChangedListeners.remove(record);
         }
+
+        // destroy() only talks to the client's service binder, it does not stop the app_process
+        // helper. Kill the helper explicitly so a client death / unbind / server restart cannot
+        // leave it running forever.
+        UserServiceProcess.killByToken(record.token);
     }
 }

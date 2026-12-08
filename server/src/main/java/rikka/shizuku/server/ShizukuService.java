@@ -53,6 +53,7 @@ import rikka.parcelablelist.ParcelableListSlice;
 import rikka.rish.RishConfig;
 import rikka.shizuku.ShizukuApiConstants;
 import rikka.shizuku.server.api.IContentProviderUtils;
+import rikka.shizuku.server.api.PackageManagerCompat;
 import rikka.shizuku.server.util.HandlerUtil;
 import rikka.shizuku.server.util.UserHandleCompat;
 
@@ -88,6 +89,32 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private final ShizukuClientManager clientManager;
     private final ShizukuConfigManager configManager;
     private final int managerAppId;
+    private final String managerSourceDir;
+
+    private final Runnable managerCheck = new Runnable() {
+        @Override
+        public void run() {
+            ApplicationInfo current = getManagerApplicationInfo();
+            if (current == null) {
+                LOGGER.w("manager app is uninstalled in user 0, exiting...");
+                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+                return;
+            }
+
+            if (!Objects.equals(managerSourceDir, current.sourceDir)) {
+                // The manager APK was updated/reinstalled. This process is still running code
+                // loaded from the old APK, and the old APK directory may not be deleted while
+                // this process holds it (so ApkChangedObservers does not always fire). Exit so
+                // the next start loads the new version.
+                LOGGER.i("manager app changed (%s -> %s), exiting to load the new version...",
+                        managerSourceDir, current.sourceDir);
+                System.exit(0);
+                return;
+            }
+
+            mainHandler.postDelayed(this, 5000);
+        }
+    };
 
     public ShizukuService() {
         super();
@@ -108,6 +135,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         assert ai != null;
         managerAppId = ai.uid;
+        managerSourceDir = ai.sourceDir;
 
         configManager = getConfigManager();
         clientManager = getClientManager();
@@ -116,6 +144,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             if (getManagerApplicationInfo() == null) {
                 LOGGER.w("manager app is uninstalled in user 0, exiting...");
                 System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            } else {
+                // The manager APK was replaced (update/downgrade). This server was loaded from
+                // the old APK; keep running it would keep the old code and report the old
+                // version until the user happens to restart it. Exit so the next start loads
+                // the new code.
+                LOGGER.i("manager app changed, exiting to load the new version...");
+                System.exit(0);
             }
         });
 
@@ -125,6 +160,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             sendBinderToClient();
             sendBinderToManager();
         });
+        mainHandler.postDelayed(managerCheck, 5000);
     }
 
     @Override
@@ -277,6 +313,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 .putExtra("pid", callingPid)
                 .putExtra("requestCode", requestCode)
                 .putExtra("applicationInfo", ai);
+        // Let the manager close the dialog when the requesting client dies before the user
+        // answers. Without this the answer would be stored for a process that is already gone.
+        Bundle client = new Bundle();
+        client.putBinder("binder", clientRecord.client.asBinder());
+        intent.putExtra("client", client);
         ActivityManagerApis.startActivityNoThrow(intent, null, isWorkProfileUser ? 0 : userId);
     }
 
@@ -301,6 +342,18 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         List<String> packages = new ArrayList<>();
         if (records.isEmpty()) {
             LOGGER.w("dispatchPermissionConfirmationResult: no client for uid %d was found", requestUid);
+
+            // The requesting process is gone (for example rish exits after its handshake
+            // timeout). Do not persist an entry with an empty package list: getApplications()
+            // would hide it and ShizukuConfigManager removes it on the next server start.
+            // Fall back to the package of the uid when it is unambiguous; otherwise treat the
+            // answer as one-time so no unusable entry is written.
+            List<String> uidPackages = PackageManagerApis.getPackagesForUidNoThrow(requestUid);
+            if (uidPackages.size() == 1) {
+                packages.add(uidPackages.get(0));
+            } else {
+                onetime = true;
+            }
         } else {
             for (ClientRecord record : records) {
                 packages.add(record.packageName);
@@ -428,7 +481,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         }
 
         for (int user : users) {
-            for (PackageInfo pi : PackageManagerApis.getInstalledPackagesNoThrow(PackageManager.GET_META_DATA | PackageManager.GET_PERMISSIONS, user)) {
+            for (PackageInfo pi : PackageManagerCompat.getInstalledPackages(PackageManager.GET_META_DATA | PackageManager.GET_PERMISSIONS, user)) {
                 if (Objects.equals(MANAGER_APPLICATION_ID, pi.packageName)) continue;
                 if (pi.applicationInfo == null) continue;
 
@@ -477,7 +530,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     private static void sendBinderToClient(Binder binder, int userId) {
         try {
-            for (PackageInfo pi : PackageManagerApis.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
+            for (PackageInfo pi : PackageManagerCompat.getInstalledPackages(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null || pi.requestedPermissions == null)
                     continue;
 
