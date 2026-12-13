@@ -35,6 +35,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -295,15 +296,20 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return;
         }
 
-        PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId);
-        UserInfo userInfo = UserManagerApis.getUserInfo(userId);
-        boolean isWorkProfileUser = BuildUtils.atLeast30() ?
-                "android.os.usertype.profile.MANAGED".equals(userInfo.userType) :
-                (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0;
-        if (pi == null && !isWorkProfileUser) {
-            LOGGER.w("Manager not found in non work profile user %d. Revoke permission", userId);
-            clientRecord.dispatchRequestPermissionResult(requestCode, false);
-            return;
+        // The dialog is shown by the manager of the requesting user. A profile (work profile,
+        // dual-app space such as XSpace on user 999, private space...) shares the screen with
+        // its parent user, so the manager installed in the parent user can show it as well.
+        int parentUserId = getProfileParentUserId(userId);
+        int targetUserId = userId;
+        if (parentUserId == -1
+                || PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, parentUserId) == null) {
+            if (PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId) == null) {
+                LOGGER.w("Manager not found in user %d nor in its parent user. Revoke permission", userId);
+                clientRecord.dispatchRequestPermissionResult(requestCode, false);
+                return;
+            }
+        } else {
+            targetUserId = parentUserId;
         }
 
         Intent intent = new Intent(ServerConstants.REQUEST_PERMISSION_ACTION)
@@ -318,7 +324,52 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         Bundle client = new Bundle();
         client.putBinder("binder", clientRecord.client.asBinder());
         intent.putExtra("client", client);
-        ActivityManagerApis.startActivityNoThrow(intent, null, isWorkProfileUser ? 0 : userId);
+        try {
+            ActivityManagerApis.startActivity(intent, null, targetUserId);
+        } catch (Throwable tr) {
+            // Without the dialog the request can never be answered; a silent hang would leave
+            // the client waiting without any trace of the failure.
+            LOGGER.w(tr, "Failed to start permission confirmation in user %d. Revoke permission", targetUserId);
+            clientRecord.dispatchRequestPermissionResult(requestCode, false);
+        }
+    }
+
+    // UserInfo.FLAG_PROFILE. The stub used at compile time does not declare it.
+    private static final int FLAG_PROFILE = 0x00001000;
+
+    /**
+     * Returns the user a profile belongs to, or -1 if {@code userId} is a full user.
+     * <p>
+     * Profiles share the screen and the lifecycle of their parent user. Besides work profiles
+     * ({@code android.os.usertype.profile.MANAGED}) this covers dual-app spaces such as XSpace on
+     * HyperOS (user 999, {@code android.os.usertype.profile.CLONE}) and private spaces.
+     */
+    private static int getProfileParentUserId(int userId) {
+        UserInfo userInfo = UserManagerApis.getUserInfo(userId);
+        if (userInfo == null) {
+            return -1;
+        }
+
+        boolean isProfile;
+        if (BuildUtils.atLeast30()) {
+            isProfile = (userInfo.flags & FLAG_PROFILE) != 0
+                    || (userInfo.userType != null && userInfo.userType.startsWith("android.os.usertype.profile."));
+        } else {
+            isProfile = (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0;
+        }
+        if (!isProfile) {
+            return -1;
+        }
+
+        // For a profile profileGroupId is the id of its parent user. The stub does not declare
+        // the field, so read it reflectively. If it cannot be read assume the primary user,
+        // which is the parent of profiles on virtually all devices.
+        try {
+            return UserInfo.class.getField("profileGroupId").getInt(userInfo);
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "Failed to read profileGroupId of user %d", userId);
+            return 0;
+        }
     }
 
     @Override
