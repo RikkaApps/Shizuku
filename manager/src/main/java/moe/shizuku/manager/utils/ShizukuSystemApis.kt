@@ -3,13 +3,15 @@ package moe.shizuku.manager.utils
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ParceledListSlice
+import android.os.IUserManager
 import android.os.RemoteException
+import moe.shizuku.manager.utils.Logger.LOGGER
 import rikka.hidden.compat.PackageManagerApis
 import rikka.hidden.compat.PermissionManagerApis
-import rikka.hidden.compat.UserManagerApis
 import rikka.hidden.compat.util.SystemServiceBinder
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
+import rikka.shizuku.server.api.UserManagerCompat
 
 object ShizukuSystemApis {
 
@@ -25,15 +27,23 @@ object ShizukuSystemApis {
         return if (!Shizuku.pingBinder()) {
             arrayListOf(UserInfoCompat(UserHandleCompat.myUserId(), "Owner"))
         } else try {
-            val list = UserManagerApis.getUsers(true, true, true)
+            // UserManagerApis does not expose its proxy, which UserManagerCompat needs to find
+            // the getUsers variant that exists on the running Android version.
+            val userManager = userManagerService.get()
+            val list = UserManagerCompat.getUsers(userManager, true)
             val users: MutableList<UserInfoCompat> = ArrayList<UserInfoCompat>()
             for (ui in list) {
                 users.add(UserInfoCompat(ui.id, ui.name))
             }
             return users
         } catch (tr: Throwable) {
+            LOGGER.w(tr, "getUsers")
             arrayListOf(UserInfoCompat(UserHandleCompat.myUserId(), "Owner"))
         }
+    }
+
+    private val userManagerService: SystemServiceBinder<IUserManager> by lazy {
+        SystemServiceBinder("user") { IUserManager.Stub.asInterface(it) }
     }
 
     fun getUsers(useCache: Boolean = true): List<UserInfoCompat> {

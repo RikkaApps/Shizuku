@@ -41,7 +41,9 @@ public class ServiceStarter {
         }
     }
 
-    private static final String USER_SERVICE_CMD_FORMAT = "(CLASSPATH='%s' %s%s /system/bin " +
+    // SHIZUKU_USER_SERVICE_TOKEN lets the server find this helper even after --nice-name
+    // overwrites /proc/<pid>/cmdline. It is used to kill the process when the record is gone.
+    private static final String USER_SERVICE_CMD_FORMAT = "(SHIZUKU_USER_SERVICE_TOKEN='%s' CLASSPATH='%s' %s%s /system/bin " +
             "--nice-name='%s' moe.shizuku.starter.ServiceStarter " +
             "--token='%s' --package='%s' --class='%s' --uid=%d%s)&";
 
@@ -53,7 +55,7 @@ public class ServiceStarter {
     public static String commandForUserService(String appProcess, String managerApkPath, String token, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
         String processName = String.format("%s:%s", packageName, processNameSuffix);
         return String.format(Locale.ENGLISH, USER_SERVICE_CMD_FORMAT,
-                managerApkPath, appProcess, debug ? (" " + DEBUG_ARGS) : "",
+                token, managerApkPath, appProcess, debug ? (" " + DEBUG_ARGS) : "",
                 processName,
                 token, packageName, classname, callingUid, debug ? (" " + "--debug-name=" + processName) : "");
     }

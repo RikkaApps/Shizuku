@@ -339,6 +339,13 @@
 
         </LinearLayout>
 
+        <Button
+            android:id="@+id/pair_in_app"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/dialog_adb_pairing_title" />
+
     </LinearLayout>
 
 </rikka.widget.borderview.BorderNestedScrollView>

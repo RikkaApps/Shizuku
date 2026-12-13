@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.IBinder
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -27,6 +28,46 @@ import java.util.concurrent.TimeoutException
 class RequestPermissionActivity : AppActivity() {
 
     private lateinit var dialog: Dialog
+    private var clientBinder: IBinder? = null
+
+    // Called on a binder thread when the requesting process dies before the user answers.
+    private val clientDeathRecipient = IBinder.DeathRecipient {
+        LOGGER.i("Requesting client died, closing permission dialog")
+        runOnUiThread {
+            if (::dialog.isInitialized && dialog.isShowing) {
+                dialog.dismiss() // onDismissListener calls finish()
+            } else if (!isFinishing) {
+                finish()
+            }
+        }
+    }
+
+    /**
+     * Returns false if the requesting client is already dead. Servers without this change don't
+     * send the "client" extra; in that case behave as before.
+     */
+    private fun watchClient(): Boolean {
+        val binder = intent.getBundleExtra("client")?.getBinder("binder") ?: return true
+        return try {
+            binder.linkToDeath(clientDeathRecipient, 0)
+            clientBinder = binder
+            true
+        } catch (e: Throwable) {
+            LOGGER.w(e, "Requesting client is already dead")
+            false
+        }
+    }
+
+    override fun onDestroy() {
+        clientBinder?.let {
+            try {
+                it.unlinkToDeath(clientDeathRecipient, 0)
+            } catch (ignored: Throwable) {
+            }
+        }
+        clientBinder = null
+        super.onDestroy()
+    }
 
     private fun setResult(requestUid: Int, requestPid: Int, requestCode: Int, allowed: Boolean, onetime: Boolean) {
         val data = Bundle()
@@ -97,6 +138,10 @@ class RequestPermissionActivity : AppActivity() {
         val requestCode = intent.getIntExtra("requestCode", -1)
         val ai = intent.getParcelableExtra<ApplicationInfo>("applicationInfo")
         if (uid == -1 || pid == -1 || ai == null) {
+            finish()
+            return
+        }
+        if (!watchClient()) {
             finish()
             return
         }

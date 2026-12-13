@@ -35,6 +35,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -53,6 +54,8 @@ import rikka.parcelablelist.ParcelableListSlice;
 import rikka.rish.RishConfig;
 import rikka.shizuku.ShizukuApiConstants;
 import rikka.shizuku.server.api.IContentProviderUtils;
+import rikka.shizuku.server.api.PackageManagerCompat;
+import rikka.shizuku.server.api.UserManagerCompat;
 import rikka.shizuku.server.util.HandlerUtil;
 import rikka.shizuku.server.util.UserHandleCompat;
 
@@ -88,6 +91,32 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private final ShizukuClientManager clientManager;
     private final ShizukuConfigManager configManager;
     private final int managerAppId;
+    private final String managerSourceDir;
+
+    private final Runnable managerCheck = new Runnable() {
+        @Override
+        public void run() {
+            ApplicationInfo current = getManagerApplicationInfo();
+            if (current == null) {
+                LOGGER.w("manager app is uninstalled in user 0, exiting...");
+                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+                return;
+            }
+
+            if (!Objects.equals(managerSourceDir, current.sourceDir)) {
+                // The manager APK was updated/reinstalled. This process is still running code
+                // loaded from the old APK, and the old APK directory may not be deleted while
+                // this process holds it (so ApkChangedObservers does not always fire). Exit so
+                // the next start loads the new version.
+                LOGGER.i("manager app changed (%s -> %s), exiting to load the new version...",
+                        managerSourceDir, current.sourceDir);
+                System.exit(0);
+                return;
+            }
+
+            mainHandler.postDelayed(this, 5000);
+        }
+    };
 
     public ShizukuService() {
         super();
@@ -108,6 +137,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         assert ai != null;
         managerAppId = ai.uid;
+        managerSourceDir = ai.sourceDir;
 
         configManager = getConfigManager();
         clientManager = getClientManager();
@@ -116,6 +146,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             if (getManagerApplicationInfo() == null) {
                 LOGGER.w("manager app is uninstalled in user 0, exiting...");
                 System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            } else {
+                // The manager APK was replaced (update/downgrade). This server was loaded from
+                // the old APK; keep running it would keep the old code and report the old
+                // version until the user happens to restart it. Exit so the next start loads
+                // the new code.
+                LOGGER.i("manager app changed, exiting to load the new version...");
+                System.exit(0);
             }
         });
 
@@ -125,6 +162,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             sendBinderToClient();
             sendBinderToManager();
         });
+        mainHandler.postDelayed(managerCheck, 5000);
     }
 
     @Override
@@ -241,8 +279,14 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             try {
                 PermissionManagerApis.grantRuntimePermission(MANAGER_APPLICATION_ID,
                         WRITE_SECURE_SETTINGS, UserHandleCompat.getUserId(callingUid));
-            } catch (RemoteException e) {
-                LOGGER.w(e, "grant WRITE_SECURE_SETTINGS");
+            } catch (Throwable tr) {
+                // Not only RemoteException: when the server runs as the shell user, ROMs that
+                // limit adb permissions refuse this with a SecurityException. The manager only
+                // needs WRITE_SECURE_SETTINGS to start the server over wireless debugging, so
+                // reply anyway. It treats its binder as received only after this reply, and until
+                // then every user service attach and every permission request is held up for
+                // seconds on its side.
+                LOGGER.w(tr, "grant WRITE_SECURE_SETTINGS");
             }
         }
         try {
@@ -259,15 +303,20 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return;
         }
 
-        PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId);
-        UserInfo userInfo = UserManagerApis.getUserInfo(userId);
-        boolean isWorkProfileUser = BuildUtils.atLeast30() ?
-                "android.os.usertype.profile.MANAGED".equals(userInfo.userType) :
-                (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0;
-        if (pi == null && !isWorkProfileUser) {
-            LOGGER.w("Manager not found in non work profile user %d. Revoke permission", userId);
-            clientRecord.dispatchRequestPermissionResult(requestCode, false);
-            return;
+        // The dialog is shown by the manager of the requesting user. A profile (work profile,
+        // dual-app space such as XSpace on user 999, private space...) shares the screen with
+        // its parent user, so the manager installed in the parent user can show it as well.
+        int parentUserId = getProfileParentUserId(userId);
+        int targetUserId = userId;
+        if (parentUserId == -1
+                || PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, parentUserId) == null) {
+            if (PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId) == null) {
+                LOGGER.w("Manager not found in user %d nor in its parent user. Revoke permission", userId);
+                clientRecord.dispatchRequestPermissionResult(requestCode, false);
+                return;
+            }
+        } else {
+            targetUserId = parentUserId;
         }
 
         Intent intent = new Intent(ServerConstants.REQUEST_PERMISSION_ACTION)
@@ -277,7 +326,57 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 .putExtra("pid", callingPid)
                 .putExtra("requestCode", requestCode)
                 .putExtra("applicationInfo", ai);
-        ActivityManagerApis.startActivityNoThrow(intent, null, isWorkProfileUser ? 0 : userId);
+        // Let the manager close the dialog when the requesting client dies before the user
+        // answers. Without this the answer would be stored for a process that is already gone.
+        Bundle client = new Bundle();
+        client.putBinder("binder", clientRecord.client.asBinder());
+        intent.putExtra("client", client);
+        try {
+            ActivityManagerApis.startActivity(intent, null, targetUserId);
+        } catch (Throwable tr) {
+            // Without the dialog the request can never be answered; a silent hang would leave
+            // the client waiting without any trace of the failure.
+            LOGGER.w(tr, "Failed to start permission confirmation in user %d. Revoke permission", targetUserId);
+            clientRecord.dispatchRequestPermissionResult(requestCode, false);
+        }
+    }
+
+    // UserInfo.FLAG_PROFILE. The stub used at compile time does not declare it.
+    private static final int FLAG_PROFILE = 0x00001000;
+
+    /**
+     * Returns the user a profile belongs to, or -1 if {@code userId} is a full user.
+     * <p>
+     * Profiles share the screen and the lifecycle of their parent user. Besides work profiles
+     * ({@code android.os.usertype.profile.MANAGED}) this covers dual-app spaces such as XSpace on
+     * HyperOS (user 999, {@code android.os.usertype.profile.CLONE}) and private spaces.
+     */
+    private static int getProfileParentUserId(int userId) {
+        UserInfo userInfo = UserManagerApis.getUserInfo(userId);
+        if (userInfo == null) {
+            return -1;
+        }
+
+        boolean isProfile;
+        if (BuildUtils.atLeast30()) {
+            isProfile = (userInfo.flags & FLAG_PROFILE) != 0
+                    || (userInfo.userType != null && userInfo.userType.startsWith("android.os.usertype.profile."));
+        } else {
+            isProfile = (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0;
+        }
+        if (!isProfile) {
+            return -1;
+        }
+
+        // For a profile profileGroupId is the id of its parent user. The stub does not declare
+        // the field, so read it reflectively. If it cannot be read assume the primary user,
+        // which is the parent of profiles on virtually all devices.
+        try {
+            return UserInfo.class.getField("profileGroupId").getInt(userInfo);
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "Failed to read profileGroupId of user %d", userId);
+            return 0;
+        }
     }
 
     @Override
@@ -301,6 +400,18 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         List<String> packages = new ArrayList<>();
         if (records.isEmpty()) {
             LOGGER.w("dispatchPermissionConfirmationResult: no client for uid %d was found", requestUid);
+
+            // The requesting process is gone (for example rish exits after its handshake
+            // timeout). Do not persist an entry with an empty package list: getApplications()
+            // would hide it and ShizukuConfigManager removes it on the next server start.
+            // Fall back to the package of the uid when it is unambiguous; otherwise treat the
+            // answer as one-time so no unusable entry is written.
+            List<String> uidPackages = PackageManagerApis.getPackagesForUidNoThrow(requestUid);
+            if (uidPackages.size() == 1) {
+                packages.add(uidPackages.get(0));
+            } else {
+                onetime = true;
+            }
         } else {
             for (ClientRecord record : records) {
                 packages.add(record.packageName);
@@ -422,13 +533,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         List<PackageInfo> list = new ArrayList<>();
         List<Integer> users = new ArrayList<>();
         if (userId == -1) {
-            users.addAll(UserManagerApis.getUserIdsNoThrow());
+            users.addAll(UserManagerCompat.getUserIdsNoThrow());
         } else {
             users.add(userId);
         }
 
         for (int user : users) {
-            for (PackageInfo pi : PackageManagerApis.getInstalledPackagesNoThrow(PackageManager.GET_META_DATA | PackageManager.GET_PERMISSIONS, user)) {
+            for (PackageInfo pi : PackageManagerCompat.getInstalledPackages(PackageManager.GET_META_DATA | PackageManager.GET_PERMISSIONS, user)) {
                 if (Objects.equals(MANAGER_APPLICATION_ID, pi.packageName)) continue;
                 if (pi.applicationInfo == null) continue;
 
@@ -470,14 +581,14 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     void sendBinderToClient() {
-        for (int userId : UserManagerApis.getUserIdsNoThrow()) {
+        for (int userId : UserManagerCompat.getUserIdsNoThrow()) {
             sendBinderToClient(this, userId);
         }
     }
 
     private static void sendBinderToClient(Binder binder, int userId) {
         try {
-            for (PackageInfo pi : PackageManagerApis.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
+            for (PackageInfo pi : PackageManagerCompat.getInstalledPackages(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null || pi.requestedPermissions == null)
                     continue;
 
@@ -495,7 +606,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     private static void sendBinderToManger(Binder binder) {
-        for (int userId : UserManagerApis.getUserIdsNoThrow()) {
+        for (int userId : UserManagerCompat.getUserIdsNoThrow()) {
             sendBinderToManger(binder, userId);
         }
     }

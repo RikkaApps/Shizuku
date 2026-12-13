@@ -27,6 +27,7 @@ public class ShizukuShellLoader {
     private static String[] args;
     private static String callingPackage;
     private static Handler handler;
+    private static Runnable binderTimeout;
 
     private static final Binder receiverBinder = new Binder() {
 
@@ -97,6 +98,12 @@ public class ShizukuShellLoader {
     }
 
     private static void onBinderReceived(IBinder binder, String sourceDir) {
+        // The timeout only guards the binder handshake. Cancel it now, otherwise rish exits
+        // while the user is still looking at the permission dialog.
+        if (binderTimeout != null) {
+            handler.removeCallbacks(binderTimeout);
+        }
+
         var base = sourceDir.substring(0, sourceDir.lastIndexOf('/'));
         String librarySearchPath = base + "/lib/" + VMRuntimeHidden.getRuntime().vmInstructionSet();
         String systemLibrarySearchPath = System.getProperty("java.library.path");
@@ -152,12 +159,13 @@ public class ShizukuShellLoader {
             System.exit(1);
         }
 
-        handler.postDelayed(() -> abort(
+        binderTimeout = () -> abort(
                 String.format(
                         "Request timeout. The connection between the current app (%1$s) and Shizuku app may be blocked by your system. " +
                                 "Please disable all battery optimization features for both current app (%1$s) and Shizuku app.",
                         packageName)
-        ), 5000);
+        );
+        handler.postDelayed(binderTimeout, 5000);
 
         Looper.loop();
         System.exit(0);
