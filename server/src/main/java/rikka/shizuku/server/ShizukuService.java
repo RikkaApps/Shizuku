@@ -279,8 +279,14 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             try {
                 PermissionManagerApis.grantRuntimePermission(MANAGER_APPLICATION_ID,
                         WRITE_SECURE_SETTINGS, UserHandleCompat.getUserId(callingUid));
-            } catch (RemoteException e) {
-                LOGGER.w(e, "grant WRITE_SECURE_SETTINGS");
+            } catch (Throwable tr) {
+                // Not only RemoteException: when the server runs as the shell user, ROMs that
+                // limit adb permissions refuse this with a SecurityException. The manager only
+                // needs WRITE_SECURE_SETTINGS to start the server over wireless debugging, so
+                // reply anyway. It treats its binder as received only after this reply, and until
+                // then every user service attach and every permission request is held up for
+                // seconds on its side.
+                LOGGER.w(tr, "grant WRITE_SECURE_SETTINGS");
             }
         }
         try {
