@@ -26,8 +26,8 @@ import java.util.Set;
 import kotlin.collections.ArraysKt;
 import rikka.hidden.compat.PackageManagerApis;
 import rikka.hidden.compat.PermissionManagerApis;
-import rikka.hidden.compat.UserManagerApis;
 import rikka.shizuku.server.api.PackageManagerCompat;
+import rikka.shizuku.server.api.UserManagerCompat;
 import rikka.shizuku.server.ktx.HandlerKt;
 
 public class ShizukuConfigManager extends ConfigManager {
@@ -149,7 +149,7 @@ public class ShizukuConfigManager extends ConfigManager {
             }
         }
 
-        for (int userId : UserManagerApis.getUserIdsNoThrow()) {
+        for (int userId : UserManagerCompat.getUserIdsNoThrow()) {
             for (PackageInfo pi : PackageManagerCompat.getInstalledPackages(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null
                         || pi.applicationInfo == null
