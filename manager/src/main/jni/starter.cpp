@@ -9,6 +9,7 @@
 #include <sys/stat.h>
 #include <sys/system_properties.h>
 #include <cerrno>
+#include <csignal>
 #include <string>
 #include <termios.h>
 #include "android.h"
@@ -45,7 +46,32 @@
 #define ABI "arm64"
 #endif
 
+/**
+ * The real uid of [pid], from the "Uid:" line of its status, or -1. Not from who owns its /proc
+ * files: those are reported as root's for a process that made itself non-dumpable.
+ */
+static int get_proc_uid(pid_t pid) {
+    char path[64];
+    snprintf(path, sizeof(path), "/proc/%d/status", pid);
+    FILE *file = fopen(path, "re");
+    if (file == nullptr) return -1;
+    char line[256];
+    int uid = -1;
+    while (fgets(line, sizeof(line), file) != nullptr) {
+        if (strncmp(line, "Uid:", 4) == 0) {
+            uid = (int) strtol(line + 4, nullptr, 10);
+            break;
+        }
+    }
+    fclose(file);
+    return uid;
+}
+
 static void run_server(const char *dex_path, const char *main_class, const char *process_name) {
+    // Started from a process the server ran for an app, this one carries that app's mark (see
+    // ProcessTree.OWNER_ENV). The server must not inherit it.
+    unsetenv("SHIZUKU_CLIENT_UID");
+
     if (setenv("CLASSPATH", dex_path, true)) {
         LOGE("can't set CLASSPATH\n");
         exit(EXIT_FATAL_SET_CLASSPATH);
@@ -122,6 +148,8 @@ static void start_server(const char *path, const char *main_class, const char *p
         }
         case 0: {
             LOGD("child");
+            signal(SIGPIPE, SIG_DFL);
+            signal(SIGHUP, SIG_DFL);
             setsid();
             chdir("/");
             int fd = open("/dev/null", O_RDWR);
@@ -182,6 +210,13 @@ static int switch_cgroup() {
 }
 
 int main(int argc, char *argv[]) {
+    // Run from a session the server itself hosts (rish, or a process an app started), this
+    // process's output goes through the server it is about to kill. Writing after that raises
+    // SIGPIPE, and a terminal going away raises SIGHUP: either would end it before the new
+    // server is started, leaving none. Ignored here, put back for the server.
+    signal(SIGPIPE, SIG_IGN);
+    signal(SIGHUP, SIG_IGN);
+
     std::string apk_path;
     for (int i = 0; i < argc; ++i) {
         if (strncmp(argv[i], "--apk=", 6) == 0) {
@@ -239,6 +274,15 @@ int main(int argc, char *argv[]) {
 
         if (strcmp(SERVER_NAME, name) != 0)
             return;
+
+        // A server runs as root or shell. Anything else that calls itself so is an app that
+        // renamed one of its processes, and must not stop this start.
+        int proc_uid = get_proc_uid(pid);
+        if (proc_uid < 0) return;
+        if (proc_uid != 0 && proc_uid != 2000) {
+            printf("warn: skipped %d (%s), uid %d is not a server's\n", pid, name, proc_uid);
+            return;
+        }
 
         if (kill(pid, SIGKILL) == 0)
             printf("info: killed %d (%s)\n", pid, name);
