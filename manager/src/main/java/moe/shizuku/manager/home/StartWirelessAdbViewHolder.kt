@@ -26,7 +26,7 @@ import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 import java.net.Inet4Address
 
-class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: View) :
+class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBinding, root: View) :
     BaseViewHolder<Any?>(root) {
 
     companion object {
@@ -60,8 +60,11 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         }
     }
 
-    override fun onBind(payloads: MutableList<Any>) {
-        super.onBind(payloads)
+    override fun onBind() {
+        // Starting again replaces a running server, so that is what the button says.
+        val running = data == true
+        binding.button1.setText(if (running) R.string.home_root_button_restart else R.string.home_root_button_start)
+        binding.button1.setIconResource(if (running) R.drawable.ic_server_restart else R.drawable.ic_server_start_24dp)
     }
 
     private fun onAdbClicked(context: Context) {
