@@ -1,5 +1,8 @@
 package rikka.shizuku.server;
 
+import rikka.shizuku.server.util.Android17Compat;
+import rikka.shizuku.server.util.InstalledPackagesCompat;
+import rikka.shizuku.server.util.UsersCompat;
 import static rikka.shizuku.server.ServerConstants.PERMISSION;
 
 import android.content.pm.PackageInfo;
@@ -26,8 +29,6 @@ import java.util.Set;
 
 import kotlin.collections.ArraysKt;
 import rikka.hidden.compat.PackageManagerApis;
-import rikka.hidden.compat.PermissionManagerApis;
-import rikka.hidden.compat.UserManagerApis;
 import rikka.shizuku.server.ktx.HandlerKt;
 import rikka.shizuku.server.util.UserHandleCompat;
 
@@ -189,8 +190,8 @@ public class ShizukuConfigManager extends ConfigManager {
             }
         }
 
-        for (int userId : UserManagerApis.getUserIdsNoThrow()) {
-            for (PackageInfo pi : PackageManagerApis.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
+        for (int userId : UsersCompat.getUserIdsNoThrow()) {
+            for (PackageInfo pi : InstalledPackagesCompat.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null
                         || pi.applicationInfo == null
                         || pi.requestedPermissions == null
@@ -201,7 +202,7 @@ public class ShizukuConfigManager extends ConfigManager {
                 int uid = pi.applicationInfo.uid;
                 boolean allowed;
                 try {
-                    allowed = PermissionManagerApis.checkPermission(PERMISSION, uid) == PackageManager.PERMISSION_GRANTED;
+                    allowed = Android17Compat.checkPermission(PERMISSION, uid) == PackageManager.PERMISSION_GRANTED;
                 } catch (Throwable e) {
                     LOGGER.w("checkPermission");
                     continue;
@@ -209,24 +210,35 @@ public class ShizukuConfigManager extends ConfigManager {
 
                 List<String> packages = new ArrayList<>();
                 packages.add(pi.packageName);
+                ShizukuConfig.PackageEntry recorded = findLocked(uid);
 
-                if (allowed) {
-                    // Denied, or revoked in the manager, which leaves a record with neither flag:
-                    // the platform still holding the permission means only that its revoke
-                    // failed, and taking that for a grant gave the app back what had been taken.
-                    ShizukuConfig.PackageEntry recorded = findLocked(uid);
-                    if (recorded != null && !recorded.isAllowed()) {
-                        try {
-                            PermissionManagerApis.revokeRuntimePermission(pi.packageName, PERMISSION,
-                                    UserHandleCompat.getUserId(uid));
-                        } catch (Throwable e) {
-                            LOGGER.w(e, "could not revoke %s from uid %d (%s), which is not allowed", PERMISSION, uid, pi.packageName);
-                        }
-                        continue;
+                if (!allowed) {
+                    // The platform not holding the permission is not the user having taken it
+                    // away: its grant can fail (Android 17 changed the call) while this file,
+                    // which is what decides whether a client is allowed, says allowed. Clearing
+                    // the record from the platform's answer took the app's permission away on
+                    // every restart. A record is a decision somebody made, so it is kept, and a
+                    // grant the platform lost is put back.
+                    if (recorded != null && recorded.isAllowed()
+                            && !Android17Compat.grantRuntimePermission(pi.packageName, PERMISSION,
+                            UserHandleCompat.getUserId(uid))) {
+                        LOGGER.w("could not restore %s for %s", PERMISSION, pi.packageName);
                     }
+                    continue;
                 }
 
-                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, allowed ? ConfigManager.FLAG_ALLOWED : 0);
+                // Denied, or revoked in the manager, which leaves a record with neither flag: the
+                // platform still holding the permission means only that its revoke failed, and
+                // taking that for a grant gave the app back what had been taken from it.
+                if (recorded != null && !recorded.isAllowed()) {
+                    if (!Android17Compat.revokeRuntimePermission(pi.packageName, PERMISSION,
+                            UserHandleCompat.getUserId(uid))) {
+                        LOGGER.w("could not revoke %s from uid %d (%s), which is not allowed", PERMISSION, uid, pi.packageName);
+                    }
+                    continue;
+                }
+
+                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, ConfigManager.FLAG_ALLOWED);
                 changed = true;
             }
         }
