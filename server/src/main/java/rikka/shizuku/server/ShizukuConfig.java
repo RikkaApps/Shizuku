@@ -23,7 +23,7 @@ public class ShizukuConfig {
         public final int uid;
 
         @SerializedName("flags")
-        public int flags;
+        public volatile int flags;
 
         @SerializedName("packages")
         public List<String> packages;
@@ -32,6 +32,15 @@ public class ShizukuConfig {
             this.uid = uid;
             this.flags = flags;
             this.packages = new ArrayList<>();
+        }
+
+        /** A copy that nothing else changes, for a reader that does not hold the config's lock. */
+        PackageEntry copy() {
+            PackageEntry copy = new PackageEntry(uid, flags);
+            if (packages != null) {
+                copy.packages.addAll(packages);
+            }
+            return copy;
         }
 
         @Override

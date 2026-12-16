@@ -1,5 +1,6 @@
 package rikka.shizuku.server;
 
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.util.ArrayMap;
 
@@ -32,9 +33,13 @@ public class ShizukuUserServiceManager extends UserServiceManager {
         if (use32Bits && new File("/system/bin/app_process32").exists()) {
             appProcess = "/system/bin/app_process32";
         }
+        ApplicationInfo manager = ShizukuService.getManagerApplicationInfo();
+        if (manager == null || manager.sourceDir == null) {
+            throw new IllegalStateException("the manager's APK cannot be found");
+        }
         return ServiceStarter.commandForUserService(
                 appProcess,
-                ShizukuService.getManagerApplicationInfo().sourceDir,
+                manager.sourceDir,
                 token, packageName, classname, processNameSuffix, callingUid, debug);
     }
 
@@ -60,9 +65,15 @@ public class ShizukuUserServiceManager extends UserServiceManager {
                     LOGGER.v("remove record %s because package %s has been removed", record.token, packageName);
                     record.removeSelf();
                 } else {
-                    LOGGER.v("update apk listener for record %s since package %s is upgrading", record.token, packageName);
-                    ApkChangedObservers.stop(this);
-                    ApkChangedObservers.start(newSourceDir, this);
+                    synchronized (ShizukuUserServiceManager.this) {
+                        // Not for a record removed meanwhile: nothing would stop that watch again.
+                        if (apkChangedListeners.get(record) != this) {
+                            return;
+                        }
+                        LOGGER.v("update apk listener for record %s since package %s is upgrading", record.token, packageName);
+                        ApkChangedObservers.stop(this);
+                        ApkChangedObservers.start(newSourceDir, this);
+                    }
                 }
             }
         };
