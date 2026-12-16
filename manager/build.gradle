@@ -1,4 +1,5 @@
 import java.nio.file.Paths
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.gradle.internal.tasks.CompileArtProfileTask
 
 plugins {
@@ -47,9 +48,6 @@ android {
             version = "3.31.0+"
         }
     }
-    kotlinOptions {
-        jvmTarget = "21"
-    }
     packagingOptions {
         jniLibs {
             useLegacyPackaging true
@@ -63,6 +61,12 @@ android {
     }
     lint {
         checkReleaseBuilds false
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_21
     }
 }
 
@@ -87,20 +91,26 @@ materialThemeBuilder {
     generateTextColors = true
 }
 
-def collapseReleaseResourceNames = task('collapseReleaseResourceNames').doLast {
-    def aapt2 = Paths.get(project.android.sdkDirectory.path, 'build-tools', project.android.buildToolsVersion, 'aapt2')
-    def zip = Paths.get(project.buildDir.path, 'intermediates',
+def collapseReleaseResourceNames = tasks.register('collapseReleaseResourceNames') {
+    // Read here, not when the task runs: the project is not to be used then.
+    def aapt2 = Paths.get(android.sdkDirectory.path, 'build-tools', android.buildToolsVersion, 'aapt2')
+    def zip = Paths.get(layout.buildDirectory.get().asFile.path, 'intermediates',
             'optimized_processed_res', 'release', 'optimizeReleaseResources', 'resources-release-optimize.ap_')
-    def optimized = new File("${zip}.opt")
-    def cmd = exec {
-        commandLine aapt2, 'optimize', '--collapse-resource-names',
-                '--resources-config-path', 'aapt2-resources.cfg',
-                '-o', optimized, zip
-        ignoreExitValue false
-    }
-    if (cmd.exitValue == 0) {
-        delete(zip)
-        optimized.renameTo("$zip")
+    def config = file('aapt2-resources.cfg')
+    def execs = providers
+    doLast {
+        def optimized = new File("${zip}.opt")
+        // Project.exec is gone in Gradle 9.
+        def cmd = execs.exec {
+            commandLine aapt2, 'optimize', '--collapse-resource-names',
+                    '--resources-config-path', config,
+                    '-o', optimized, zip
+            ignoreExitValue = false
+        }.result.get()
+        if (cmd.exitValue == 0) {
+            zip.toFile().delete()
+            optimized.renameTo("$zip")
+        }
     }
 }
 
@@ -184,7 +194,7 @@ dependencies {
     implementation 'dev.rikka.rikkax.lifecycle:lifecycle-viewmodel-lazy:2.0.0'
 
     implementation 'io.github.vvb2060.ndk:boringssl:20250114'
-    implementation 'org.lsposed.libcxx:libcxx:27.0.12077973'
+    implementation 'org.lsposed.libcxx:libcxx:30.0.16248370'
 
     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
 
