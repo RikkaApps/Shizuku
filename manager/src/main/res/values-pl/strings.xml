@@ -16,7 +16,7 @@
     <string name="notification_service_starting">Usługa Shizuku się uruchamia…</string>
     <string name="action_stop">Zatrzymaj Shizuku</string>
     <string name="action_about">O aplikacji</string>
-    <string name="settings_start_on_boot">Uruchom przy starcie systemu (tylko dla urządzeń z rootem)</string>
+    <string name="settings_start_on_boot">Uruchom przy starcie systemu</string>
     <string name="settings_black_night_theme">Motyw ciemny</string>
     <string name="settings_black_night_theme_summary">Użyj czysto-czarnego motywu gdy tryb nnocny jest włączony</string>
     <string name="settings_language">Język</string>
@@ -95,7 +95,6 @@
     <string name="starter">Uruchamiacz</string>
     <string name="home_root_description">W dodatku, Shizuku może wystartować automatycznie przy starcie systemu. Jeśli nie, sprawdź czy system lub inne narzędzia zablokowały Shizuku.&lt;br&gt;Możesz odwołać się do%s.</string>
     <string name="settings_translation">Przyłącz się do tłumaczenia</string>
-    <string name="settings_start_on_boot_summary">W urządzeniach zrootowanych, Shizuku może się uruchamiać automatycznie</string>
     <string name="about_view_source_code">Zobacz kod źródłowy na %s</string>
     <string name="adb_error_key_store">Nie można wygenerować klucza debugowania bezprzewodowego.
 \nMoże to być spowodowane tym, że mechanizm KeyStore urządzenia jest zepsuty.</string>

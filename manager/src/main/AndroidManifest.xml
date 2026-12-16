@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission
@@ -143,6 +145,16 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="shortService" />
+
+        <service
+            android:name=".starter.WirelessBootStartService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="When the user turns on Start on boot and the device has no root, this service starts the Shizuku API server after a reboot through the device's own wireless debugging: it waits for Wi-Fi, connects to the local debugging port and runs the server's starter once, then stops itself. It shows a notification for as long as it runs." />
+        </service>
 
         <receiver
             android:name=".receiver.BootCompleteReceiver"

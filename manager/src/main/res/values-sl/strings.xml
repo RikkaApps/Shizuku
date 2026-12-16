@@ -17,8 +17,7 @@
     <string name="about_view_source_code">Poglej izvorno kodo na %s</string>
     <string name="action_about">O</string>
     <string name="settings_use_system_color">Uporabi sistemsko barvo teme</string>
-    <string name="settings_start_on_boot_summary">Za naprave z rootom, se lahko Shizuku zažene avtomatsko na zagonu</string>
-    <string name="settings_start_on_boot">Zaženi na zagonu (root)</string>
+    <string name="settings_start_on_boot">Zaženi na zagonu</string>
     <string name="settings_translation_summary">Pomagajte nam prevajati %s v vaš jezik</string>
     <string name="dialog_adb_pairing_message">Prosimo, začnite z seznanitvijo po teh korakih: \"Nastavitve za razvijalce\" - \"Seznanjanje naprave z seznantitveno kodo\".
 \n

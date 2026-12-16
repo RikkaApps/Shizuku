@@ -52,8 +52,7 @@
     <string name="settings_user_interface">화면</string>
     <string name="permission_label">Shizuku에 접근</string>
     <string name="notification_service_start_no_root">루트 권한을 요청하지 못했습니다.</string>
-    <string name="settings_start_on_boot">부팅 시 시작 (루팅)</string>
-    <string name="settings_start_on_boot_summary">루팅된 기기의 경우, Shizuku는 부팅 시 자동으로 시작할 수 있습니다</string>
+    <string name="settings_start_on_boot">부팅 시 시작</string>
     <string name="settings_translation_summary">%s를 당신의 언어로 번역할 수 있도록 도와주세요</string>
     <string name="start_with_root_failed">루트 권한이 부여되지 않았거나 이 기기가 루팅되지 않아서 서비스를 시작할 수 없습니다.</string>
     <string name="dialog_cannot_open_browser_title">브라우저를 실행할 수 없음</string>

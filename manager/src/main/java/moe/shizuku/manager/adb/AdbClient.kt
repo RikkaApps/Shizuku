@@ -19,6 +19,7 @@ import rikka.core.util.BuildUtils
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
@@ -32,7 +33,11 @@ private const val MAX_PACKET_DATA = 1024 * 1024
 
 class AdbClient(private val host: String, private val port: Int, private val key: AdbKey) : Closeable {
 
+    @Volatile
     private var socket: Socket? = null
+
+    @Volatile
+    private var aborted = false
     private var plainInputStream: DataInputStream? = null
     private var plainOutputStream: DataOutputStream? = null
 
@@ -54,6 +59,10 @@ class AdbClient(private val host: String, private val port: Int, private val key
         // Timeouts, or a peer that stops answering holds the start forever.
         val newSocket = Socket()
         socket = newSocket
+        if (aborted) {
+            newSocket.close()
+            throw IOException("Aborted")
+        }
         newSocket.connect(InetSocketAddress(host, port), 5000)
         newSocket.soTimeout = SOCKET_TIMEOUT_MS
         newSocket.tcpNoDelay = true
@@ -165,6 +174,15 @@ class AdbClient(private val host: String, private val port: Int, private val key
         message.validateOrThrow()
         Log.d(TAG, "read ${message.toStringShort()}")
         return message
+    }
+
+    /**
+     * Ends a [connect] or command that is blocked on the socket, from another thread: closing the
+     * socket under it makes the blocked call throw. Nothing else may be done with this client after.
+     */
+    fun abort() {
+        aborted = true
+        runCatching { socket?.close() }
     }
 
     override fun close() {

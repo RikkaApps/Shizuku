@@ -3,12 +3,14 @@ package moe.shizuku.manager.adb
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.UserManager
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
+import moe.shizuku.manager.application
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
 import org.bouncycastle.cert.X509v3CertificateBuilder
@@ -105,6 +107,11 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         keyStore.load(null)
 
         return keyStore.getKey(ENCRYPTION_KEY_ALIAS, null) ?: run {
+            // A new encryption key makes the stored key unreadable for good. Before the first
+            // unlock a missing key is not proof that there is none, so nothing is replaced then.
+            check(!adbKeyStore.exists() || isUserUnlocked()) {
+                "The ADB key cannot be read while the user is locked"
+            }
             val parameterSpec = KeyGenParameterSpec.Builder(ENCRYPTION_KEY_ALIAS, KeyProperties.PURPOSE_DECRYPT or KeyProperties.PURPOSE_ENCRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
@@ -157,6 +164,11 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
             }
         }
         if (privateKey == null) {
+            // Replacing the paired key means pairing again. Before the first unlock the stored key
+            // may only be unreadable for now (a start on boot), so it is kept and this attempt fails.
+            check(!adbKeyStore.exists() || isUserUnlocked()) {
+                "The ADB key cannot be read while the user is locked"
+            }
             val keyPairGenerator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA)
             keyPairGenerator.initialize(RSAKeyGenParameterSpec(2048, RSAKeyGenParameterSpec.F4))
             val keyPair = keyPairGenerator.generateKeyPair()
@@ -260,7 +272,13 @@ interface AdbKeyStore {
     fun put(bytes: ByteArray)
 
     fun get(): ByteArray?
+
+    /** Whether a key is stored, readable or not. */
+    fun exists(): Boolean
 }
+
+private fun isUserUnlocked(): Boolean =
+    application.getSystemService(UserManager::class.java)?.isUserUnlocked != false
 
 class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyStore {
 
@@ -269,6 +287,8 @@ class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyS
     override fun put(bytes: ByteArray) {
         preference.edit { putString(preferenceKey, String(Base64.encode(bytes, Base64.NO_WRAP))) }
     }
+
+    override fun exists(): Boolean = preference.contains(preferenceKey)
 
     override fun get(): ByteArray? {
         // A value that is not Base64 is a key that cannot be read, and a new one is made for it

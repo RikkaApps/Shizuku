@@ -111,8 +111,18 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="settings_translation_contributors">Translation contributors</string>
     <string name="settings_translation">Participate in translation</string>
     <string name="settings_translation_summary">Help us translate %s into your language</string>
-    <string name="settings_start_on_boot">Start on boot (root)</string>
-    <string name="settings_start_on_boot_summary">For rooted devices, Shizuku is able to start automatically on boot</string>
+    <string name="settings_start_on_boot">Start on boot</string>
+    <string name="settings_start_on_boot_summary">Start Shizuku automatically after a reboot, with root, or without root through wireless debugging (Android 13 or later, Wi-Fi needed)</string>
+    <string name="settings_start_on_boot_needs_wireless">Without root, start Shizuku once through wireless debugging (Android 13 or later) so it can start itself on boot.</string>
+    <string name="notification_channel_boot_start">Start on boot</string>
+    <string name="notification_boot_start_title">Starting Shizuku</string>
+    <string name="notification_boot_start_working">Starting through wireless debugging</string>
+    <string name="notification_boot_start_failed_title">Shizuku could not start on boot</string>
+    <string name="notification_boot_start_failed_wifi">No Wi-Fi network was available. Start Shizuku from the app once connected.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku is not allowed to turn on wireless debugging. Start it once through wireless debugging from the app.</string>
+    <string name="notification_boot_start_failed_key">Wireless debugging did not accept Shizuku\'s key. Pair again from the app.</string>
+    <string name="notification_boot_start_failed_no_port">Wireless debugging did not come up. Check that Developer options are on.</string>
+    <string name="notification_boot_start_failed_no_binder">The server was started but did not answer.</string>
     <string name="settings_use_system_color">Use system theme color</string>
 
     <!-- About -->

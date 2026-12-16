@@ -100,8 +100,7 @@
     <string name="settings_translation_contributors">مشارکت کنندگان ترجمه</string>
     <string name="settings_translation">در ترجمه شرکت کنید</string>
     <string name="settings_translation_summary">با ما همکاری کنید تا %s را به زبان شما ترجمه کنیم</string>
-    <string name="settings_start_on_boot">شروع هنگام راه‌اندازی دستگاه (دسترسی ریشه)</string>
-    <string name="settings_start_on_boot_summary">برای دستگاه های روت شده، Shizuku می تواند به طور خودکار در هنگام راه‌اندازی دستگاه شروع شود</string>
+    <string name="settings_start_on_boot">شروع هنگام راه‌اندازی دستگاه</string>
     <string name="settings_use_system_color">از رنگ طرح زمینه دستگاه استفاده کنید</string>
     <!-- About -->
     <string name="action_about">درباره</string>

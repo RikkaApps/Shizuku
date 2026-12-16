@@ -84,7 +84,6 @@
     <string name="settings_black_night_theme_summary">Usa il tema nero puro se la modalità notte è abilitata</string>
     <string name="settings_translation">Partecipa alla traduzione</string>
     <string name="settings_translation_summary">Aiutaci a tradurre %s nella tua lingua</string>
-    <string name="settings_start_on_boot_summary">Per i dispositivi rootati, Shizuku è in grado di avviarsi automaticamente all\'avvio</string>
     <string name="notification_channel_service_status">Stato di avvio del servizio</string>
     <string name="grant_dialog_button_allow_always">Consenti sempre</string>
     <string name="notification_service_starting">Il servizio Shizuku si sta avviando…</string>
@@ -100,7 +99,7 @@
     <string name="settings_black_night_theme">Tema nero notte</string>
     <string name="settings_startup">Avvio</string>
     <string name="settings_translation_contributors">Contributori alla traduzione</string>
-    <string name="settings_start_on_boot">Avvia all\'accensione (root)</string>
+    <string name="settings_start_on_boot">Avvia all\'accensione</string>
     <string name="toast_copied_to_clipboard">%s
 \nè stato copiato negli appunti.</string>
     <string name="settings_use_system_color">Usa il colore del tema di sistema</string>
