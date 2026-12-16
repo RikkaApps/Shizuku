@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Looper
+import android.os.Handler
 import android.os.IBinder
 import android.util.Log
 import androidx.lifecycle.Observer
@@ -40,6 +42,9 @@ class AdbPairingService : Service() {
         private const val remoteInputResultKey = "paring_code"
         private const val portKey = "paring_code"
 
+        /** How long pairing may wait for the code before the service stops by itself. */
+        private const val LIMIT_MS = 10 * 60_000L
+
         fun startIntent(context: Context): Intent {
             return Intent(context, AdbPairingService::class.java).setAction(startAction)
         }
@@ -67,6 +72,11 @@ class AdbPairingService : Service() {
     }
 
     private var started = false
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** The service's own time limit, counted again from each start or code. */
+    private val limit = Runnable { stopForLimit() }
 
     /** Main, so the result is handled on the thread that owns the service's state, and cancelled with it. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -111,6 +121,8 @@ class AdbPairingService : Service() {
             }
         }
         if (notification != null) {
+            handler.removeCallbacks(limit)
+            handler.postDelayed(limit, LIMIT_MS)
             try {
                 startForeground(notificationId, notification,
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST)
@@ -140,8 +152,45 @@ class AdbPairingService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacks(limit)
         stopSearch()
         scope.cancel()
+    }
+
+    /**
+     * Called by the system when a foreground service runs past what its type allows. The type
+     * in use has no such limit; this is so that one never turns into "not responding" again.
+     */
+    override fun onTimeout(startId: Int) {
+        stopForLimit()
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopForLimit()
+    }
+
+    /** Stops searching and waiting, and says so, with a way to start again. */
+    private fun stopForLimit() {
+        // A code being checked right now is given its few seconds.
+        if (pairing?.isActive == true) {
+            handler.postDelayed(limit, 30_000L)
+            return
+        }
+        Log.i(tag, "Pairing stopped after its time limit")
+        stopSearch()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).notify(
+            notificationId,
+            Notification.Builder(this, notificationChannel)
+                .setColor(getColor(R.color.notification))
+                .setSmallIcon(R.drawable.ic_system_icon)
+                .setContentTitle(getString(R.string.notification_adb_pairing_stopped_title))
+                .setContentText(getString(R.string.notification_adb_pairing_stopped_text))
+                .setStyle(Notification.BigTextStyle().bigText(getString(R.string.notification_adb_pairing_stopped_text)))
+                .addAction(retryNotificationAction)
+                .build()
+        )
+        stopSelf()
     }
 
     private fun onStart(): Notification {

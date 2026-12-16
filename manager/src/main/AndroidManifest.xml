@@ -139,11 +139,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Not a short service: those get about 3 minutes, and pairing waits for the user to find
+             the pairing code in Settings, which often takes longer. It has a limit of its own. -->
         <service
             android:name=".adb.AdbPairingService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="shortService" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="While the user pairs this app with the device's own wireless debugging, this service looks for the local pairing port and shows a notification the pairing code is typed into, then pairs. It stops when pairing ends, when the user stops it, or after 10 minutes." />
+        </service>
 
         <receiver
             android:name=".starter.ServerWatchdog"
