@@ -13,12 +13,17 @@ idea.module {
 subprojects {
     plugins.withId("com.android.base") {
         android {
-            compileSdk = 36
-            buildToolsVersion = "36.0.0"
+            // As the API builds: Android 17 QPR2 SDK (37.2), build tools 37, NDK 30.
+            compileSdk {
+                version = release(37) {
+                    minorApiLevel = 2
+                }
+            }
+            buildToolsVersion = "37.0.0"
             ndkVersion = "30.0.16248370"
             defaultConfig {
                 minSdk = 24
-                targetSdk = 36
+                targetSdk = 37
             }
             compileOptions {
                 sourceCompatibility = JavaVersion.VERSION_21
