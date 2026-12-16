@@ -55,7 +55,8 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
             val root = EnvironmentUtils.isRooted()
             val rootRestart = running && status.uid == 0
 
-            if (root) {
+            // Only where there is root to start with: a server already running as root counts.
+            if (root || rootRestart) {
                 addItem(StartRootViewHolder.CREATOR, rootRestart, ID_START_ROOT)
             }
 
@@ -64,10 +65,6 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
             }
 
             addItem(StartAdbViewHolder.CREATOR, null, ID_START_ADB)
-
-            if (!root) {
-                addItem(StartRootViewHolder.CREATOR, rootRestart, ID_START_ROOT)
-            }
         }
         addItem(LearnMoreViewHolder.CREATOR, null, ID_LEARN_MORE)
         notifyDataSetChanged()

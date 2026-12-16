@@ -24,6 +24,7 @@ import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.BootCompleteReceiver
+import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.CustomTabsHelper
 import rikka.core.util.ResourceUtils
 import rikka.material.app.LocaleDelegate
@@ -66,6 +67,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
 
         startOnBootPreference.isChecked = context.packageManager.isComponentEnabled(componentName)
+        // Root is not mentioned on a device that has none.
+        if (!EnvironmentUtils.isRooted()) {
+            startOnBootPreference.setSummary(R.string.settings_start_on_boot_summary_no_root)
+        }
         startOnBootPreference.onPreferenceChangeListener =
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is Boolean) {
