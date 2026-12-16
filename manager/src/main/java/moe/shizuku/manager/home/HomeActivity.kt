@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import moe.shizuku.manager.starter.ServerWatchdog
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.app.AppBarActivity
@@ -122,6 +123,8 @@ abstract class HomeActivity : AppBarActivity() {
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
                         try {
+                            // A stop the user asked for is not one to undo.
+                            ServerWatchdog.onStoppedByUser(this)
                             Shizuku.exit()
                         } catch (e: Throwable) {
                         }

@@ -6,9 +6,11 @@ import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.topjohnwu.superuser.Shell
 import moe.shizuku.manager.ktx.logd
+import moe.shizuku.manager.starter.ServerWatchdog
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.core.util.BuildUtils.atLeast30
 import rikka.material.app.LocaleDelegate
+import rikka.shizuku.Shizuku
 
 lateinit var application: ShizukuApplication
 
@@ -39,6 +41,8 @@ class ShizukuApplication : Application() {
         super.onCreate()
         application = this
         init(this)
+        Shizuku.addBinderReceivedListenerSticky { ServerWatchdog.onServerStarted(this) }
+        Shizuku.addBinderDeadListener { ServerWatchdog.checkSoon(this) }
     }
 
 }

@@ -146,6 +146,15 @@
             android:exported="false"
             android:foregroundServiceType="shortService" />
 
+        <receiver
+            android:name=".starter.ServerWatchdog"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".starter.WirelessBootStartService"
             android:directBootAware="true"
