@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">ចាប់ផ្ដើមពេលបើកឧបករណ៍</string>
+    <string name="settings_start_on_boot_summary">ចាប់ផ្ដើម Shizuku ដោយស្វ័យប្រវត្តិ បន្ទាប់ពីចាប់ផ្ដើមឡើងវិញ ដោយប្រើ root ឬគ្មាន root តាមរយៈការជួសជុលកំហុសឥតខ្សែ (Android 13 ឬថ្មីជាង ត្រូវការ Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">ចាប់ផ្ដើម Shizuku ដោយស្វ័យប្រវត្តិ បន្ទាប់ពីចាប់ផ្ដើមឡើងវិញ តាមរយៈការជួសជុលកំហុសឥតខ្សែ (Android 13 ឬថ្មីជាង ត្រូវការ Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">បើគ្មាន root សូមចាប់ផ្ដើម Shizuku ម្ដងតាមរយៈការជួសជុលកំហុសឥតខ្សែ (Android 13 ឬថ្មីជាង) ដើម្បីឱ្យវាអាចចាប់ផ្ដើមដោយខ្លួនឯងពេលបើកឧបករណ៍។</string>
+    <string name="notification_channel_boot_start">ចាប់ផ្ដើមពេលបើកឧបករណ៍</string>
+    <string name="notification_boot_start_title">កំពុងចាប់ផ្ដើម Shizuku</string>
+    <string name="notification_boot_start_working">កំពុងចាប់ផ្ដើមតាមរយៈការជួសជុលកំហុសឥតខ្សែ</string>
+    <string name="notification_boot_start_failed_title">Shizuku មិនអាចចាប់ផ្ដើមពេលបើកឧបករណ៍បានទេ</string>
+    <string name="notification_boot_start_failed_wifi">គ្មានបណ្ដាញ Wi-Fi ទេ។ សូមចាប់ផ្ដើម Shizuku ពីកម្មវិធីបន្ទាប់ពីភ្ជាប់រួច។</string>
+    <string name="notification_boot_start_failed_permission">Shizuku មិនត្រូវបានអនុញ្ញាតឱ្យបើកការជួសជុលកំហុសឥតខ្សែទេ។ សូមចាប់ផ្ដើមវាម្ដងតាមរយៈការជួសជុលកំហុសឥតខ្សែពីកម្មវិធី។</string>
+    <string name="notification_boot_start_failed_key">ការជួសជុលកំហុសឥតខ្សែមិនបានទទួលយកសោរបស់ Shizuku ទេ។ សូមផ្គូផ្គងម្ដងទៀតពីកម្មវិធី។</string>
+    <string name="notification_boot_start_failed_no_port">ការជួសជុលកំហុសឥតខ្សែមិនបានដំណើរការទេ។ សូមពិនិត្យថាជម្រើសអ្នកអភិវឌ្ឍន៍ត្រូវបានបើក។</string>
+    <string name="notification_boot_start_failed_no_binder">ម៉ាស៊ីនមេត្រូវបានចាប់ផ្ដើម ប៉ុន្តែមិនបានឆ្លើយតបទេ។</string>
+    <string name="notification_adb_pairing_stopped_title">ការផ្គូផ្គងបានឈប់</string>
+    <string name="notification_adb_pairing_stopped_text">គ្មានលេខកូដផ្គូផ្គងត្រូវបានបញ្ចូលក្នុងរយៈពេល 10 នាទីទេ។ សូមចុចព្យាយាមម្ដងទៀតដើម្បីស្វែងរកម្ដងទៀត។</string>
+</resources>

@@ -9,4 +9,19 @@
     <string name="home_status_service_not_running">არ მუშაობს</string>
     <string name="home_status_service_is_running">მთავარი-სტატუსი</string>
     <string name="translation_contributors">მთარგმნელები</string>
+    <string name="settings_start_on_boot">ჩართვისას გაშვება</string>
+    <string name="settings_start_on_boot_summary">Shizuku-ს ავტომატური გაშვება გადატვირთვის შემდეგ, root-ით, ან root-ის გარეშე უსადენო გამართვით (Android 13 ან უფრო ახალი, საჭიროა Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Shizuku-ს ავტომატური გაშვება გადატვირთვის შემდეგ უსადენო გამართვით (Android 13 ან უფრო ახალი, საჭიროა Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">root-ის გარეშე ერთხელ გაუშვით Shizuku უსადენო გამართვით (Android 13 ან უფრო ახალი), რომ ჩართვისას თავად შეძლოს გაშვება.</string>
+    <string name="notification_channel_boot_start">ჩართვისას გაშვება</string>
+    <string name="notification_boot_start_title">Shizuku ეშვება</string>
+    <string name="notification_boot_start_working">ეშვება უსადენო გამართვით</string>
+    <string name="notification_boot_start_failed_title">Shizuku ვერ გაეშვა ჩართვისას</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi ქსელი ხელმისაწვდომი არ იყო. დაკავშირების შემდეგ გაუშვით Shizuku აპიდან.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku-ს არ აქვს უსადენო გამართვის ჩართვის ნებართვა. ერთხელ გაუშვით იგი უსადენო გამართვით აპიდან.</string>
+    <string name="notification_boot_start_failed_key">უსადენო გამართვამ არ მიიღო Shizuku-ს გასაღები. ხელახლა დააწყვილეთ აპიდან.</string>
+    <string name="notification_boot_start_failed_no_port">უსადენო გამართვა არ ჩაირთო. შეამოწმეთ, ჩართულია თუ არა დეველოპერის პარამეტრები.</string>
+    <string name="notification_boot_start_failed_no_binder">სერვერი გაეშვა, მაგრამ არ უპასუხა.</string>
+    <string name="notification_adb_pairing_stopped_title">დაწყვილება შეჩერდა</string>
+    <string name="notification_adb_pairing_stopped_text">10 წუთის განმავლობაში დაწყვილების კოდი არ შეყვანილა. ხელახლა მოსაძებნად შეეხეთ ხელახლა ცდას.</string>
 </resources>

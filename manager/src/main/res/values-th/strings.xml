@@ -132,4 +132,18 @@
     <string name="home_adb_is_limited_title">คุณต้องทำขั้นตอนเพิ่มเติม</string>
     <string name="home_app_management_empty">แอปที่ขอร้องหรือขอใช้ Shizuku จะแสดงที่นี่</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">โปรดลองปิดและเปิดใช้งาน \"การแก้ไขข้อบกพร่องผ่าน Wi-Fi\" ใหม่ หากระบบยังคงค้นหาอยู่</string>
+    <string name="settings_start_on_boot_summary">เริ่ม Shizuku อัตโนมัติหลังรีบูต โดยใช้รูท หรือไม่ใช้รูทผ่านการแก้ไขข้อบกพร่องแบบไร้สาย (Android 13 ขึ้นไป ต้องใช้ Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">เริ่ม Shizuku อัตโนมัติหลังรีบูตผ่านการแก้ไขข้อบกพร่องแบบไร้สาย (Android 13 ขึ้นไป ต้องใช้ Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">หากไม่มีรูท ให้เริ่ม Shizuku หนึ่งครั้งผ่านการแก้ไขข้อบกพร่องแบบไร้สาย (Android 13 ขึ้นไป) เพื่อให้เริ่มเองได้เมื่อบูต</string>
+    <string name="notification_channel_boot_start">เริ่มเมื่อบูต</string>
+    <string name="notification_boot_start_title">กำลังเริ่ม Shizuku</string>
+    <string name="notification_boot_start_working">กำลังเริ่มผ่านการแก้ไขข้อบกพร่องแบบไร้สาย</string>
+    <string name="notification_boot_start_failed_title">Shizuku เริ่มเมื่อบูตไม่สำเร็จ</string>
+    <string name="notification_boot_start_failed_wifi">ไม่มีเครือข่าย Wi-Fi ให้ใช้ เริ่ม Shizuku จากแอปเมื่อเชื่อมต่อแล้ว</string>
+    <string name="notification_boot_start_failed_permission">Shizuku ไม่ได้รับอนุญาตให้เปิดการแก้ไขข้อบกพร่องแบบไร้สาย เริ่มหนึ่งครั้งผ่านการแก้ไขข้อบกพร่องแบบไร้สายจากแอป</string>
+    <string name="notification_boot_start_failed_key">การแก้ไขข้อบกพร่องแบบไร้สายไม่ยอมรับคีย์ของ Shizuku จับคู่ใหม่จากแอป</string>
+    <string name="notification_boot_start_failed_no_port">การแก้ไขข้อบกพร่องแบบไร้สายไม่ทำงาน ตรวจสอบว่าเปิดตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์อยู่</string>
+    <string name="notification_boot_start_failed_no_binder">เริ่มเซิร์ฟเวอร์แล้วแต่ไม่ตอบสนอง</string>
+    <string name="notification_adb_pairing_stopped_title">หยุดการจับคู่แล้ว</string>
+    <string name="notification_adb_pairing_stopped_text">ไม่มีการป้อนรหัสจับคู่ภายใน 10 นาที แตะลองอีกครั้งเพื่อค้นหาอีกครั้ง</string>
 </resources>

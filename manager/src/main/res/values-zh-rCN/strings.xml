@@ -127,4 +127,18 @@
     <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+    <string name="settings_start_on_boot_summary">重启后自动启动 Shizuku：使用 root，或在没有 root 时通过无线调试启动（Android 13 或更高版本，需要 Wi-Fi）</string>
+    <string name="settings_start_on_boot_summary_no_root">重启后通过无线调试自动启动 Shizuku（Android 13 或更高版本，需要 Wi-Fi）</string>
+    <string name="settings_start_on_boot_needs_wireless">没有 root 时，请先通过无线调试启动一次 Shizuku（Android 13 或更高版本），之后它就能在开机时自行启动。</string>
+    <string name="notification_channel_boot_start">开机时启动</string>
+    <string name="notification_boot_start_title">正在启动 Shizuku</string>
+    <string name="notification_boot_start_working">正在通过无线调试启动</string>
+    <string name="notification_boot_start_failed_title">开机时无法启动 Shizuku</string>
+    <string name="notification_boot_start_failed_wifi">没有可用的 Wi-Fi 网络。连接后请从应用中启动 Shizuku。</string>
+    <string name="notification_boot_start_failed_permission">Shizuku 无权开启无线调试。请从应用中通过无线调试启动一次。</string>
+    <string name="notification_boot_start_failed_key">无线调试未接受 Shizuku 的密钥。请从应用中重新配对。</string>
+    <string name="notification_boot_start_failed_no_port">无线调试未能启动。请检查开发者选项是否已开启。</string>
+    <string name="notification_boot_start_failed_no_binder">服务已启动，但没有响应。</string>
+    <string name="notification_adb_pairing_stopped_title">配对已停止</string>
+    <string name="notification_adb_pairing_stopped_text">10 分钟内未输入配对码。点按“重试”以重新搜索。</string>
 </resources>

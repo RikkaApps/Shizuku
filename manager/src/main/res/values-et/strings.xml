@@ -3,4 +3,19 @@
     <string name="home_adb_dialog_view_command_button_send">Saada</string>
     <string name="home_adb_dialog_view_command_copy_button">Kopeeri</string>
     <string name="home_status_service_version">Versioon %2$s, %1$s</string>
+    <string name="settings_start_on_boot">Käivita alglaadimisel</string>
+    <string name="settings_start_on_boot_summary">Käivita Shizuku pärast taaskäivitust automaatselt, rootiga või ilma rootita juhtmevaba silumise kaudu (Android 13 või uuem, vaja Wi-Fi-t)</string>
+    <string name="settings_start_on_boot_summary_no_root">Käivita Shizuku pärast taaskäivitust automaatselt juhtmevaba silumise kaudu (Android 13 või uuem, vaja Wi-Fi-t)</string>
+    <string name="settings_start_on_boot_needs_wireless">Ilma rootita käivita Shizuku üks kord juhtmevaba silumise kaudu (Android 13 või uuem), et see saaks alglaadimisel ise käivituda.</string>
+    <string name="notification_channel_boot_start">Käivita alglaadimisel</string>
+    <string name="notification_boot_start_title">Shizuku käivitamine</string>
+    <string name="notification_boot_start_working">Käivitamine juhtmevaba silumise kaudu</string>
+    <string name="notification_boot_start_failed_title">Shizukut ei õnnestunud alglaadimisel käivitada</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi-võrku polnud saadaval. Käivita Shizuku rakendusest, kui oled ühendatud.</string>
+    <string name="notification_boot_start_failed_permission">Shizukul pole lubatud juhtmevaba silumist sisse lülitada. Käivita see üks kord juhtmevaba silumise kaudu rakendusest.</string>
+    <string name="notification_boot_start_failed_key">Juhtmevaba silumine ei aktsepteerinud Shizuku võtit. Seo uuesti rakendusest.</string>
+    <string name="notification_boot_start_failed_no_port">Juhtmevaba silumine ei käivitunud. Kontrolli, et arendaja valikud oleksid sees.</string>
+    <string name="notification_boot_start_failed_no_binder">Server käivitati, kuid see ei vastanud.</string>
+    <string name="notification_adb_pairing_stopped_title">Sidumine peatati</string>
+    <string name="notification_adb_pairing_stopped_text">10 minuti jooksul ei sisestatud sidumiskoodi. Uuesti otsimiseks puuduta Proovi uuesti.</string>
 </resources>

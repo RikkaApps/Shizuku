@@ -127,4 +127,18 @@
     <string name="home_adb_is_limited_title">Une étape supplémentaire est nécessaire</string>
     <string name="home_app_management_empty">Les applications qui ont demandé ou déclaré l\'accès à Shizuku apparaîtront ici.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Merci d\'essayer de désactiver et de réactiver le \"Débogage sans-fil\" si ça continue à chercher.</string>
+    <string name="settings_start_on_boot_summary">Démarrer Shizuku automatiquement après un redémarrage, avec root, ou sans root via le débogage sans fil (Android 13 ou version ultérieure, Wi-Fi requis)</string>
+    <string name="settings_start_on_boot_summary_no_root">Démarrer Shizuku automatiquement après un redémarrage via le débogage sans fil (Android 13 ou version ultérieure, Wi-Fi requis)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sans root, démarrez Shizuku une fois via le débogage sans fil (Android 13 ou version ultérieure) pour qu\'il puisse démarrer seul au démarrage.</string>
+    <string name="notification_channel_boot_start">Démarrage automatique</string>
+    <string name="notification_boot_start_title">Démarrage de Shizuku</string>
+    <string name="notification_boot_start_working">Démarrage via le débogage sans fil</string>
+    <string name="notification_boot_start_failed_title">Shizuku n\'a pas pu démarrer au démarrage</string>
+    <string name="notification_boot_start_failed_wifi">Aucun réseau Wi-Fi n\'était disponible. Démarrez Shizuku depuis l\'application une fois connecté.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku n\'est pas autorisé à activer le débogage sans fil. Démarrez-le une fois via le débogage sans fil depuis l\'application.</string>
+    <string name="notification_boot_start_failed_key">Le débogage sans fil n\'a pas accepté la clé de Shizuku. Associez-le à nouveau depuis l\'application.</string>
+    <string name="notification_boot_start_failed_no_port">Le débogage sans fil n\'a pas démarré. Vérifiez que les options pour les développeurs sont activées.</string>
+    <string name="notification_boot_start_failed_no_binder">Le serveur a été démarré mais n\'a pas répondu.</string>
+    <string name="notification_adb_pairing_stopped_title">Association arrêtée</string>
+    <string name="notification_adb_pairing_stopped_text">Aucun code d\'association n\'a été saisi en 10 minutes. Appuyez sur Réessayer pour relancer la recherche.</string>
 </resources>

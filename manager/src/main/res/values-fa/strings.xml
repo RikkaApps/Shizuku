@@ -146,4 +146,18 @@
     <string name="dialog_requesting_legacy_title">%1$s در حال درخواست Shizuku قدیمی است</string>
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> پشتیبانی نسخه جدید شیزوکو دارد، اما شیزوکو قدیمی را درخواست می‌کند. این ممکن است به این دلیل باشد که Shizuku در حال اجرا نیست، لطفاً در برنامه Shizuku بررسی کنید.<p>Shizuku قدیمی از مارس ۲۰۱۹ منسوخ شده است.]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">باز کردن Shizuku</string>
+    <string name="settings_start_on_boot_summary">شروع خودکار Shizuku پس از راه‌اندازی مجدد، با روت یا بدون روت از طریق اشکال‌زدایی بی‌سیم (Android 13 یا بالاتر، نیاز به Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">شروع خودکار Shizuku پس از راه‌اندازی مجدد از طریق اشکال‌زدایی بی‌سیم (Android 13 یا بالاتر، نیاز به Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">بدون روت، Shizuku را یک بار از طریق اشکال‌زدایی بی‌سیم شروع کنید (Android 13 یا بالاتر) تا بتواند هنگام راه‌اندازی خودش شروع شود.</string>
+    <string name="notification_channel_boot_start">شروع هنگام راه‌اندازی</string>
+    <string name="notification_boot_start_title">در حال شروع Shizuku</string>
+    <string name="notification_boot_start_working">در حال شروع از طریق اشکال‌زدایی بی‌سیم</string>
+    <string name="notification_boot_start_failed_title">Shizuku هنگام راه‌اندازی شروع نشد</string>
+    <string name="notification_boot_start_failed_wifi">هیچ شبکهٔ Wi-Fi در دسترس نبود. پس از اتصال، Shizuku را از برنامه شروع کنید.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku اجازهٔ روشن کردن اشکال‌زدایی بی‌سیم را ندارد. آن را یک بار از طریق اشکال‌زدایی بی‌سیم از برنامه شروع کنید.</string>
+    <string name="notification_boot_start_failed_key">اشکال‌زدایی بی‌سیم کلید Shizuku را نپذیرفت. دوباره از برنامه جفت کنید.</string>
+    <string name="notification_boot_start_failed_no_port">اشکال‌زدایی بی‌سیم راه نیفتاد. بررسی کنید گزینه‌های توسعه‌دهنده روشن باشد.</string>
+    <string name="notification_boot_start_failed_no_binder">سرور شروع شد اما پاسخ نداد.</string>
+    <string name="notification_adb_pairing_stopped_title">جفت‌سازی متوقف شد</string>
+    <string name="notification_adb_pairing_stopped_text">هیچ کد جفت‌سازی‌ای ظرف ۱۰ دقیقه وارد نشد. برای جستجوی دوباره روی «تلاش دوباره» بزنید.</string>
 </resources>

@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">ಬೂಟ್‌ನಲ್ಲಿ ಪ್ರಾರಂಭಿಸಿ</string>
+    <string name="settings_start_on_boot_summary">ರೀಬೂಟ್ ನಂತರ Shizuku ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ರಾರಂಭಿಸಿ, ರೂಟ್ ಬಳಸಿ ಅಥವಾ ರೂಟ್ ಇಲ್ಲದೆ ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆಯ ಮೂಲಕ (Android 13 ಅಥವಾ ನಂತರದ್ದು, Wi-Fi ಅಗತ್ಯ)</string>
+    <string name="settings_start_on_boot_summary_no_root">ರೀಬೂಟ್ ನಂತರ ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆಯ ಮೂಲಕ Shizuku ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ರಾರಂಭಿಸಿ (Android 13 ಅಥವಾ ನಂತರದ್ದು, Wi-Fi ಅಗತ್ಯ)</string>
+    <string name="settings_start_on_boot_needs_wireless">ರೂಟ್ ಇಲ್ಲದೆ, Shizuku ಅನ್ನು ಒಮ್ಮೆ ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆಯ ಮೂಲಕ ಪ್ರಾರಂಭಿಸಿ (Android 13 ಅಥವಾ ನಂತರದ್ದು), ಆಗ ಅದು ಬೂಟ್‌ನಲ್ಲಿ ತಾನಾಗಿಯೇ ಪ್ರಾರಂಭವಾಗಬಹುದು.</string>
+    <string name="notification_channel_boot_start">ಬೂಟ್‌ನಲ್ಲಿ ಪ್ರಾರಂಭಿಸಿ</string>
+    <string name="notification_boot_start_title">Shizuku ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ</string>
+    <string name="notification_boot_start_working">ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆಯ ಮೂಲಕ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ</string>
+    <string name="notification_boot_start_failed_title">ಬೂಟ್‌ನಲ್ಲಿ Shizuku ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ</string>
+    <string name="notification_boot_start_failed_wifi">ಯಾವುದೇ Wi-Fi ನೆಟ್‌ವರ್ಕ್ ಲಭ್ಯವಿರಲಿಲ್ಲ. ಸಂಪರ್ಕಗೊಂಡ ನಂತರ ಆ್ಯಪ್‌ನಿಂದ Shizuku ಅನ್ನು ಪ್ರಾರಂಭಿಸಿ.</string>
+    <string name="notification_boot_start_failed_permission">ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆಯನ್ನು ಆನ್ ಮಾಡಲು Shizuku ಗೆ ಅನುಮತಿ ಇಲ್ಲ. ಆ್ಯಪ್‌ನಿಂದ ಒಮ್ಮೆ ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆಯ ಮೂಲಕ ಅದನ್ನು ಪ್ರಾರಂಭಿಸಿ.</string>
+    <string name="notification_boot_start_failed_key">ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆ Shizuku ನ ಕೀಯನ್ನು ಸ್ವೀಕರಿಸಲಿಲ್ಲ. ಆ್ಯಪ್‌ನಿಂದ ಮತ್ತೆ ಜೋಡಿಸಿ.</string>
+    <string name="notification_boot_start_failed_no_port">ವೈರ್‌ಲೆಸ್ ಡೀಬಗ್ ಮಾಡುವಿಕೆ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. ಡೆವಲಪರ್ ಆಯ್ಕೆಗಳು ಆನ್ ಆಗಿವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="notification_boot_start_failed_no_binder">ಸರ್ವರ್ ಪ್ರಾರಂಭವಾಯಿತು ಆದರೆ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ.</string>
+    <string name="notification_adb_pairing_stopped_title">ಜೋಡಣೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ</string>
+    <string name="notification_adb_pairing_stopped_text">10 ನಿಮಿಷಗಳಲ್ಲಿ ಯಾವುದೇ ಜೋಡಣೆ ಕೋಡ್ ನಮೂದಿಸಲಾಗಿಲ್ಲ. ಮತ್ತೆ ಹುಡುಕಲು ಮರುಪ್ರಯತ್ನಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+</resources>

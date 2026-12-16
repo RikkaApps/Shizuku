@@ -132,4 +132,18 @@
 \nFunkce exportu používá SAF (Storage Access Framework - \"Rámcový přístup k úložišti\"). Je nahlašováno že MIUI rozbíjí funkce SAF. Pokud používáte MIUI, možná budete muset extraktovat ty soubory z apk Shizuku nebo je stáhnout z GitHubu.</string>
     <string name="notification_adb_pairing_searching_for_service_title">Hledání párovací služby</string>
     <string name="adb_pairing_tutorial_content_left_is_clickable">Prosím pamatujte, levá strana možnosti \"Bezdrátové ladění\" se dá rozkliknout, což otevře novou stranu. Pouhé přepnutí přepínače napravo je nesprávné.</string>
+    <string name="settings_start_on_boot_summary">Automaticky spustit Shizuku po restartu, s rootem, nebo bez rootu přes bezdrátové ladění (Android 13 nebo novější, nutná Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automaticky spustit Shizuku po restartu přes bezdrátové ladění (Android 13 nebo novější, nutná Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez rootu spusťte Shizuku jednou přes bezdrátové ladění (Android 13 nebo novější), aby se mohlo samo spouštět při startu.</string>
+    <string name="notification_channel_boot_start">Spustit při startu</string>
+    <string name="notification_boot_start_title">Spouštění Shizuku</string>
+    <string name="notification_boot_start_working">Spouštění přes bezdrátové ladění</string>
+    <string name="notification_boot_start_failed_title">Shizuku se při startu nepodařilo spustit</string>
+    <string name="notification_boot_start_failed_wifi">Nebyla k dispozici žádná síť Wi-Fi. Po připojení spusťte Shizuku z aplikace.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nemá povolení zapnout bezdrátové ladění. Spusťte ho jednou přes bezdrátové ladění z aplikace.</string>
+    <string name="notification_boot_start_failed_key">Bezdrátové ladění nepřijalo klíč Shizuku. Spárujte znovu z aplikace.</string>
+    <string name="notification_boot_start_failed_no_port">Bezdrátové ladění se nespustilo. Zkontrolujte, že jsou zapnuté Možnosti pro vývojáře.</string>
+    <string name="notification_boot_start_failed_no_binder">Server byl spuštěn, ale neodpověděl.</string>
+    <string name="notification_adb_pairing_stopped_title">Párování zastaveno</string>
+    <string name="notification_adb_pairing_stopped_text">Během 10 minut nebyl zadán žádný párovací kód. Klepnutím na Zkusit znovu začnete hledat znovu.</string>
 </resources>

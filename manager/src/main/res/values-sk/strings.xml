@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Spustiť pri štarte</string>
+    <string name="settings_start_on_boot_summary">Automaticky spustiť Shizuku po reštarte, s rootom alebo bez rootu cez bezdrôtové ladenie (Android 13 alebo novší, vyžaduje Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automaticky spustiť Shizuku po reštarte cez bezdrôtové ladenie (Android 13 alebo novší, vyžaduje Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez rootu spustite Shizuku raz cez bezdrôtové ladenie (Android 13 alebo novší), aby sa mohlo samo spúšťať pri štarte.</string>
+    <string name="notification_channel_boot_start">Spustiť pri štarte</string>
+    <string name="notification_boot_start_title">Spúšťa sa Shizuku</string>
+    <string name="notification_boot_start_working">Spúšťa sa cez bezdrôtové ladenie</string>
+    <string name="notification_boot_start_failed_title">Shizuku sa pri štarte nepodarilo spustiť</string>
+    <string name="notification_boot_start_failed_wifi">Nebola dostupná žiadna sieť Wi-Fi. Po pripojení spustite Shizuku z aplikácie.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nemá povolenie zapnúť bezdrôtové ladenie. Spustite ho raz cez bezdrôtové ladenie z aplikácie.</string>
+    <string name="notification_boot_start_failed_key">Bezdrôtové ladenie neprijalo kľúč Shizuku. Spárujte znova z aplikácie.</string>
+    <string name="notification_boot_start_failed_no_port">Bezdrôtové ladenie sa nespustilo. Skontrolujte, či sú zapnuté Možnosti pre vývojárov.</string>
+    <string name="notification_boot_start_failed_no_binder">Server sa spustil, ale neodpovedal.</string>
+    <string name="notification_adb_pairing_stopped_title">Párovanie zastavené</string>
+    <string name="notification_adb_pairing_stopped_text">Do 10 minút nebol zadaný žiadny párovací kód. Klepnutím na Skúsiť znova vyhľadáte znova.</string>
+</resources>

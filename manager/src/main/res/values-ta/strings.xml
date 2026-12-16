@@ -8,4 +8,19 @@
     <string name="home_status_service_version">பதிப்பு %2$s, %1$s</string>
     <string name="home_status_service_not_running">%1$s செயல்நிலையில் இல்லை</string>
     <string name="home_status_service_is_running">%1$s செயல்நிலையில் உள்ளது</string>
+    <string name="settings_start_on_boot">பூட் ஆகும்போது தொடங்கு</string>
+    <string name="settings_start_on_boot_summary">மறுதொடக்கத்திற்குப் பிறகு Shizuku-ஐத் தானாகத் தொடங்கு, ரூட் மூலம், அல்லது ரூட் இல்லாமல் வயர்லெஸ் பிழைதிருத்தம் மூலம் (Android 13 அல்லது அதற்குப் பிந்தையது, Wi-Fi தேவை)</string>
+    <string name="settings_start_on_boot_summary_no_root">மறுதொடக்கத்திற்குப் பிறகு வயர்லெஸ் பிழைதிருத்தம் மூலம் Shizuku-ஐத் தானாகத் தொடங்கு (Android 13 அல்லது அதற்குப் பிந்தையது, Wi-Fi தேவை)</string>
+    <string name="settings_start_on_boot_needs_wireless">ரூட் இல்லாமல், வயர்லெஸ் பிழைதிருத்தம் மூலம் Shizuku-ஐ ஒருமுறை தொடங்குங்கள் (Android 13 அல்லது அதற்குப் பிந்தையது), அப்போது பூட் ஆகும்போது அது தானாகத் தொடங்கும்.</string>
+    <string name="notification_channel_boot_start">பூட் ஆகும்போது தொடங்கு</string>
+    <string name="notification_boot_start_title">Shizuku தொடங்குகிறது</string>
+    <string name="notification_boot_start_working">வயர்லெஸ் பிழைதிருத்தம் மூலம் தொடங்குகிறது</string>
+    <string name="notification_boot_start_failed_title">பூட் ஆகும்போது Shizuku-ஐத் தொடங்க முடியவில்லை</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi நெட்வொர்க் எதுவும் கிடைக்கவில்லை. இணைந்த பிறகு ஆப்ஸிலிருந்து Shizuku-ஐத் தொடங்குங்கள்.</string>
+    <string name="notification_boot_start_failed_permission">வயர்லெஸ் பிழைதிருத்தத்தை இயக்க Shizuku-க்கு அனுமதி இல்லை. ஆப்ஸிலிருந்து ஒருமுறை வயர்லெஸ் பிழைதிருத்தம் மூலம் அதைத் தொடங்குங்கள்.</string>
+    <string name="notification_boot_start_failed_key">வயர்லெஸ் பிழைதிருத்தம் Shizuku-இன் விசையை ஏற்கவில்லை. ஆப்ஸிலிருந்து மீண்டும் இணைக்கவும்.</string>
+    <string name="notification_boot_start_failed_no_port">வயர்லெஸ் பிழைதிருத்தம் இயங்கவில்லை. டெவெலப்பர் விருப்பங்கள் இயக்கத்தில் உள்ளதா எனப் பார்க்கவும்.</string>
+    <string name="notification_boot_start_failed_no_binder">சர்வர் தொடங்கியது, ஆனால் பதிலளிக்கவில்லை.</string>
+    <string name="notification_adb_pairing_stopped_title">இணைத்தல் நிறுத்தப்பட்டது</string>
+    <string name="notification_adb_pairing_stopped_text">10 நிமிடங்களுக்குள் இணைத்தல் குறியீடு எதுவும் உள்ளிடப்படவில்லை. மீண்டும் தேட மீண்டும் முயல் என்பதைத் தட்டவும்.</string>
 </resources>

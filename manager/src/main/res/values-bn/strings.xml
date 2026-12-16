@@ -9,4 +9,19 @@
     <string name="home_status_service_not_running">%1$s চলছে না</string>
     <string name="home_status_service_is_running">%1$s চলমান</string>
     <string name="translation_contributors">অনুবাদকগণ</string>
+    <string name="settings_start_on_boot">বুট হলে চালু করুন</string>
+    <string name="settings_start_on_boot_summary">রিবুটের পরে Shizuku স্বয়ংক্রিয়ভাবে চালু করুন, রুট দিয়ে, অথবা রুট ছাড়া ওয়্যারলেস ডিবাগিং দিয়ে (Android 13 বা পরবর্তী, Wi-Fi প্রয়োজন)</string>
+    <string name="settings_start_on_boot_summary_no_root">রিবুটের পরে ওয়্যারলেস ডিবাগিং দিয়ে Shizuku স্বয়ংক্রিয়ভাবে চালু করুন (Android 13 বা পরবর্তী, Wi-Fi প্রয়োজন)</string>
+    <string name="settings_start_on_boot_needs_wireless">রুট ছাড়া, Shizuku একবার ওয়্যারলেস ডিবাগিং দিয়ে চালু করুন (Android 13 বা পরবর্তী), যাতে এটি বুট হলে নিজে চালু হতে পারে।</string>
+    <string name="notification_channel_boot_start">বুট হলে চালু করুন</string>
+    <string name="notification_boot_start_title">Shizuku চালু হচ্ছে</string>
+    <string name="notification_boot_start_working">ওয়্যারলেস ডিবাগিং দিয়ে চালু হচ্ছে</string>
+    <string name="notification_boot_start_failed_title">বুট হলে Shizuku চালু হতে পারেনি</string>
+    <string name="notification_boot_start_failed_wifi">কোনো Wi-Fi নেটওয়ার্ক পাওয়া যায়নি। সংযুক্ত হলে অ্যাপ থেকে Shizuku চালু করুন।</string>
+    <string name="notification_boot_start_failed_permission">Shizuku-কে ওয়্যারলেস ডিবাগিং চালু করার অনুমতি দেওয়া নেই। অ্যাপ থেকে একবার ওয়্যারলেস ডিবাগিং দিয়ে এটি চালু করুন।</string>
+    <string name="notification_boot_start_failed_key">ওয়্যারলেস ডিবাগিং Shizuku-এর কী গ্রহণ করেনি। অ্যাপ থেকে আবার পেয়ার করুন।</string>
+    <string name="notification_boot_start_failed_no_port">ওয়্যারলেস ডিবাগিং চালু হয়নি। ডেভেলপার বিকল্প চালু আছে কিনা দেখুন।</string>
+    <string name="notification_boot_start_failed_no_binder">সার্ভার চালু হয়েছিল কিন্তু সাড়া দেয়নি।</string>
+    <string name="notification_adb_pairing_stopped_title">পেয়ারিং বন্ধ হয়েছে</string>
+    <string name="notification_adb_pairing_stopped_text">১০ মিনিটের মধ্যে কোনো পেয়ারিং কোড দেওয়া হয়নি। আবার খুঁজতে আবার চেষ্টা করুন-এ ট্যাপ করুন।</string>
 </resources>

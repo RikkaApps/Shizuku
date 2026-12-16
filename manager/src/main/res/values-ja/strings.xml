@@ -132,4 +132,18 @@
 \n
 \n操作を有効にするために､ Shizukuを再起動する必要がある場合があります。</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">検索され続ける場合は、「ワイヤレスデバッグ」の無効化と有効化をしてみてください。</string>
+    <string name="settings_start_on_boot_summary">再起動後に Shizuku を自動的に開始します。root を使うか、root なしでワイヤレス デバッグを使います (Android 13 以降、Wi-Fi が必要)</string>
+    <string name="settings_start_on_boot_summary_no_root">再起動後にワイヤレス デバッグで Shizuku を自動的に開始します (Android 13 以降、Wi-Fi が必要)</string>
+    <string name="settings_start_on_boot_needs_wireless">root がない場合は、一度ワイヤレス デバッグで Shizuku を開始してください (Android 13 以降)。起動時に自動で開始できるようになります。</string>
+    <string name="notification_channel_boot_start">起動時に開始</string>
+    <string name="notification_boot_start_title">Shizuku を開始しています</string>
+    <string name="notification_boot_start_working">ワイヤレス デバッグで開始しています</string>
+    <string name="notification_boot_start_failed_title">起動時に Shizuku を開始できませんでした</string>
+    <string name="notification_boot_start_failed_wifi">使用できる Wi-Fi ネットワークがありませんでした。接続後にアプリから Shizuku を開始してください。</string>
+    <string name="notification_boot_start_failed_permission">Shizuku にはワイヤレス デバッグを ON にする権限がありません。アプリから一度ワイヤレス デバッグで開始してください。</string>
+    <string name="notification_boot_start_failed_key">ワイヤレス デバッグが Shizuku のキーを受け入れませんでした。アプリからもう一度ペア設定してください。</string>
+    <string name="notification_boot_start_failed_no_port">ワイヤレス デバッグが開始されませんでした。開発者向けオプションが ON になっているか確認してください。</string>
+    <string name="notification_boot_start_failed_no_binder">サーバーは開始されましたが、応答がありませんでした。</string>
+    <string name="notification_adb_pairing_stopped_title">ペア設定を停止しました</string>
+    <string name="notification_adb_pairing_stopped_text">10 分以内にペア設定コードが入力されませんでした。[再試行] をタップすると再度検索します。</string>
 </resources>

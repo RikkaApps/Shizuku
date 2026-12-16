@@ -132,4 +132,18 @@
     <string name="home_adb_is_limited_title">Anda perlu mengambil langkah ekstra</string>
     <string name="home_app_management_empty">Aplikasi yang telah meminta atau mendeklarasikan Shizuku akan ditampilkan di sini.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Coba untuk matikan dan hidupkan kembali \"Debug nirkabel\" jika terus mencari.</string>
+    <string name="settings_start_on_boot_summary">Mulai Shizuku secara otomatis setelah reboot, dengan root, atau tanpa root melalui debugging nirkabel (Android 13 atau lebih baru, perlu Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Mulai Shizuku secara otomatis setelah reboot melalui debugging nirkabel (Android 13 atau lebih baru, perlu Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Tanpa root, mulai Shizuku sekali melalui debugging nirkabel (Android 13 atau lebih baru) agar dapat memulai sendiri saat booting.</string>
+    <string name="notification_channel_boot_start">Mulai saat booting</string>
+    <string name="notification_boot_start_title">Memulai Shizuku</string>
+    <string name="notification_boot_start_working">Memulai melalui debugging nirkabel</string>
+    <string name="notification_boot_start_failed_title">Shizuku tidak dapat dimulai saat booting</string>
+    <string name="notification_boot_start_failed_wifi">Tidak ada jaringan Wi-Fi yang tersedia. Mulai Shizuku dari aplikasi setelah terhubung.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku tidak diizinkan mengaktifkan debugging nirkabel. Mulai sekali melalui debugging nirkabel dari aplikasi.</string>
+    <string name="notification_boot_start_failed_key">Debugging nirkabel tidak menerima kunci Shizuku. Sambungkan ulang dari aplikasi.</string>
+    <string name="notification_boot_start_failed_no_port">Debugging nirkabel tidak aktif. Pastikan Opsi developer aktif.</string>
+    <string name="notification_boot_start_failed_no_binder">Server telah dimulai tetapi tidak merespons.</string>
+    <string name="notification_adb_pairing_stopped_title">Penyambungan dihentikan</string>
+    <string name="notification_adb_pairing_stopped_text">Tidak ada kode penyambungan yang dimasukkan dalam 10 menit. Ketuk Coba lagi untuk mencari lagi.</string>
 </resources>

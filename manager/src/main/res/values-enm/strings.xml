@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Bigynne at the bootyng</string>
+    <string name="settings_start_on_boot_summary">Bigynne Shizuku by itself after a newe bootyng, with root, or withouten root thurgh wirelees debuggyng (Android 13 or later, Wi-Fi nedeful)</string>
+    <string name="settings_start_on_boot_summary_no_root">Bigynne Shizuku by itself after a newe bootyng thurgh wirelees debuggyng (Android 13 or later, Wi-Fi nedeful)</string>
+    <string name="settings_start_on_boot_needs_wireless">Withouten root, bigynne Shizuku ones thurgh wirelees debuggyng (Android 13 or later) so that it may bigynne itself at the bootyng.</string>
+    <string name="notification_channel_boot_start">Bigynne at the bootyng</string>
+    <string name="notification_boot_start_title">Shizuku bigynneth</string>
+    <string name="notification_boot_start_working">Bigynnyng thurgh wirelees debuggyng</string>
+    <string name="notification_boot_start_failed_title">Shizuku myghte nat bigynne at the bootyng</string>
+    <string name="notification_boot_start_failed_wifi">No Wi-Fi network was redy. Bigynne Shizuku fro the app whan thou art conneccted.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku is nat suffred to turne on wirelees debuggyng. Bigynne it ones thurgh wirelees debuggyng fro the app.</string>
+    <string name="notification_boot_start_failed_key">Wirelees debuggyng took nat the keye of Shizuku. Peire agayn fro the app.</string>
+    <string name="notification_boot_start_failed_no_port">Wirelees debuggyng cam nat up. Loke that the Developer options ben on.</string>
+    <string name="notification_boot_start_failed_no_binder">The servour was bigonne but answerde nat.</string>
+    <string name="notification_adb_pairing_stopped_title">Peiryng stynted</string>
+    <string name="notification_adb_pairing_stopped_text">No peiryng code was entred withinne 10 minutes. Touche Retry to seke agayn.</string>
+</resources>

@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">دەستپێکردن لە کاتی بووتدا</string>
+    <string name="settings_start_on_boot_summary">دەستپێکردنی خۆکاری Shizuku دوای دەستپێکردنەوە، بە ڕووت، یان بەبێ ڕووت لە ڕێگەی هەڵەدۆزینەوەی بێتەلەوە (Android 13 یان نوێتر، Wi-Fi پێویستە)</string>
+    <string name="settings_start_on_boot_summary_no_root">دەستپێکردنی خۆکاری Shizuku دوای دەستپێکردنەوە لە ڕێگەی هەڵەدۆزینەوەی بێتەلەوە (Android 13 یان نوێتر، Wi-Fi پێویستە)</string>
+    <string name="settings_start_on_boot_needs_wireless">بەبێ ڕووت، Shizuku یەک جار لە ڕێگەی هەڵەدۆزینەوەی بێتەلەوە دەستپێبکە (Android 13 یان نوێتر) تا بتوانێت لە کاتی بووتدا خۆی دەستپێبکات.</string>
+    <string name="notification_channel_boot_start">دەستپێکردن لە کاتی بووتدا</string>
+    <string name="notification_boot_start_title">Shizuku دەستپێدەکات</string>
+    <string name="notification_boot_start_working">دەستپێدەکات لە ڕێگەی هەڵەدۆزینەوەی بێتەلەوە</string>
+    <string name="notification_boot_start_failed_title">Shizuku نەیتوانی لە کاتی بووتدا دەستپێبکات</string>
+    <string name="notification_boot_start_failed_wifi">هیچ تۆڕێکی Wi-Fi بەردەست نەبوو. دوای پەیوەستبوون Shizuku لە ئەپەکەوە دەستپێبکە.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku مۆڵەتی هەڵکردنی هەڵەدۆزینەوەی بێتەلی نییە. یەک جار لە ئەپەکەوە لە ڕێگەی هەڵەدۆزینەوەی بێتەلەوە دەستیپێبکە.</string>
+    <string name="notification_boot_start_failed_key">هەڵەدۆزینەوەی بێتەل کلیلی Shizuku ی وەرنەگرت. لە ئەپەکەوە دووبارە جووت بکەرەوە.</string>
+    <string name="notification_boot_start_failed_no_port">هەڵەدۆزینەوەی بێتەل کار نەکەوت. دڵنیابە کە هەڵبژاردنەکانی گەشەپێدەر هەڵکراون.</string>
+    <string name="notification_boot_start_failed_no_binder">ڕاژەکار دەستیپێکرد بەڵام وەڵامی نەدایەوە.</string>
+    <string name="notification_adb_pairing_stopped_title">جووتکردن وەستێنرا</string>
+    <string name="notification_adb_pairing_stopped_text">لە ماوەی 10 خولەکدا هیچ کۆدێکی جووتکردن نەنووسرا. بۆ گەڕانەوە دووبارە هەوڵبدەرەوە دابگرە.</string>
+</resources>

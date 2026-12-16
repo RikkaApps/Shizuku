@@ -132,4 +132,18 @@
 \n通常，在「開發人員選項」中調整一些選項即可解除此限制。請閱讀說明來瞭解具體的作業方式。
 \n
 \n您可能需要重新啟動 Shizuku 以使作業生效。</string>
+    <string name="settings_start_on_boot_summary">重新啟動後自動啟動 Shizuku：使用 root，或在沒有 root 時透過無線偵錯啟動 (Android 13 以上版本，需要 Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">重新啟動後透過無線偵錯自動啟動 Shizuku (Android 13 以上版本，需要 Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">沒有 root 時，請先透過無線偵錯啟動一次 Shizuku (Android 13 以上版本)，之後它就能在開機時自行啟動。</string>
+    <string name="notification_channel_boot_start">開機時啟動</string>
+    <string name="notification_boot_start_title">正在啟動 Shizuku</string>
+    <string name="notification_boot_start_working">正在透過無線偵錯啟動</string>
+    <string name="notification_boot_start_failed_title">開機時無法啟動 Shizuku</string>
+    <string name="notification_boot_start_failed_wifi">沒有可用的 Wi-Fi 網路。連線後請從應用程式啟動 Shizuku。</string>
+    <string name="notification_boot_start_failed_permission">Shizuku 沒有開啟無線偵錯的權限。請從應用程式透過無線偵錯啟動一次。</string>
+    <string name="notification_boot_start_failed_key">無線偵錯未接受 Shizuku 的金鑰。請從應用程式重新配對。</string>
+    <string name="notification_boot_start_failed_no_port">無線偵錯未能啟動。請確認開發人員選項已開啟。</string>
+    <string name="notification_boot_start_failed_no_binder">伺服器已啟動，但沒有回應。</string>
+    <string name="notification_adb_pairing_stopped_title">配對已停止</string>
+    <string name="notification_adb_pairing_stopped_text">10 分鐘內未輸入配對碼。輕觸「重試」即可重新搜尋。</string>
 </resources>

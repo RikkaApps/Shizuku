@@ -135,4 +135,18 @@
 \nМожливо потрібно буде перезапустити Shizuku.</string>
     <string name="home_adb_is_limited_title">Потрібен ще один крок</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Будь ласка, спробуйте вимкнути та увімкнути \"Налагодження через Wi-Fi\", якщо пошук продовжується.</string>
+    <string name="settings_start_on_boot_summary">Автоматично запускати Shizuku після перезавантаження, з root або без root через бездротове налагодження (Android 13 або новіша, потрібен Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Автоматично запускати Shizuku після перезавантаження через бездротове налагодження (Android 13 або новіша, потрібен Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Без root запустіть Shizuku один раз через бездротове налагодження (Android 13 або новіша), щоб він міг сам запускатися під час завантаження.</string>
+    <string name="notification_channel_boot_start">Запуск під час завантаження</string>
+    <string name="notification_boot_start_title">Запуск Shizuku</string>
+    <string name="notification_boot_start_working">Запуск через бездротове налагодження</string>
+    <string name="notification_boot_start_failed_title">Не вдалося запустити Shizuku під час завантаження</string>
+    <string name="notification_boot_start_failed_wifi">Не було доступної мережі Wi-Fi. Запустіть Shizuku із застосунку після підключення.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku не має дозволу вмикати бездротове налагодження. Запустіть його один раз через бездротове налагодження із застосунку.</string>
+    <string name="notification_boot_start_failed_key">Бездротове налагодження не прийняло ключ Shizuku. Створіть пару знову із застосунку.</string>
+    <string name="notification_boot_start_failed_no_port">Бездротове налагодження не ввімкнулося. Перевірте, чи ввімкнено параметри розробника.</string>
+    <string name="notification_boot_start_failed_no_binder">Сервер запущено, але він не відповів.</string>
+    <string name="notification_adb_pairing_stopped_title">Створення пари зупинено</string>
+    <string name="notification_adb_pairing_stopped_text">Протягом 10 хвилин не введено код створення пари. Натисніть «Повторити», щоб шукати знову.</string>
 </resources>

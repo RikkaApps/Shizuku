@@ -133,4 +133,18 @@
 \nNormalmente, essa limitação pode ser eliminada ajustando algumas opções nas “Opções do desenvolvedor”. Por favor, leia a ajuda para obter detalhes sobre como fazer isso.
 \n
 \nPode ser necessário reiniciar o Shizuku para que a operação tenha efeito.</string>
+    <string name="settings_start_on_boot_summary">Iniciar o Shizuku automaticamente após reiniciar, com root, ou sem root pela depuração por Wi-Fi (Android 13 ou mais recente, Wi-Fi necessário)</string>
+    <string name="settings_start_on_boot_summary_no_root">Iniciar o Shizuku automaticamente após reiniciar pela depuração por Wi-Fi (Android 13 ou mais recente, Wi-Fi necessário)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sem root, inicie o Shizuku uma vez pela depuração por Wi-Fi (Android 13 ou mais recente) para que ele possa iniciar sozinho na inicialização.</string>
+    <string name="notification_channel_boot_start">Iniciar na inicialização</string>
+    <string name="notification_boot_start_title">Iniciando o Shizuku</string>
+    <string name="notification_boot_start_working">Iniciando pela depuração por Wi-Fi</string>
+    <string name="notification_boot_start_failed_title">Não foi possível iniciar o Shizuku na inicialização</string>
+    <string name="notification_boot_start_failed_wifi">Nenhuma rede Wi-Fi estava disponível. Inicie o Shizuku pelo app depois de se conectar.</string>
+    <string name="notification_boot_start_failed_permission">O Shizuku não tem permissão para ativar a depuração por Wi-Fi. Inicie-o uma vez pela depuração por Wi-Fi no app.</string>
+    <string name="notification_boot_start_failed_key">A depuração por Wi-Fi não aceitou a chave do Shizuku. Pareie novamente pelo app.</string>
+    <string name="notification_boot_start_failed_no_port">A depuração por Wi-Fi não foi ativada. Verifique se as Opções do desenvolvedor estão ativadas.</string>
+    <string name="notification_boot_start_failed_no_binder">O servidor foi iniciado, mas não respondeu.</string>
+    <string name="notification_adb_pairing_stopped_title">Pareamento interrompido</string>
+    <string name="notification_adb_pairing_stopped_text">Nenhum código de pareamento foi inserido em 10 minutos. Toque em Tentar novamente para procurar de novo.</string>
 </resources>

@@ -86,4 +86,18 @@
     <string name="grant_dialog_button_deny">Մերժել</string>
     <string name="grant_dialog_button_allow_always">Միշտ թույլատրել</string>
     <string name="permission_warning_template">Թույլատրե՞լ <b>%1$s</b> հավելվածին %2$s:</string>
+    <string name="settings_start_on_boot_summary">Ավտոմատ գործարկել Shizuku-ն վերագործարկումից հետո՝ root-ով, կամ առանց root-ի անլար վրիպազերծման միջոցով (Android 13 կամ ավելի նոր, անհրաժեշտ է Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Ավտոմատ գործարկել Shizuku-ն վերագործարկումից հետո անլար վրիպազերծման միջոցով (Android 13 կամ ավելի նոր, անհրաժեշտ է Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Առանց root-ի մեկ անգամ գործարկեք Shizuku-ն անլար վրիպազերծման միջոցով (Android 13 կամ ավելի նոր), որպեսզի այն կարողանա ինքնուրույն գործարկվել միացման ժամանակ։</string>
+    <string name="notification_channel_boot_start">Գործարկել միացման ժամանակ</string>
+    <string name="notification_boot_start_title">Shizuku-ն գործարկվում է</string>
+    <string name="notification_boot_start_working">Գործարկվում է անլար վրիպազերծման միջոցով</string>
+    <string name="notification_boot_start_failed_title">Shizuku-ն չկարողացավ գործարկվել միացման ժամանակ</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi ցանց հասանելի չէր։ Միանալուց հետո գործարկեք Shizuku-ն հավելվածից։</string>
+    <string name="notification_boot_start_failed_permission">Shizuku-ին թույլատրված չէ միացնել անլար վրիպազերծումը։ Մեկ անգամ գործարկեք այն անլար վրիպազերծման միջոցով հավելվածից։</string>
+    <string name="notification_boot_start_failed_key">Անլար վրիպազերծումը չընդունեց Shizuku-ի բանալին։ Կրկին զուգակցեք հավելվածից։</string>
+    <string name="notification_boot_start_failed_no_port">Անլար վրիպազերծումը չմիացավ։ Ստուգեք, որ մշակողի ընտրանքները միացված են։</string>
+    <string name="notification_boot_start_failed_no_binder">Սերվերը գործարկվեց, բայց չպատասխանեց։</string>
+    <string name="notification_adb_pairing_stopped_title">Զուգակցումը դադարեցվեց</string>
+    <string name="notification_adb_pairing_stopped_text">10 րոպեի ընթացքում զուգակցման կոդ չմուտքագրվեց։ Կրկին որոնելու համար հպեք Կրկնել։</string>
 </resources>

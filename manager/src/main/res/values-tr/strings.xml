@@ -135,4 +135,18 @@
 \nGenellikle, bu kısıtlama \"Geliştirici seçenekleri\"ndeki bazı ayarlar değiştirilerek kaldırılabilir. Bunun nasıl yapılacağına ilişkin ayrıntılar için lütfen yardımı okuyun. 
 \n 
 \nİşlemin etkili olabilmesi için Shizuku yeniden başlatılmalı.</string>
+    <string name="settings_start_on_boot_summary">Yeniden başlatmanın ardından Shizuku\'yu otomatik başlat; root ile ya da root olmadan kablosuz hata ayıklama üzerinden (Android 13 veya üstü, Wi-Fi gerekir)</string>
+    <string name="settings_start_on_boot_summary_no_root">Yeniden başlatmanın ardından Shizuku\'yu kablosuz hata ayıklama üzerinden otomatik başlat (Android 13 veya üstü, Wi-Fi gerekir)</string>
+    <string name="settings_start_on_boot_needs_wireless">Root olmadan, Shizuku\'yu bir kez kablosuz hata ayıklama üzerinden başlatın (Android 13 veya üstü); böylece açılışta kendiliğinden başlayabilir.</string>
+    <string name="notification_channel_boot_start">Açılışta başlat</string>
+    <string name="notification_boot_start_title">Shizuku başlatılıyor</string>
+    <string name="notification_boot_start_working">Kablosuz hata ayıklama üzerinden başlatılıyor</string>
+    <string name="notification_boot_start_failed_title">Shizuku açılışta başlatılamadı</string>
+    <string name="notification_boot_start_failed_wifi">Kullanılabilir Wi-Fi ağı yoktu. Bağlandıktan sonra Shizuku\'yu uygulamadan başlatın.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku\'nun kablosuz hata ayıklamayı açma izni yok. Uygulamadan bir kez kablosuz hata ayıklama üzerinden başlatın.</string>
+    <string name="notification_boot_start_failed_key">Kablosuz hata ayıklama Shizuku\'nun anahtarını kabul etmedi. Uygulamadan yeniden eşleyin.</string>
+    <string name="notification_boot_start_failed_no_port">Kablosuz hata ayıklama açılmadı. Geliştirici seçeneklerinin açık olduğundan emin olun.</string>
+    <string name="notification_boot_start_failed_no_binder">Sunucu başlatıldı ancak yanıt vermedi.</string>
+    <string name="notification_adb_pairing_stopped_title">Eşleme durduruldu</string>
+    <string name="notification_adb_pairing_stopped_text">10 dakika içinde eşleme kodu girilmedi. Yeniden aramak için Tekrar dene\'ye dokunun.</string>
 </resources>

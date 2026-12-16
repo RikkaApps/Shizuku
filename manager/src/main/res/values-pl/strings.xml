@@ -135,4 +135,18 @@
     <string name="adb_pairing_tutorial_content_miui_2">W przeciwnym razie wprowadzenie kodu parowania z powiadomienia może nie być możliwe.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Proszę spróbować wyłączyć i włączyć ponownie \"Debugowanie bezprzewodowe\" jeśli nadal szuka.</string>
     <string name="settings_use_system_color">Użyj systemowego motywu kolorystycznego</string>
+    <string name="settings_start_on_boot_summary">Automatycznie uruchamiaj Shizuku po ponownym uruchomieniu, z rootem lub bez roota przez debugowanie bezprzewodowe (Android 13 lub nowszy, wymagane Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automatycznie uruchamiaj Shizuku po ponownym uruchomieniu przez debugowanie bezprzewodowe (Android 13 lub nowszy, wymagane Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez roota uruchom Shizuku raz przez debugowanie bezprzewodowe (Android 13 lub nowszy), aby mogło samo uruchamiać się przy starcie.</string>
+    <string name="notification_channel_boot_start">Uruchamianie przy starcie</string>
+    <string name="notification_boot_start_title">Uruchamianie Shizuku</string>
+    <string name="notification_boot_start_working">Uruchamianie przez debugowanie bezprzewodowe</string>
+    <string name="notification_boot_start_failed_title">Nie udało się uruchomić Shizuku przy starcie</string>
+    <string name="notification_boot_start_failed_wifi">Żadna sieć Wi-Fi nie była dostępna. Uruchom Shizuku z aplikacji po połączeniu.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nie ma uprawnień do włączenia debugowania bezprzewodowego. Uruchom je raz przez debugowanie bezprzewodowe z aplikacji.</string>
+    <string name="notification_boot_start_failed_key">Debugowanie bezprzewodowe nie zaakceptowało klucza Shizuku. Sparuj ponownie z aplikacji.</string>
+    <string name="notification_boot_start_failed_no_port">Debugowanie bezprzewodowe nie uruchomiło się. Sprawdź, czy Opcje programisty są włączone.</string>
+    <string name="notification_boot_start_failed_no_binder">Serwer został uruchomiony, ale nie odpowiedział.</string>
+    <string name="notification_adb_pairing_stopped_title">Parowanie zatrzymane</string>
+    <string name="notification_adb_pairing_stopped_text">W ciągu 10 minut nie wpisano kodu parowania. Kliknij Ponów, aby wyszukać ponownie.</string>
 </resources>
