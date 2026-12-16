@@ -146,6 +146,8 @@ public class ServiceStarter {
             Bundle extra = new Bundle();
             extra.putParcelable(EXTRA_BINDER, new BinderContainer(binder));
             extra.putString(ShizukuApiConstants.USER_SERVICE_ARG_TOKEN, token);
+            // So that the server can end this process if the app's code does not exit when told.
+            extra.putInt(ShizukuApiConstants.USER_SERVICE_ARG_PID, android.os.Process.myPid());
 
             Bundle reply = IContentProviderCompat.call(provider, null, null, name, "sendUserService", null, extra);
 

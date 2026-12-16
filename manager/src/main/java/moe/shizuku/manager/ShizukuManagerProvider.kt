@@ -5,6 +5,7 @@ import androidx.core.os.bundleOf
 import moe.shizuku.api.BinderContainer
 import moe.shizuku.manager.utils.Logger.LOGGER
 import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuApiConstants.USER_SERVICE_ARG_PID
 import rikka.shizuku.ShizukuApiConstants.USER_SERVICE_ARG_TOKEN
 import rikka.shizuku.ShizukuProvider
 import rikka.shizuku.server.ktx.workerHandler
@@ -49,7 +50,8 @@ class ShizukuManagerProvider : ShizukuProvider() {
                         }
                         try {
                             Shizuku.attachUserService(binder, bundleOf(
-                                USER_SERVICE_ARG_TOKEN to token
+                                USER_SERVICE_ARG_TOKEN to token,
+                                USER_SERVICE_ARG_PID to extras.getInt(USER_SERVICE_ARG_PID, -1)
                             ))
                             reply!!.putParcelable(EXTRA_BINDER, BinderContainer(Shizuku.getBinder()))
                         } catch (e: Throwable) {

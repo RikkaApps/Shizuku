@@ -522,6 +522,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                     onPermissionRevoked(userId, packageName);
                 }
             }
+            // And the processes and rish sessions it started, with all they started in turn:
+            // force-stopping the app leaves those running.
+            if (!allowed) {
+                destroyProcessesOfUid(uid);
+            }
         } else {
             configManager.update(uid, null, mask, value);
         }
