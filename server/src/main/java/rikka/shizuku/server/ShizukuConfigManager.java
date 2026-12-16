@@ -67,6 +67,15 @@ public class ShizukuConfigManager extends ConfigManager {
             }
         }
         if (config != null) return config;
+
+        // What the user allowed and denied is in there, and the file is about to be written
+        // from scratch: it is kept aside instead of being overwritten.
+        File aside = new File(FILE.getPath() + ".bad");
+        if (FILE.length() > 0 && FILE.renameTo(aside)) {
+            LOGGER.w("config file can't be read; kept as " + aside + ", starting empty");
+        } else {
+            LOGGER.w("config file can't be read; starting empty");
+        }
         return new ShizukuConfig();
     }
 

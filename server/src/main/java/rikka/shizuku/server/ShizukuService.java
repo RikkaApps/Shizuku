@@ -20,6 +20,7 @@ import static rikka.shizuku.server.ServerConstants.PERMISSION;
 import android.content.Context;
 import android.content.IContentProvider;
 import android.content.Intent;
+import android.app.ActivityManager;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -38,6 +39,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -114,12 +116,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         configManager = getConfigManager();
         clientManager = getClientManager();
 
-        ApkChangedObservers.start(ai.sourceDir, () -> {
-            if (getManagerApplicationInfo() == null) {
-                LOGGER.w("manager app is uninstalled in user 0, exiting...");
-                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
-            }
-        });
+        watchManagerApk();
+        mainHandler.postDelayed(managerCheck, MANAGER_CHECK_MS);
 
         BinderSender.register(this);
 
@@ -127,6 +125,70 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             sendBinderToClient();
             sendBinderToManager();
         });
+    }
+
+    /** How long to let an update or uninstall settle before the manager is looked up again. */
+    private static final long MANAGER_APK_SETTLE_MS = 1500;
+    /** Looks at an APK that is still being replaced for this many settle periods at most. */
+    private static final int MANAGER_APK_MAX_TRIES = 40;
+
+    private final ApkChangedListener managerApkListener = () ->
+            mainHandler.postDelayed(() -> watchManagerApk(0), MANAGER_APK_SETTLE_MS);
+
+    /**
+     * How often the server makes sure the manager is still installed. The APK watch is not enough
+     * on its own: SELinux does not let a server started over ADB watch the APK's folder on every
+     * device (Android 17 on a Pixel denies it), and then nothing else would notice an uninstall.
+     * One package manager call a minute, and none while the device sleeps.
+     */
+    private static final long MANAGER_CHECK_MS = 60 * 1000;
+
+    private final Runnable managerCheck = new Runnable() {
+        /** A lookup that failed also answers null: it takes two in a row to stop the server. */
+        private int misses;
+
+        @Override
+        public void run() {
+            if (getManagerApplicationInfo() != null) {
+                misses = 0;
+            } else if (++misses >= 2) {
+                LOGGER.w("manager app is uninstalled in user 0, exiting...");
+                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+                return;
+            }
+            mainHandler.postDelayed(this, misses > 0 ? 5000 : MANAGER_CHECK_MS);
+        }
+    };
+
+    private void watchManagerApk() {
+        watchManagerApk(0);
+    }
+
+    /**
+     * Watches the manager's APK, so that the server exits when the manager is uninstalled.
+     *
+     * The watch ends once the APK is deleted, and an update deletes it too: the APK as it is now is
+     * then watched again, which may be in another folder. Without that, an uninstall that came
+     * after an update went unnoticed and the server kept running with nobody to manage it.
+     */
+    private void watchManagerApk(int tries) {
+        ApplicationInfo ai = getManagerApplicationInfo();
+        if (ai == null) {
+            LOGGER.w("manager app is uninstalled in user 0, exiting...");
+            System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            return;
+        }
+        ApkChangedObservers.stop(managerApkListener);
+        // The package manager may still name the APK that was just deleted.
+        if (ai.sourceDir != null && new File(ai.sourceDir).exists()
+                && ApkChangedObservers.start(ai.sourceDir, managerApkListener)) {
+            return;
+        }
+        if (tries + 1 >= MANAGER_APK_MAX_TRIES) {
+            LOGGER.w("can't watch the manager's APK %s", ai.sourceDir);
+            return;
+        }
+        mainHandler.postDelayed(() -> watchManagerApk(tries + 1), MANAGER_APK_SETTLE_MS);
     }
 
     @Override
@@ -529,18 +591,52 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         }
     }
 
+    /**
+     * Sends the binder to every app of [userId] that asks for it and is running now.
+     *
+     * An app that is not running is left alone: sending would start its process, and
+     * [BinderSender] sends the binder to each app when one of its processes starts.
+     */
     private static void sendBinderToClient(Binder binder, int userId) {
         try {
+            int nonexistent = processStateNonexistent();
             for (PackageInfo pi : InstalledPackagesCompat.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null || pi.requestedPermissions == null)
                     continue;
 
                 if (ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
+                    if (!isRunning(pi.packageName, userId, nonexistent)) {
+                        LOGGER.v("not sending binder to %s in user %d, which is not running", pi.packageName, userId);
+                        continue;
+                    }
                     sendBinderToUserApp(binder, pi.packageName, userId);
                 }
             }
         } catch (Throwable tr) {
             LOGGER.e("exception when call getInstalledPackages", tr);
+        }
+    }
+
+    /** ActivityManager's state for an app without a process, or -1 when it can't be read. */
+    private static int processStateNonexistent() {
+        try {
+            return ActivityManager.class.getField("PROCESS_STATE_NONEXISTENT").getInt(null);
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "PROCESS_STATE_NONEXISTENT");
+            return -1;
+        }
+    }
+
+    /** Whether the app has a process now. True when that can't be told, which sends as before. */
+    private static boolean isRunning(String packageName, int userId, int nonexistent) {
+        if (nonexistent == -1) {
+            return true;
+        }
+        try {
+            return ActivityManagerApis.getPackageProcessState(packageName, userId, "com.android.shell") != nonexistent;
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "getPackageProcessState %s", packageName);
+            return true;
         }
     }
 
@@ -555,14 +651,34 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     static void sendBinderToManger(Binder binder, int userId) {
-        sendBinderToUserApp(binder, MANAGER_APPLICATION_ID, userId);
+        if (sendBinderToUserApp(binder, MANAGER_APPLICATION_ID, userId) != SEND_PROVIDER_DEAD) {
+            return;
+        }
+        // For unknown reason, sometimes this could happens. Kill Shizuku app and try again could
+        // work. Only Shizuku itself is stopped like that: for any other app, a force stop cancels
+        // its alarms and jobs, which it would not get back until it is opened again.
+        ActivityManagerApis.forceStopPackageNoThrow(MANAGER_APPLICATION_ID, userId);
+        LOGGER.e("kill %s in user %d and try again", MANAGER_APPLICATION_ID, userId);
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException ignored) {
+        }
+        if (sendBinderToUserApp(binder, MANAGER_APPLICATION_ID, userId) == SEND_OK) {
+            LOGGER.e("retry works");
+        }
     }
 
-    static void sendBinderToUserApp(Binder binder, String packageName, int userId) {
-        sendBinderToUserApp(binder, packageName, userId, true);
-    }
+    private static final int SEND_OK = 0;
+    private static final int SEND_FAILED = 1;
+    private static final int SEND_PROVIDER_DEAD = 2;
 
-    static void sendBinderToUserApp(Binder binder, String packageName, int userId, boolean retry) {
+    /**
+     * Sends the binder to the app's provider, once.
+     *
+     * An app whose provider is dead is skipped: its process is going away, and [BinderSender]
+     * sends the binder again when the next one starts.
+     */
+    static int sendBinderToUserApp(Binder binder, String packageName, int userId) {
         try {
             DeviceIdleControllerApis.addPowerSaveTempWhitelistApp(packageName, 30 * 1000, userId,
                     316/* PowerExemptionManager#REASON_SHELL */, "shell");
@@ -590,24 +706,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             provider = ActivityManagerApis.getContentProviderExternal(name, userId, token, name);
             if (provider == null) {
                 LOGGER.e("provider is null %s %d", name, userId);
-                return;
+                return SEND_FAILED;
             }
             if (!provider.asBinder().pingBinder()) {
                 LOGGER.e("provider is dead %s %d", name, userId);
-
-                if (retry) {
-                    // For unknown reason, sometimes this could happens
-                    // Kill Shizuku app and try again could work
-                    ActivityManagerApis.forceStopPackageNoThrow(packageName, userId);
-                    LOGGER.e("kill %s in user %d and try again", packageName, userId);
-                    Thread.sleep(1000);
-                    sendBinderToUserApp(binder, packageName, userId, false);
-                }
-                return;
-            }
-
-            if (!retry) {
-                LOGGER.e("retry works");
+                return SEND_PROVIDER_DEAD;
             }
 
             Bundle extra = new Bundle();
@@ -616,11 +719,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             Bundle reply = IContentProviderUtils.callCompat(provider, null, name, "sendBinder", null, extra);
             if (reply != null) {
                 LOGGER.i("send binder to user app %s in user %d", packageName, userId);
-            } else {
-                LOGGER.w("failed to send binder to user app %s in user %d", packageName, userId);
+                return SEND_OK;
             }
+            LOGGER.w("failed to send binder to user app %s in user %d", packageName, userId);
+            return SEND_FAILED;
         } catch (Throwable tr) {
             LOGGER.e(tr, "failed send binder to user app %s in user %d", packageName, userId);
+            return SEND_FAILED;
         } finally {
             if (provider != null) {
                 try {
