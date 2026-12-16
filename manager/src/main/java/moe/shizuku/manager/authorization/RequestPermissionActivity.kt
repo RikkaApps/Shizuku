@@ -3,7 +3,10 @@ package moe.shizuku.manager.authorization
 import android.app.Dialog
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -12,6 +15,7 @@ import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.databinding.ConfirmationDialogBinding
+import moe.shizuku.manager.ktx.asHtmlAppLabel
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.utils.Logger.LOGGER
 import rikka.core.res.resolveColor
@@ -19,16 +23,22 @@ import rikka.html.text.HtmlCompat
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants.REQUEST_PERMISSION_REPLY_ALLOWED
 import rikka.shizuku.ShizukuApiConstants.REQUEST_PERMISSION_REPLY_IS_ONETIME
-import rikka.shizuku.server.ktx.workerHandler
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 
 class RequestPermissionActivity : AppActivity() {
 
-    private lateinit var dialog: Dialog
+    private var dialog: Dialog? = null
+    private var requestUid: Int = -1
+    private var requestPid: Int = -1
+    private var requestCode: Int = -1
+    private var replied = false
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var binderListener: Shizuku.OnBinderReceivedListener? = null
+    private var binderTimeout: Runnable? = null
 
     private fun setResult(requestUid: Int, requestPid: Int, requestCode: Int, allowed: Boolean, onetime: Boolean) {
+        if (replied) return
+        replied = true
         val data = Bundle()
         data.putBoolean(REQUEST_PERMISSION_REPLY_ALLOWED, allowed)
         data.putBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME, onetime)
@@ -40,7 +50,14 @@ class RequestPermissionActivity : AppActivity() {
     }
 
     private fun checkSelfPermission(): Boolean {
-        val permission = Shizuku.checkRemotePermission("android.permission.GRANT_RUNTIME_PERMISSIONS") == PackageManager.PERMISSION_GRANTED
+        val permission = try {
+            Shizuku.checkRemotePermission("android.permission.GRANT_RUNTIME_PERMISSIONS") == PackageManager.PERMISSION_GRANTED
+        } catch (e: Throwable) {
+            // The server went away after it was waited for, so there is nobody left to answer.
+            LOGGER.w(e, "checkRemotePermission")
+            finish()
+            return false
+        }
         if (permission) return true
 
         val icon = getDrawable(R.drawable.ic_system_icon)
@@ -63,43 +80,60 @@ class RequestPermissionActivity : AppActivity() {
         return false
     }
 
-    private fun waitForBinder(): Boolean {
-        val countDownLatch = CountDownLatch(1)
-
+    /**
+     * Calls [onReady] on the main thread once the binder is there, or finishes after 5 seconds.
+     *
+     * Waited for without blocking: the main thread used to sleep on a latch for this, and the
+     * latch's timeout was never noticed, so a missing binder led on to a dialog that could not
+     * answer.
+     */
+    private fun waitForBinder(onReady: () -> Unit) {
+        val timeout = Runnable {
+            binderListener?.let { Shizuku.removeBinderReceivedListener(it) }
+            binderListener = null
+            LOGGER.e("Binder not received in 5s")
+            finish()
+        }
         val listener = object : Shizuku.OnBinderReceivedListener {
             override fun onBinderReceived() {
-                countDownLatch.countDown()
                 Shizuku.removeBinderReceivedListener(this)
+                binderListener = null
+                handler.removeCallbacks(timeout)
+                binderTimeout = null
+                if (!isFinishing && !isDestroyed) onReady()
             }
         }
-
-        Shizuku.addBinderReceivedListenerSticky(listener, workerHandler)
-
-        return try {
-            countDownLatch.await(5, TimeUnit.SECONDS)
-            true
-        } catch (e: TimeoutException) {
-            LOGGER.e(e, "Binder not received in 5s")
-            false
-        }
+        binderListener = listener
+        binderTimeout = timeout
+        handler.postDelayed(timeout, 5000)
+        Shizuku.addBinderReceivedListenerSticky(listener, handler)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (!waitForBinder()) {
-            finish()
-            return
+        // Nothing may be drawn over this dialog: an app that covers it could get a tap on
+        // "allow" that the user meant for something else.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.setHideOverlayWindows(true)
         }
 
         val uid = intent.getIntExtra("uid", -1)
         val pid = intent.getIntExtra("pid", -1)
-        val requestCode = intent.getIntExtra("requestCode", -1)
+        val code = intent.getIntExtra("requestCode", -1)
         val ai = intent.getParcelableExtra<ApplicationInfo>("applicationInfo")
         if (uid == -1 || pid == -1 || ai == null) {
             finish()
             return
         }
+        requestUid = uid
+        requestPid = pid
+        requestCode = code
+
+        waitForBinder { showConfirmation(uid, pid, code, ai) }
+    }
+
+    private fun showConfirmation(uid: Int, pid: Int, requestCode: Int, ai: ApplicationInfo) {
         if (!checkSelfPermission()) {
             setResult(uid, pid, requestCode, allowed = false, onetime = true)
             return
@@ -111,25 +145,53 @@ class RequestPermissionActivity : AppActivity() {
             ai.packageName
         }
 
+        lateinit var shownDialog: Dialog
         val binding = ConfirmationDialogBinding.inflate(layoutInflater).apply {
+            root.filterTouchesWhenObscured = true
+            button1.filterTouchesWhenObscured = true
+            button3.filterTouchesWhenObscured = true
             button1.setOnClickListener {
                 setResult(uid, pid, requestCode, allowed = true, onetime = false)
-                dialog.dismiss()
+                shownDialog.dismiss()
             }
             button3.setOnClickListener {
                 setResult(uid, pid, requestCode, allowed = false, onetime = true)
-                dialog.dismiss()
+                shownDialog.dismiss()
             }
+            // The label is the requesting app's own text, read as HTML here: escaped, so it
+            // cannot add words or markup to the question.
             title.text = HtmlCompat.fromHtml(getString(R.string.permission_warning_template,
-                    label, getString(R.string.permission_group_description)))
+                    label.asHtmlAppLabel(ai.packageName), getString(R.string.permission_group_description)))
         }
 
-        dialog = MaterialAlertDialogBuilder(this)
+        shownDialog = MaterialAlertDialogBuilder(this)
                 .setView(binding.root)
                 .setCancelable(false)
                 .setOnDismissListener { finish() }
                 .create()
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.show()
+        dialog = shownDialog
+        shownDialog.setCanceledOnTouchOutside(false)
+        shownDialog.show()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            shownDialog.window?.setHideOverlayWindows(true)
+        }
+    }
+
+    override fun onDestroy() {
+        binderTimeout?.let { handler.removeCallbacks(it) }
+        binderTimeout = null
+        binderListener?.let { Shizuku.removeBinderReceivedListener(it) }
+        binderListener = null
+        dialog?.let {
+            it.setOnDismissListener(null)
+            runCatching { it.dismiss() }
+            dialog = null
+        }
+        // A request left without an answer is denied, or the app waits for one forever. Not when
+        // the screen is only being made again, for a rotation: the next one asks on.
+        if (!replied && !isChangingConfigurations && requestUid != -1 && requestPid != -1 && Shizuku.pingBinder()) {
+            setResult(requestUid, requestPid, requestCode, allowed = false, onetime = true)
+        }
+        super.onDestroy()
     }
 }
