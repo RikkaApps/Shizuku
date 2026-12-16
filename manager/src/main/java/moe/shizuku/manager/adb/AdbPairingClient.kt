@@ -123,23 +123,51 @@ private class PairingPacketHeader(
     }
 }
 
-private class PairingContext private constructor(private val nativePtr: Long) {
+/**
+ * Every use of the native context holds this object's lock: [destroy] frees it, and a call still
+ * running in it on another thread would be reading freed memory.
+ */
+private class PairingContext private constructor(private var nativePtr: Long) {
 
     val msg: ByteArray
 
     init {
-        msg = nativeMsg(nativePtr)
+        val ptr = nativePtr
+        msg = nativeMsg(ptr) ?: run {
+            nativePtr = 0L
+            nativeDestroy(ptr)
+            throw IllegalStateException("PairingContext.msg is null")
+        }
     }
 
-    fun initCipher(theirMsg: ByteArray) = nativeInitCipher(nativePtr, theirMsg)
+    @Synchronized
+    fun initCipher(theirMsg: ByteArray): Boolean {
+        val ptr = nativePtr
+        return ptr != 0L && nativeInitCipher(ptr, theirMsg)
+    }
 
-    fun encrypt(`in`: ByteArray) = nativeEncrypt(nativePtr, `in`)
+    @Synchronized
+    fun encrypt(`in`: ByteArray): ByteArray? {
+        val ptr = nativePtr
+        return if (ptr != 0L) nativeEncrypt(ptr, `in`) else null
+    }
 
-    fun decrypt(`in`: ByteArray) = nativeDecrypt(nativePtr, `in`)
+    @Synchronized
+    fun decrypt(`in`: ByteArray): ByteArray? {
+        val ptr = nativePtr
+        return if (ptr != 0L) nativeDecrypt(ptr, `in`) else null
+    }
 
-    fun destroy() = nativeDestroy(nativePtr)
+    @Synchronized
+    fun destroy() {
+        val ptr = nativePtr
+        nativePtr = 0L
+        if (ptr != 0L) {
+            nativeDestroy(ptr)
+        }
+    }
 
-    private external fun nativeMsg(nativePtr: Long): ByteArray
+    private external fun nativeMsg(nativePtr: Long): ByteArray?
 
     private external fun nativeInitCipher(nativePtr: Long, theirMsg: ByteArray): Boolean
 
@@ -201,7 +229,9 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
     }
 
     private fun setupTlsConnection() {
-        socket = Socket(host, port)
+        socket = Socket()
+        socket.connect(java.net.InetSocketAddress(host, port), 5000)
+        socket.soTimeout = 15000
         socket.tcpNoDelay = true
 
         val sslContext = key.sslContext
@@ -214,11 +244,16 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
 
         val pairCodeBytes = pairCode.toByteArray()
         val keyMaterial = Conscrypt.exportKeyingMaterial(sslSocket, kExportedKeyLabel, null, kExportedKeySize)
-        val passwordBytes = ByteArray(pairCode.length + keyMaterial.size)
+            ?: throw IllegalStateException("The TLS session exported no keying material")
+        val passwordBytes = ByteArray(pairCodeBytes.size + keyMaterial.size)
         pairCodeBytes.copyInto(passwordBytes)
         keyMaterial.copyInto(passwordBytes, pairCodeBytes.size)
 
-        val pairingContext = PairingContext.create(passwordBytes)
+        val pairingContext = try {
+            PairingContext.create(passwordBytes)
+        } finally {
+            passwordBytes.fill(0)
+        }
         checkNotNull(pairingContext) { "Unable to create PairingContext." }
         this.pairingContext = pairingContext
     }
@@ -252,6 +287,7 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
 
         val theirHeader = readHeader() ?: return false
         if (theirHeader.type != PairingPacketHeader.Type.SPAKE2_MSG.value) return false
+        if (theirHeader.payload < 0 || theirHeader.payload > kMaxPayloadSize) return false
 
         val theirMessage = ByteArray(theirHeader.payload)
         inputStream.readFully(theirMessage)
@@ -271,6 +307,7 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
 
         val theirHeader = readHeader() ?: return false
         if (theirHeader.type != PairingPacketHeader.Type.PEER_INFO.value) return false
+        if (theirHeader.payload < 0 || theirHeader.payload > kMaxPayloadSize) return false
 
         val theirMessage = ByteArray(theirHeader.payload)
         inputStream.readFully(theirMessage)
@@ -286,31 +323,26 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
     }
 
     override fun close() {
-        try {
-            inputStream.close()
-        } catch (e: Throwable) {
+        if (::inputStream.isInitialized) {
+            try { inputStream.close() } catch (_: Throwable) {}
         }
-        try {
-            outputStream.close()
-        } catch (e: Throwable) {
+        if (::outputStream.isInitialized) {
+            try { outputStream.close() } catch (_: Throwable) {}
         }
-        try {
-            socket.close()
-        } catch (e: Exception) {
+        if (::socket.isInitialized) {
+            try { socket.close() } catch (_: Exception) {}
         }
 
-        if (state != State.Ready) {
+        if (::pairingContext.isInitialized) {
             pairingContext.destroy()
         }
     }
 
     companion object {
+        private const val kMaxPayloadSize = 16 * 1024
 
         init {
             System.loadLibrary("adb")
         }
-
-        @JvmStatic
-        external fun available(): Boolean
     }
 }

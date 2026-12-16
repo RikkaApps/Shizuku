@@ -94,8 +94,6 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         ).build(signer)
         this.certificate = CertificateFactory.getInstance("X.509")
                 .generateCertificate(ByteArrayInputStream(x509Certificate.encoded)) as X509Certificate
-
-        Log.d(TAG, privateKey.toString())
     }
 
     val adbPublicKey: ByteArray by unsafeLazy {
@@ -273,8 +271,12 @@ class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyS
     }
 
     override fun get(): ByteArray? {
-        if (!preference.contains(preferenceKey)) return null
-        return Base64.decode(preference.getString(preferenceKey, null), Base64.NO_WRAP)
+        // A value that is not Base64 is a key that cannot be read, and a new one is made for it
+        // instead of the start failing every time.
+        val stored = preference.getString(preferenceKey, null) ?: return null
+        return runCatching { Base64.decode(stored, Base64.NO_WRAP) }
+            .onFailure { Log.w("AdbKey", "the stored ADB key is not readable", it) }
+            .getOrNull()
     }
 }
 

@@ -14,7 +14,9 @@ object ShellBinderRequestHandler {
             return false
         }
 
-        val binder = intent.getBundleExtra("data")?.getBinder("binder") ?: return false
+        val binder = runCatching {
+            intent.getBundleExtra("data")?.getBinder("binder")
+        }.getOrNull() ?: return false
         val shizukuBinder = Shizuku.getBinder()
         if (shizukuBinder == null) {
             LOGGER.w("Binder not received or Shizuku service not running")

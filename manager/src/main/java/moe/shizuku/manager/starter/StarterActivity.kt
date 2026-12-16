@@ -50,7 +50,7 @@ class StarterActivity : AppBarActivity() {
         setContentView(binding.root)
 
         viewModel.output.observe(this) {
-            val output = it.data!!.trim()
+            val output = it.data.orEmpty().trim()
             if (output.endsWith("info: shizuku_starter exit with 0")) {
                 viewModel.appendOutput("")
                 viewModel.appendOutput("Waiting for service...")
@@ -104,9 +104,9 @@ class StarterActivity : AppBarActivity() {
 private class ViewModel(context: Context, root: Boolean, host: String?, port: Int) : androidx.lifecycle.ViewModel() {
 
     private val sb = StringBuilder()
-    private val _output = MutableLiveData<Resource<StringBuilder>>()
+    private val _output = MutableLiveData<Resource<String>>()
 
-    val output = _output as LiveData<Resource<StringBuilder>>
+    val output = _output as LiveData<Resource<String>>
 
     init {
         try {
@@ -121,29 +121,34 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
     }
 
     fun appendOutput(line: String) {
-        sb.appendLine(line)
+        synchronized(sb) { sb.appendLine(line) }
         postResult()
     }
 
     private fun postResult(throwable: Throwable? = null) {
-        if (throwable == null)
-            _output.postValue(Resource.success(sb))
-        else
-            _output.postValue(Resource.error(throwable, sb))
+        // A copy, because the screen reads it while the next line may be being written by the
+        // start's own thread, and posted under the lock so an older copy cannot arrive later.
+        synchronized(sb) {
+            val text = sb.toString()
+            if (throwable == null)
+                _output.postValue(Resource.success(text))
+            else
+                _output.postValue(Resource.error(throwable, text))
+        }
     }
 
     private fun startRoot() {
-        sb.append("Starting with root...").append('\n').append('\n')
+        synchronized(sb) { sb.append("Starting with root...").append('\n').append('\n') }
         postResult()
 
         GlobalScope.launch(Dispatchers.IO) {
             if (!Shell.getShell().isRoot) {
                 Shell.getCachedShell()?.close()
-                sb.append('\n').append("Can't open root shell, try again...").append('\n')
+                synchronized(sb) { sb.append('\n').append("Can't open root shell, try again...").append('\n') }
 
                 postResult()
                 if (!Shell.getShell().isRoot) {
-                    sb.append('\n').append("Still not :(").append('\n')
+                    synchronized(sb) { sb.append('\n').append("Still not :(").append('\n') }
                     postResult(NotRootedException())
                     return@launch
                 }
@@ -151,12 +156,12 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
 
             Shell.cmd(Starter.internalCommand).to(object : CallbackList<String?>() {
                 override fun onAddElement(s: String?) {
-                    sb.append(s).append('\n')
+                    synchronized(sb) { sb.append(s).append('\n') }
                     postResult()
                 }
             }).submit {
                 if (it.code != 0) {
-                    sb.append('\n').append("Send this to developer may help solve the problem.")
+                    synchronized(sb) { sb.append('\n').append("Send this to developer may help solve the problem.") }
                     postResult()
                 }
             }
@@ -164,7 +169,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
     }
 
     private fun startAdb(host: String, port: Int) {
-        sb.append("Starting with wireless adb in port $port...").append('\n').append('\n')
+        synchronized(sb) { sb.append("Starting with wireless adb in port $port...").append('\n').append('\n') }
         postResult()
 
         GlobalScope.launch(Dispatchers.IO) {
@@ -172,7 +177,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
             } catch (e: Throwable) {
                 e.printStackTrace()
-                sb.append('\n').append(Log.getStackTraceString(e))
+                synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(e)) }
 
                 postResult(AdbKeyException(e))
                 return@launch
@@ -181,14 +186,14 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
             AdbClient(host, port, key).runCatching {
                 connect()
                 shellCommand(Starter.internalCommand) {
-                    sb.append(String(it))
+                    synchronized(sb) { sb.append(String(it)) }
                     postResult()
                 }
                 close()
             }.onFailure {
                 it.printStackTrace()
 
-                sb.append('\n').append(Log.getStackTraceString(it))
+                synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(it)) }
                 postResult(it)
             }
         }

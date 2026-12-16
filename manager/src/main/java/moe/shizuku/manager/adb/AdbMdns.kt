@@ -57,17 +57,25 @@ class AdbMdns(
     }
 
     private fun onServiceResolved(resolvedService: NsdServiceInfo) {
-        if (running && NetworkInterface.getNetworkInterfaces()
-                .asSequence()
-                .any { networkInterface ->
-                    networkInterface.inetAddresses
-                        .asSequence()
-                        .any { resolvedService.host.hostAddress == it.hostAddress }
-                }
-            && isPortAvailable(resolvedService.port)
-        ) {
-            serviceName = resolvedService.serviceName
-            observer.onChanged(resolvedService.port)
+        try {
+            val host = resolvedService.host?.hostAddress ?: return
+            if (running && NetworkInterface.getNetworkInterfaces()
+                    ?.asSequence()
+                    .orEmpty()
+                    .any { networkInterface ->
+                        networkInterface.inetAddresses
+                            .asSequence()
+                            .any { host == it.hostAddress }
+                    }
+                && isPortAvailable(resolvedService.port)
+            ) {
+                serviceName = resolvedService.serviceName
+                observer.onChanged(resolvedService.port)
+            }
+        } catch (e: Exception) {
+            // This runs on NsdManager's own thread, where nothing else would catch it: listing the
+            // interfaces throws while one of them is going away.
+            Log.w(TAG, "Could not use the resolved service: ${resolvedService.serviceName}", e)
         }
     }
 
