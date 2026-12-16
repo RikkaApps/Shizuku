@@ -52,19 +52,11 @@ class StarterActivity : AppBarActivity() {
         viewModel.output.observe(this) {
             val output = it.data.orEmpty().trim()
             if (output.endsWith("info: shizuku_starter exit with 0")) {
-                viewModel.appendOutput("")
-                viewModel.appendOutput("Waiting for service...")
-
-                Shizuku.addBinderReceivedListener(object : Shizuku.OnBinderReceivedListener {
-                    override fun onBinderReceived() {
-                        Shizuku.removeBinderReceivedListener(this)
-                        viewModel.appendOutput("Service started, this window will be automatically closed in 3 seconds")
-
-                        window?.decorView?.postDelayed({
-                            if (!isFinishing) finish()
-                        }, 3000)
-                    }
-                })
+                // The service may have come already, while this screen was in the background.
+                if (viewModel.started.value != true) {
+                    viewModel.appendOutput("")
+                    viewModel.appendOutput("Waiting for service...")
+                }
             } else if (it.status == Status.ERROR) {
                 var message = 0
                 when (it.error) {
@@ -91,6 +83,14 @@ class StarterActivity : AppBarActivity() {
             }
             binding.text1.text = output
         }
+
+        viewModel.started.observe(this) {
+            if (it == true) {
+                window?.decorView?.postDelayed({
+                    if (!isFinishing) finish()
+                }, 3000)
+            }
+        }
     }
 
     companion object {
@@ -107,6 +107,29 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
     private val _output = MutableLiveData<Resource<String>>()
 
     val output = _output as LiveData<Resource<String>>
+
+    private val _started = MutableLiveData<Boolean>()
+
+    /** Whether the new server's binder has come. */
+    val started = _started as LiveData<Boolean>
+
+    // Here, and from before the start: the screen sees what LiveData holds when it comes back,
+    // and the binder may come while it is in the background or being recreated. Not sticky, so
+    // the binder of a server that already runs does not count.
+    private val binderListener = Shizuku.OnBinderReceivedListener {
+        if (_started.value != true) {
+            appendOutput("Service started, this window will be automatically closed in 3 seconds")
+            _started.value = true
+        }
+    }
+
+    init {
+        Shizuku.addBinderReceivedListener(binderListener)
+    }
+
+    override fun onCleared() {
+        Shizuku.removeBinderReceivedListener(binderListener)
+    }
 
     init {
         try {
@@ -183,13 +206,18 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 return@launch
             }
 
-            AdbClient(host, port, key).runCatching {
-                connect()
-                shellCommand(Starter.internalCommand) {
-                    synchronized(sb) { sb.append(String(it)) }
-                    postResult()
+            val client = AdbClient(host, port, key)
+            client.runCatching {
+                try {
+                    connect()
+                    shellCommand(Starter.internalCommand) {
+                        synchronized(sb) { sb.append(String(it)) }
+                        postResult()
+                    }
+                } finally {
+                    // Also when it fails, or its socket stays open.
+                    close()
                 }
-                close()
             }.onFailure {
                 it.printStackTrace()
 
