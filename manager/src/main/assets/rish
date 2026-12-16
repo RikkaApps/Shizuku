@@ -7,6 +7,18 @@ if [ ! -f "$DEX" ]; then
   exit 1
 fi
 
+# In shared storage, any app with storage access could replace the dex, and the next rish would
+# run its code with this terminal's Shizuku access. Android 14 refuses writable dex files;
+# older versions do not, so it is checked here on every version.
+DEX_REAL=$(realpath "$DEX" 2>/dev/null || readlink -f "$DEX")
+case "$DEX_REAL" in
+  /storage/*|/sdcard/*|/mnt/*|/data/media/*)
+    echo "$DEX is in shared storage, where other apps can replace it."
+    echo "Copy rish and rish_shizuku.dex to the terminal app's private directory (/data/data/<package>) and run it from there."
+    exit 1
+    ;;
+esac
+
 if [ $(getprop ro.build.version.sdk) -ge 34 ]; then
   if [ -w $DEX ]; then
     echo "On Android 14+, app_process cannot load writable dex."
