@@ -42,6 +42,8 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Objects;
 
 import kotlin.collections.ArraysKt;
@@ -537,8 +539,14 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         getUserServiceManager().removeUserServicesForPackage(userId, packageName);
     }
 
-    private ParcelableListSlice<PackageInfo> getApplications(int userId) {
+    /**
+     * The apps that use Shizuku, for the manager's list, and in [flagsOut] (when not null) each
+     * one's permission flags as getFlagsForUid gives them: sent with the list, so the manager
+     * does not ask again once per app.
+     */
+    private ParcelableListSlice<PackageInfo> getApplications(int userId, @Nullable List<Integer> flagsOut) {
         List<PackageInfo> list = new ArrayList<>();
+        Map<Integer, Integer> flagsByUid = new HashMap<>();
         List<Integer> users = new ArrayList<>();
         if (userId == -1) {
             users.addAll(UsersCompat.getUserIdsNoThrow());
@@ -560,13 +568,19 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                     flags = entry.flags & ConfigManager.MASK_PERMISSION;
                 }
 
-                if (flags != 0) {
-                    list.add(pi);
-                } else if (pi.applicationInfo.metaData != null
+                boolean listed = flags != 0 || (pi.applicationInfo.metaData != null
                         && pi.applicationInfo.metaData.getBoolean("moe.shizuku.client.V3_SUPPORT", false)
                         && pi.requestedPermissions != null
-                        && ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
-                    list.add(pi);
+                        && ArraysKt.contains(pi.requestedPermissions, PERMISSION));
+                if (!listed) continue;
+                list.add(pi);
+                if (flagsOut != null) {
+                    Integer uidFlags = flagsByUid.get(uid);
+                    if (uidFlags == null) {
+                        uidFlags = getFlagsForUidInternal(uid, ConfigManager.MASK_PERMISSION, true);
+                        flagsByUid.put(uid, uidFlags);
+                    }
+                    flagsOut.add(uidFlags);
                 }
             }
 
@@ -582,9 +596,14 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             // The list of every app that uses Shizuku, with its permissions, is the manager's.
             enforceManagerPermission("getApplications");
             int userId = data.readInt();
-            ParcelableListSlice<PackageInfo> result = getApplications(userId);
+            List<Integer> appFlags = new ArrayList<>();
+            ParcelableListSlice<PackageInfo> result = getApplications(userId, appFlags);
             reply.writeNoException();
             result.writeToParcel(reply, android.os.Parcelable.PARCELABLE_WRITE_RETURN_VALUE);
+            // After the list, where an older manager does not read: one per app, in its order.
+            int[] flagArray = new int[appFlags.size()];
+            for (int i = 0; i < flagArray.length; i++) flagArray[i] = appFlags.get(i);
+            reply.writeIntArray(flagArray);
             return true;
         }
         return super.onTransact(code, data, reply, flags);

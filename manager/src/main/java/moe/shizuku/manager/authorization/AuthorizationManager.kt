@@ -18,7 +18,10 @@ object AuthorizationManager {
     private const val FLAG_DENIED = 1 shl 2
     private const val MASK_PERMISSION = FLAG_ALLOWED or FLAG_DENIED
 
-    private fun getApplications(userId: Int): List<PackageInfo> {
+    /** The apps of [getApplications], and each one's permission flags when the server sent them. */
+    class Applications(val packages: List<PackageInfo>, val flags: IntArray?)
+
+    private fun getApplications(userId: Int): Applications {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
@@ -33,14 +36,20 @@ object AuthorizationManager {
             }
             reply.readException()
             @Suppress("UNCHECKED_CAST")
-            (ParcelableListSlice.CREATOR.createFromParcel(reply) as ParcelableListSlice<PackageInfo>).list.orEmpty()
+            val packages = (ParcelableListSlice.CREATOR.createFromParcel(reply) as ParcelableListSlice<PackageInfo>).list.orEmpty()
+            // A server from before they were sent has nothing more.
+            val flags = if (reply.dataAvail() > 0) runCatching { reply.createIntArray() }.getOrNull() else null
+            Applications(packages, flags?.takeIf { it.size == packages.size })
         } finally {
             reply.recycle()
             data.recycle()
         }
     }
 
-    fun getPackages(): List<PackageInfo> {
+    fun getPackages(): List<PackageInfo> = getPackagesWithFlags().packages
+
+    /** The apps that use Shizuku, with whether each is allowed when the server can say at once. */
+    fun getPackagesWithFlags(): Applications {
         val packages: MutableList<PackageInfo> = ArrayList()
         if (Shizuku.isPreV11() || (Shizuku.getVersion() == 11 && Shizuku.getServerPatchVersion() < 3)) {
             val allPackages: MutableList<PackageInfo> = ArrayList()
@@ -59,10 +68,13 @@ object AuthorizationManager {
                 packages.add(pi)
             }
         } else {
-            packages.addAll(getApplications(-1))
+            return getApplications(-1)
         }
-        return packages
+        return Applications(packages, null)
     }
+
+    /** Whether [flags], as getFlagsForUid gives them, say allowed. */
+    fun isAllowed(flags: Int) = (flags and FLAG_ALLOWED) == FLAG_ALLOWED
 
     fun granted(packageName: String, uid: Int): Boolean {
         return if (Shizuku.isPreV11()) {

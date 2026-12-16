@@ -9,6 +9,9 @@ import rikka.recyclerview.ClassCreatorPool;
 
 public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
 
+    /** Set by the screen: where the rows read whether an app is allowed, and change it. */
+    public AppsViewModel viewModel;
+
     public AppsAdapter() {
         super();
 
