@@ -217,6 +217,7 @@ int main(int argc, char *argv[]) {
             if (res != 0) {
                 perrorf("fatal: the su you are using does not allow app (u:r:untrusted_app:s0) to connect to su (%s) with binder.\n",
                         context);
+                se::freecon(context);
                 exit(EXIT_FATAL_BINDER_BLOCKED_BY_SELINUX);
             }
             se::freecon(context);
@@ -231,7 +232,7 @@ int main(int argc, char *argv[]) {
     fflush(stdout);
 
     foreach_proc([](pid_t pid) {
-        if (pid == getpid()) return;
+        if (pid == getpid() || pid == getppid()) return;
 
         char name[1024];
         if (get_proc_name(pid, name, 1024) != 0) return;

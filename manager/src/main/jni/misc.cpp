@@ -13,6 +13,8 @@
 #include "misc.h"
 
 ssize_t fdgets(char *buf, const size_t size, int fd) {
+    if (buf == nullptr || size == 0)
+        return -1;
     buf[0] = '\0';
     ssize_t ret;
     do {
@@ -54,8 +56,10 @@ int copyfileat(int src_path_fd, const char *src_path, int dst_path_fd, const cha
     if ((src_fd = openat(src_path_fd, src_path, O_RDONLY)) == -1)
         return -1;
 
-    if (fstat(src_fd, &stat_buf) == -1)
+    if (fstat(src_fd, &stat_buf) == -1) {
+        close(src_fd);
         return -1;
+    }
 
     dst_fd = openat(dst_path_fd, dst_path, O_WRONLY | O_CREAT | O_TRUNC, stat_buf.st_mode);
     if (dst_fd == -1) {
@@ -65,36 +69,38 @@ int copyfileat(int src_path_fd, const char *src_path, int dst_path_fd, const cha
 
     size_remaining = stat_buf.st_size;
     for (;;) {
+        if (size_remaining <= 0) {
+            close(src_fd);
+            close(dst_fd);
+            return 0;
+        }
         if (size_remaining > 0x7ffff000)
             count = 0x7ffff000;
         else
             count = static_cast<size_t>(size_remaining);
 
         result = sendfile(dst_fd, src_fd, nullptr, count);
-        if (result == -1) {
+        if (result <= 0) {
+            if (result == -1 && errno == EINTR)
+                continue;
             close(src_fd);
             close(dst_fd);
-            unlink(dst_path);
+            unlinkat(dst_path_fd, dst_path, 0);
             return -1;
         }
 
         size_remaining -= result;
-        if (size_remaining == 0) {
-            close(src_fd);
-            close(dst_fd);
-            return 0;
-        }
     }
 }
 
 int copyfile(const char *src_path, const char *dst_path) {
-    return copyfileat(0, src_path, 0, dst_path);
+    return copyfileat(AT_FDCWD, src_path, AT_FDCWD, dst_path);
 }
 
 uintptr_t memsearch(const uintptr_t start, const uintptr_t end, const void *value, size_t size) {
     uintptr_t _start = start;
     while (true) {
-        if (_start + size >= end)
+        if (_start > end || size > end - _start)
             return 0;
 
         if (memcmp((const void *) _start, value, size) == 0)
@@ -149,14 +155,14 @@ char *trim(char *str) {
      * characters from each end.
      */
     while (isspace((unsigned char) *frontp)) { ++frontp; }
-    if (endp != frontp) {
-        while (isspace((unsigned char) *(--endp)) && endp != frontp) {}
+    if (frontp == endp) {
+        *str = '\0';
+        return str;
     }
+    while (isspace((unsigned char) *(--endp)) && endp != frontp) {}
 
     if (str + len - 1 != endp)
         *(endp + 1) = '\0';
-    else if (frontp != str && endp == frontp)
-        *str = '\0';
 
     /* Shift the string so that it starts at str so that if it's dynamically
      * allocated, we can still free it on the returned pointer.  Note the reuse

@@ -10,6 +10,10 @@
 namespace se {
 
     static int __getcon(char **context) {
+        if (context == nullptr)
+            return -1;
+        *context = nullptr;
+
         int fd = open("/proc/self/attr/current", O_RDONLY | O_CLOEXEC);
         if (fd < 0)
             return fd;
@@ -19,7 +23,8 @@ namespace se {
         int errno_hold;
         ssize_t ret;
 
-        size = sysconf(_SC_PAGE_SIZE);
+        long page_size = sysconf(_SC_PAGE_SIZE);
+        size = page_size > 0 ? (size_t) page_size : 4096;
         buf = (char *) malloc(size);
         if (!buf) {
             ret = -1;
@@ -34,7 +39,7 @@ namespace se {
             goto out2;
 
         if (ret == 0) {
-            *context = nullptr;
+            ret = -1;
             goto out2;
         }
 
@@ -50,24 +55,29 @@ namespace se {
         errno_hold = errno;
         close(fd);
         errno = errno_hold;
-        return 0;
+        return ret < 0 ? -1 : 0;
     }
 
     static int __setcon(const char *ctx) {
+        if (ctx == nullptr) {
+            errno = EINVAL;
+            return -1;
+        }
         int fd = open("/proc/self/attr/current", O_WRONLY | O_CLOEXEC);
         if (fd < 0)
             return fd;
         size_t len = strlen(ctx) + 1;
-        ssize_t rc = write(fd, ctx, len);
+        ssize_t rc = TEMP_FAILURE_RETRY(write(fd, ctx, len));
+        int errno_hold = errno;
         close(fd);
-        return rc != len;
+        errno = errno_hold;
+        return (rc < 0 || (size_t) rc != len) ? -1 : 0;
     }
 
     static int __setfilecon(const char *path, const char *ctx) {
         int rc = syscall(__NR_setxattr, path, "security.selinux"/*XATTR_NAME_SELINUX*/, ctx,
                          strlen(ctx) + 1, 0);
-        if (rc) {
-            errno = -rc;
+        if (rc != 0) {
             return -1;
         }
         return 0;
@@ -96,10 +106,20 @@ namespace se {
         if (handle == nullptr)
             return;
 
-        getcon = (getcon_t *) dlsym(handle, "getcon");
-        setcon = (setcon_t *) dlsym(handle, "setcon");
-        setfilecon = (setfilecon_t *) dlsym(handle, "setfilecon");
-        selinux_check_access = (selinux_check_access_t *) dlsym(handle, "selinux_check_access");
-        freecon = (freecon_t *) (dlsym(handle, "freecon"));
+        auto *sym_getcon = (getcon_t *) dlsym(handle, "getcon");
+        auto *sym_freecon = (freecon_t *) dlsym(handle, "freecon");
+        if (sym_getcon != nullptr && sym_freecon != nullptr) {
+            getcon = sym_getcon;
+            freecon = sym_freecon;
+        }
+        if (auto *sym = (setcon_t *) dlsym(handle, "setcon")) {
+            setcon = sym;
+        }
+        if (auto *sym = (setfilecon_t *) dlsym(handle, "setfilecon")) {
+            setfilecon = sym;
+        }
+        if (auto *sym = (selinux_check_access_t *) dlsym(handle, "selinux_check_access")) {
+            selinux_check_access = sym;
+        }
     }
 }
