@@ -2,6 +2,7 @@ package moe.shizuku.manager
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.topjohnwu.superuser.Shell
@@ -29,8 +30,18 @@ class ShizukuApplication : Application() {
 
     private fun init(context: Context?) {
         ShizukuSettings.initialize(context)
+        LocaleDelegate.systemLocale = ShizukuSettings.getSystemLocale()
         LocaleDelegate.defaultLocale = ShizukuSettings.getLocale()
         AppCompatDelegate.setDefaultNightMode(ShizukuSettings.getNightMode())
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // The system language changed while the app runs: follow it, if the app follows the system.
+        if (ShizukuSettings.isFollowingSystemLocale()) {
+            LocaleDelegate.systemLocale = ShizukuSettings.getSystemLocale()
+            LocaleDelegate.defaultLocale = LocaleDelegate.systemLocale
+        }
     }
 
     override fun onCreate() {

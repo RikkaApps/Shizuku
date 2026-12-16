@@ -4,6 +4,7 @@ import android.app.ActivityThread;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -93,11 +94,23 @@ public class ShizukuSettings {
         return getPreferences().getInt(NIGHT_MODE, defValue);
     }
 
-    public static Locale getLocale() {
+    public static boolean isFollowingSystemLocale() {
         String tag = getPreferences().getString(LANGUAGE, null);
-        if (TextUtils.isEmpty(tag) || "SYSTEM".equals(tag)) {
-            return Locale.getDefault();
+        return TextUtils.isEmpty(tag) || "SYSTEM".equals(tag);
+    }
+
+    public static Locale getLocale() {
+        if (isFollowingSystemLocale()) {
+            return getSystemLocale();
         }
-        return Locale.forLanguageTag(tag);
+        return Locale.forLanguageTag(getPreferences().getString(LANGUAGE, null));
+    }
+
+    /**
+     * The language the system gives this app now: the device language, or the app language set in
+     * the system settings. Read each time, as it changes while the process lives.
+     */
+    public static Locale getSystemLocale() {
+        return Resources.getSystem().getConfiguration().getLocales().get(0);
     }
 }

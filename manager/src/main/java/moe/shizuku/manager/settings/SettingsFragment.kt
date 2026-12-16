@@ -87,7 +87,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is String) {
                     val locale: Locale = if ("SYSTEM" == newValue) {
-                        LocaleDelegate.systemLocale
+                        // Not LocaleDelegate.systemLocale: that is the language when the app started.
+                        ShizukuSettings.getSystemLocale().also { LocaleDelegate.systemLocale = it }
                     } else {
                         Locale.forLanguageTag(newValue)
                     }
