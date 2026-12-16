@@ -14,6 +14,7 @@ import moe.shizuku.manager.starter.WirelessAdbStarter
 import moe.shizuku.manager.starter.WirelessBootStartService
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.shizuku.Shizuku
+import java.util.concurrent.atomic.AtomicBoolean
 
 class BootCompleteReceiver : BroadcastReceiver() {
 
@@ -26,7 +27,19 @@ class BootCompleteReceiver : BroadcastReceiver() {
         if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
 
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
-            rootStart(context)
+            // Off the main thread: su can take seconds to start and to grant.
+            if (!rootStartTaken.compareAndSet(false, true)) return
+            val pending = goAsync()
+            Thread({
+                try {
+                    if (!rootStart()) rootStartTaken.set(false)
+                } catch (e: Throwable) {
+                    Log.w(AppConstants.TAG, "Root start on boot failed", e)
+                    rootStartTaken.set(false)
+                } finally {
+                    pending.finish()
+                }
+            }, "boot-root-start").start()
         } else if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB
             && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
             && WirelessAdbStarter.isSupported(context)) {
@@ -38,13 +51,23 @@ class BootCompleteReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun rootStart(context: Context) {
+    /** Whether the starter was run. */
+    private fun rootStart(): Boolean {
         if (!Shell.getShell().isRoot) {
-            //NotificationHelper.notify(context, AppConstants.NOTIFICATION_ID_STATUS, AppConstants.NOTIFICATION_CHANNEL_STATUS, R.string.notification_service_start_no_root)
             Shell.getCachedShell()?.close()
-            return
+            return false
         }
 
         Shell.cmd(Starter.internalCommand).exec()
+        return true
+    }
+
+    companion object {
+        /**
+         * Taken by the first of the two boot broadcasts that starts the server, so that the second
+         * one, which comes before the new server has sent its binder, does not start another
+         * (whose starter would kill the first). Given back when the start could not be made.
+         */
+        private val rootStartTaken = AtomicBoolean(false)
     }
 }

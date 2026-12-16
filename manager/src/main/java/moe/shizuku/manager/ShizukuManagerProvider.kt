@@ -10,7 +10,7 @@ import rikka.shizuku.ShizukuProvider
 import rikka.shizuku.server.ktx.workerHandler
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 
 class ShizukuManagerProvider : ShizukuProvider() {
 
@@ -36,10 +36,17 @@ class ShizukuManagerProvider : ShizukuProvider() {
 
                 val countDownLatch = CountDownLatch(1)
                 var reply: Bundle? = Bundle()
+                // Taken by the listener or by the timeout, whichever comes first: a service whose
+                // call has timed out has exited, and must not be attached later.
+                val taken = AtomicBoolean(false)
 
                 val listener = object : Shizuku.OnBinderReceivedListener {
 
                     override fun onBinderReceived() {
+                        if (!taken.compareAndSet(false, true)) {
+                            Shizuku.removeBinderReceivedListener(this)
+                            return
+                        }
                         try {
                             Shizuku.attachUserService(binder, bundleOf(
                                 USER_SERVICE_ARG_TOKEN to token
@@ -58,13 +65,17 @@ class ShizukuManagerProvider : ShizukuProvider() {
 
                 Shizuku.addBinderReceivedListenerSticky(listener, workerHandler)
 
-                return try {
-                    countDownLatch.await(5, TimeUnit.SECONDS)
-                    reply
-                } catch (e: TimeoutException) {
-                    LOGGER.e(e, "Binder not received in 5s")
-                    null
+                if (countDownLatch.await(5, TimeUnit.SECONDS)) {
+                    return reply
                 }
+                if (taken.compareAndSet(false, true)) {
+                    Shizuku.removeBinderReceivedListener(listener)
+                    LOGGER.e("Binder not received in 5s")
+                    return null
+                }
+                // The binder came just now, and the service is being attached.
+                countDownLatch.await()
+                reply
             } catch (e: Throwable) {
                 LOGGER.e(e, "sendUserService")
                 null
