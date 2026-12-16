@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Settings live in device-protected storage (ShizukuSettings). The paired ADB key in them is
+     encrypted with a Keystore key that never leaves the device: restored elsewhere it cannot be
+     read, and a new one is made, which is what pairing again needs anyway. -->
 <data-extraction-rules>
     <cloud-backup>
         <include
-            domain="sharedpref"
+            domain="device_sharedpref"
             path="settings.xml" />
     </cloud-backup>
     <device-transfer>
         <include
-            domain="sharedpref"
+            domain="device_sharedpref"
             path="settings.xml" />
     </device-transfer>
 </data-extraction-rules>
