@@ -65,6 +65,8 @@ def collect_defined():
                     t = {"string-array": "array", "integer-array": "array"}.get(tag, tag)
                     if node_name:
                         defined.setdefault(t, set()).add(node_name)
+                        # R.style.Foo_Bar <- <style name="Foo.Bar">
+                        defined.setdefault(t, set()).add(node_name.replace(".", "_"))
     return defined
 
 
@@ -104,6 +106,8 @@ def check_r_refs(defined):
             path = os.path.join(base, f)
             text = open(path, encoding="utf-8").read()
             for m in ref.finditer(text):
+                if text[max(0, m.start() - 10):m.start()].endswith("android."):
+                    continue  # android.R.* is provided by the platform
                 t, n = m.group(1), m.group(2)
                 if t in ("id",):
                     continue

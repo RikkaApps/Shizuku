@@ -41,6 +41,8 @@ class SettingsRow @JvmOverloads constructor(
     /** Optional stable id, used by list adapters. */
     var rowId: String? = null
 
+    private var baseBackground: Drawable? = null
+
     val hasIcon: Boolean
         get() = iconView.visibility == VISIBLE
 
@@ -57,7 +59,10 @@ class SettingsRow @JvmOverloads constructor(
             Tokens.dimen(context, R.dimen.ios_row_padding_start),
             Tokens.dimen(context, R.dimen.ios_row_padding_vertical)
         )
-        selectableBackground()?.let { background = it }
+        selectableBackground()?.let {
+            baseBackground = it
+            background = it
+        }
 
         // Icon box
         val iconSize = Tokens.dimen(context, R.dimen.ios_icon_box_size)
@@ -135,6 +140,18 @@ class SettingsRow @JvmOverloads constructor(
         iconView.visibility = VISIBLE
     }
 
+    /** App icons are shown as-is, without the coloured rounded box. */
+    fun setIconDrawable(drawable: Drawable?) {
+        if (drawable == null) {
+            iconView.visibility = GONE
+            return
+        }
+        iconView.background = null
+        iconView.setColorFilter(null)
+        iconView.setImageDrawable(drawable)
+        iconView.visibility = VISIBLE
+    }
+
     fun setTitle(title: CharSequence?) {
         titleView.text = title
         updateContentDescription()
@@ -164,6 +181,15 @@ class SettingsRow @JvmOverloads constructor(
             valueView.visibility = VISIBLE
         }
         updateContentDescription()
+    }
+
+    /** Multi-select highlight used by the app manager batch mode. */
+    fun setHighlighted(highlighted: Boolean) {
+        background = if (highlighted) {
+            Tokens.roundedBackground(Tokens.color(context, R.color.ios_banner_info_bg), 0f)
+        } else {
+            baseBackground
+        }
     }
 
     fun setTitleFont(font: IosFont) {

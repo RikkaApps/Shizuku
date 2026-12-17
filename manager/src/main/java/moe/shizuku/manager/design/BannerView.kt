@@ -119,6 +119,21 @@ class BannerView @JvmOverloads constructor(
         visibility = GONE
     }
 
+    /** Shows the banner and hides it again after [delayMs] unless replaced. */
+    fun showTransient(
+        severity: BannerSeverity,
+        title: CharSequence?,
+        message: CharSequence,
+        delayMs: Long = 4000L
+    ) {
+        show(severity, title, message)
+        postDelayed({
+            if (visibility == VISIBLE) {
+                hide()
+            }
+        }, delayMs)
+    }
+
     /** Adds a top/bottom margin in dp, used when the banner sits inside a page layout. */
     fun withVerticalMargin(dp: Int) {
         val params = layoutParams as? MarginLayoutParams ?: return

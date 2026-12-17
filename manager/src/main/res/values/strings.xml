@@ -360,4 +360,7 @@ Package: %2$s</string>
     <string name="game_foreground_service_running">Watching the foreground app</string>
     <string name="game_tweaks_title">Tweaks</string>
     <string name="game_values_title">Values</string>
+    <string name="game_tweak_off">Off</string>
+    <string name="game_tweak_msaa_on">4x MSAA</string>
+    <string name="game_tweak_on">On</string>
 </resources>

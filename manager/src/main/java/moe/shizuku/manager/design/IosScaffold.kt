@@ -27,6 +27,7 @@ class IosScaffold(private val activity: Activity) {
     private var largeTitleView: TextView? = null
     private var largeTitleHeight = 0
     private var attachedRecyclerView: RecyclerView? = null
+    private var pageView: View? = null
 
     init {
         root.orientation = LinearLayout.VERTICAL
@@ -65,6 +66,7 @@ class IosScaffold(private val activity: Activity) {
     /** Replaces the page content (kept across configuration changes by the activity). */
     fun setPage(view: View) {
         contentFrame.removeAllViews()
+        pageView = view
         // index 0: the large title (added by setLargeTitle) must stay on top
         contentFrame.addView(view, 0, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -119,15 +121,27 @@ class IosScaffold(private val activity: Activity) {
     }
 
     private fun updateContentPadding() {
-        val recyclerView = attachedRecyclerView ?: return
         if (largeTitleView == null) {
             return
         }
-        recyclerView.setPadding(
-            recyclerView.paddingLeft,
-            largeTitleHeight + Tokens.dimen(activity, R.dimen.ios_space_1),
-            recyclerView.paddingRight,
-            recyclerView.paddingBottom
+        val topInset = largeTitleHeight + Tokens.dimen(activity, R.dimen.ios_space_1)
+        val recyclerView = attachedRecyclerView
+        if (recyclerView != null) {
+            recyclerView.setPadding(
+                recyclerView.paddingLeft,
+                topInset,
+                recyclerView.paddingRight,
+                recyclerView.paddingBottom
+            )
+            return
+        }
+        // pages that are not a RecyclerView (e.g. a ScrollView) simply reserve the
+        // space of the large title so nothing is hidden behind it
+        pageView?.setPadding(
+            pageView?.paddingLeft ?: 0,
+            topInset,
+            pageView?.paddingRight ?: 0,
+            pageView?.paddingBottom ?: 0
         )
     }
 

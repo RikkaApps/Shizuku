@@ -325,4 +325,7 @@ Paket: %2$s</string>
     <string name="game_foreground_service_running">Memantau aplikasi di depan</string>
     <string name="game_tweaks_title">Tweak</string>
     <string name="game_values_title">Nilai</string>
+    <string name="game_tweak_off">Mati</string>
+    <string name="game_tweak_msaa_on">4x MSAA</string>
+    <string name="game_tweak_on">Aktif</string>
 </resources>

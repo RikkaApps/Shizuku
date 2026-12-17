@@ -108,10 +108,6 @@ class SettingsRepository(private val context: Context) {
     }
 
     fun write(entry: SettingsEntry, newValue: String): WriteResult {
-        if (!isWritable()) {
-            return WriteResult(false, context.getString(R.string.settingdb_read_only), false)
-        }
-
         val viaProvider = try {
             entry.table.putString(context, entry.key, newValue)
         } catch (t: Throwable) {
@@ -151,10 +147,6 @@ class SettingsRepository(private val context: Context) {
 
     /** Deletes the key, which makes the system fall back to the built-in default. */
     fun delete(entry: SettingsEntry): WriteResult {
-        if (!isWritable()) {
-            return WriteResult(false, context.getString(R.string.settingdb_read_only), false)
-        }
-
         try {
             entry.table.putString(context, entry.key, null)
         } catch (t: Throwable) {
@@ -178,6 +170,14 @@ class SettingsRepository(private val context: Context) {
             WriteResult(false, context.getString(R.string.settingdb_edit_write_verified_failed), false)
         }
     }
+
+    /** Convenience used by the tweak engine. */
+    fun writeKey(table: SettingsTable, key: String, value: String): WriteResult =
+        write(SettingsEntry(table, key, readValue(table, key)), value)
+
+    /** Convenience used by the tweak engine; deletes the key again. */
+    fun deleteKey(table: SettingsTable, key: String): WriteResult =
+        delete(SettingsEntry(table, key, readValue(table, key)))
 
     private fun quote(raw: String): String {
         if (raw.isEmpty()) {
