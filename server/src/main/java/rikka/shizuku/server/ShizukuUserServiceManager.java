@@ -25,6 +25,11 @@ public class ShizukuUserServiceManager extends UserServiceManager {
     }
 
     @Override
+    protected PackageInfo getPackageInfo(String packageName, long flags, int userId) {
+        return Android17Compat.getPackageInfo(packageName, flags, userId);
+    }
+
+    @Override
     public ProcessBuilder newUserServiceProcess(
             UserServiceRecord record, String key, String packageName,
             String classname, String processNameSuffix, int callingUid, boolean use32Bits, boolean debug) {

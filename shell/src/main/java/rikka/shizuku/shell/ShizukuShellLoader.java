@@ -76,7 +76,11 @@ public class ShizukuShellLoader {
      */
     private static ApplicationInfo applicationInfo(String packageName, int userId) {
         try {
-            return PackageManagerApis.getApplicationInfoNoThrow(packageName, 0, userId);
+            // The throwing call: the no-throw one catches the missing method too, and returned
+            // null where the other spelling was meant to be tried.
+            return PackageManagerApis.getApplicationInfo(packageName, 0, userId);
+        } catch (RemoteException | RuntimeException e) {
+            return null;
         } catch (LinkageError e) {
             try {
                 Object pm = Class.forName("android.content.pm.IPackageManager$Stub")
@@ -121,8 +125,10 @@ public class ShizukuShellLoader {
         //  com.android.server.am.ActivityManagerService.broadcastIntent(ActivityManagerService.java:19703)
         //
         try {
+            // Sent in the user the shell runs in: a terminal app in a work profile or another
+            // user may not send to user 0, and the manager it asks is its own user's.
             am.broadcastIntent(null, intent, null, null, 0, null, null,
-                    null, -1, null, true, false, 0);
+                    null, -1, null, true, false, Os.getuid() / 100000);
         } catch (Throwable e) {
             if ((Build.VERSION.SDK_INT != Build.VERSION_CODES.O && Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
                     || !Objects.equals(e.getMessage(), "Calling application did not provide package name")) {

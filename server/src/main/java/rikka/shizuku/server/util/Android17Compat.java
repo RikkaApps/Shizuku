@@ -4,6 +4,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.os.IBinder;
 import android.os.IInterface;
+import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.util.Log;
 
@@ -64,54 +65,66 @@ public class Android17Compat {
 
     private static Object packageManager() {
         Object kept = sPackageManager;
-        if (kept != null && !isAlive(kept)) {
-            sPackageManager = null;
+        if (kept != null && isAlive(kept)) {
+            return kept;
         }
-        if (sPackageManager == null) {
-            synchronized (Android17Compat.class) {
-                if (sPackageManager == null) {
-                    try {
-                        IBinder binder = ServiceManager.getService("package");
-                        if (binder == null) return null;
-                        Class<?> stub = Class.forName("android.content.pm.IPackageManager$Stub");
-                        sPackageManager = stub.getDeclaredMethod("asInterface", IBinder.class)
-                                .invoke(null, binder);
-                    } catch (Throwable tr) {
-                        Log.w(TAG, "no package manager to fall back on", tr);
-                    }
-                }
+        // Checked and replaced under the lock, and what was found is returned rather than the
+        // field read again: two threads that both found the old one dead cleared the field
+        // outside the lock, and one of them could clear the new one the other had just found,
+        // and return null.
+        synchronized (Android17Compat.class) {
+            kept = sPackageManager;
+            if (kept != null && isAlive(kept)) {
+                return kept;
+            }
+            sPackageManager = null;
+            try {
+                IBinder binder = ServiceManager.getService("package");
+                if (binder == null) return null;
+                Class<?> stub = Class.forName("android.content.pm.IPackageManager$Stub");
+                kept = stub.getDeclaredMethod("asInterface", IBinder.class).invoke(null, binder);
+                sPackageManager = kept;
+                return kept;
+            } catch (Throwable tr) {
+                Log.w(TAG, "no package manager to fall back on", tr);
+                return null;
             }
         }
-        return sPackageManager;
     }
 
     private static Object permissionManager() {
         Object kept = sPermissionManager;
-        if (kept != null && !isAlive(kept)) {
-            sPermissionManager = null;
+        if (kept != null && isAlive(kept)) {
+            return kept;
         }
-        if (sPermissionManager == null) {
-            synchronized (Android17Compat.class) {
-                if (sPermissionManager == null) {
-                    try {
-                        IBinder binder = ServiceManager.getService("permissionmgr");
-                        if (binder == null) return null;
-                        Class<?> stub = Class.forName("android.permission.IPermissionManager$Stub");
-                        sPermissionManager = stub.getDeclaredMethod("asInterface", IBinder.class)
-                                .invoke(null, binder);
-                    } catch (Throwable tr) {
-                        Log.w(TAG, "no permission manager to fall back on", tr);
-                    }
-                }
+        synchronized (Android17Compat.class) {
+            kept = sPermissionManager;
+            if (kept != null && isAlive(kept)) {
+                return kept;
+            }
+            sPermissionManager = null;
+            try {
+                IBinder binder = ServiceManager.getService("permissionmgr");
+                if (binder == null) return null;
+                Class<?> stub = Class.forName("android.permission.IPermissionManager$Stub");
+                kept = stub.getDeclaredMethod("asInterface", IBinder.class).invoke(null, binder);
+                sPermissionManager = kept;
+                return kept;
+            } catch (Throwable tr) {
+                Log.w(TAG, "no permission manager to fall back on", tr);
+                return null;
             }
         }
-        return sPermissionManager;
     }
 
     public static PackageInfo getPackageInfo(String packageName, long flags, int userId) {
+        // The throwing call: the no-throw one catches everything, a missing method included,
+        // and returned null where the fallback below was meant to run.
         try {
-            return PackageManagerApis.getPackageInfoNoThrow(packageName, flags, userId);
-        } catch (NoSuchMethodError e) {
+            return PackageManagerApis.getPackageInfo(packageName, flags, userId);
+        } catch (RemoteException | RuntimeException e) {
+            return null;
+        } catch (LinkageError e) {
             Object pm = packageManager();
             if (pm != null) {
                 for (Method method : overloads(pm, "android.content.pm.IPackageManager", "getPackageInfo")) {
@@ -131,8 +144,10 @@ public class Android17Compat {
 
     public static ApplicationInfo getApplicationInfo(String packageName, long flags, int userId) {
         try {
-            return PackageManagerApis.getApplicationInfoNoThrow(packageName, flags, userId);
-        } catch (NoSuchMethodError e) {
+            return PackageManagerApis.getApplicationInfo(packageName, flags, userId);
+        } catch (RemoteException | RuntimeException e) {
+            return null;
+        } catch (LinkageError e) {
             Object pm = packageManager();
             if (pm != null) {
                 for (Method method : overloads(pm, "android.content.pm.IPackageManager", "getApplicationInfo")) {

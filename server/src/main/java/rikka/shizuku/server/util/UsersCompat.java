@@ -56,25 +56,29 @@ public final class UsersCompat {
 
     private static Object userManager() {
         Object kept = sUserManager;
-        if (kept != null && !Android17Compat.isAlive(kept)) {
-            sUserManager = null;
+        if (kept != null && Android17Compat.isAlive(kept)) {
+            return kept;
         }
-        if (sUserManager == null) {
-            synchronized (UsersCompat.class) {
-                if (sUserManager == null) {
-                    try {
-                        IBinder binder = ServiceManager.getService("user");
-                        if (binder == null) return null;
-                        Class<?> stub = Class.forName("android.os.IUserManager$Stub");
-                        sUserManager = stub.getDeclaredMethod("asInterface", IBinder.class)
-                                .invoke(null, binder);
-                    } catch (Throwable tr) {
-                        Log.w(TAG, "no user manager to ask", tr);
-                    }
-                }
+        // Checked and replaced under the lock, returning what was found: cleared outside it, a
+        // thread could clear the one another had just found, which then returned null.
+        synchronized (UsersCompat.class) {
+            kept = sUserManager;
+            if (kept != null && Android17Compat.isAlive(kept)) {
+                return kept;
+            }
+            sUserManager = null;
+            try {
+                IBinder binder = ServiceManager.getService("user");
+                if (binder == null) return null;
+                Class<?> stub = Class.forName("android.os.IUserManager$Stub");
+                kept = stub.getDeclaredMethod("asInterface", IBinder.class).invoke(null, binder);
+                sUserManager = kept;
+                return kept;
+            } catch (Throwable tr) {
+                Log.w(TAG, "no user manager to ask", tr);
+                return null;
             }
         }
-        return sUserManager;
     }
 
     /**

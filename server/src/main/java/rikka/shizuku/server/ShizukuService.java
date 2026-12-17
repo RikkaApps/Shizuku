@@ -45,6 +45,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -378,6 +379,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return true;
         }
         return false;
+    }
+
+    @Override
+    protected int checkServerPermission(String permission, int uid) {
+        // The platform's own call changed in Android 17; this asks every spelling known.
+        return Android17Compat.checkPermission(permission, uid);
     }
 
     @Override
@@ -1433,12 +1440,41 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         } finally {
             if (provider != null) {
                 try {
-                    ActivityManagerApis.removeContentProviderExternal(name, token);
+                    removeContentProviderExternal(name, token, userId);
                 } catch (Throwable tr) {
                     LOGGER.w(tr, "removeContentProviderExternal");
                 }
             }
         }
+    }
+
+    private static volatile Method sRemoveProviderAsUser;
+
+    /**
+     * Lets go of a provider taken for [userId]. The call without a user releases it in the
+     * caller's user, which for the server is always user 0: the provider of an app in a work
+     * profile or another user was never let go, and kept its process, and one of user 0's taken
+     * in its place when the app was in both.
+     */
+    private static void removeContentProviderExternal(String name, IBinder token, int userId) throws Throwable {
+        if (userId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Method method = sRemoveProviderAsUser;
+            if (method == null) {
+                method = Class.forName("android.app.IActivityManager").getMethod(
+                        "removeContentProviderExternalAsUser", String.class, IBinder.class, int.class);
+                sRemoveProviderAsUser = method;
+            }
+            Object am = Class.forName("android.app.IActivityManager$Stub")
+                    .getMethod("asInterface", IBinder.class)
+                    .invoke(null, ServiceManager.getService("activity"));
+            try {
+                method.invoke(am, name, token, userId);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                throw e.getCause() != null ? e.getCause() : e;
+            }
+            return;
+        }
+        ActivityManagerApis.removeContentProviderExternal(name, token);
     }
 
     // ------ Sui only ------

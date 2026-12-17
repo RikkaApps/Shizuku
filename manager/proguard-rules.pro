@@ -11,10 +11,6 @@
 	public static void throw*(...);
 }
 
--assumenosideeffects class java.util.Objects{
-    ** requireNonNull(...);
-}
-
 -keepnames class moe.shizuku.api.BinderContainer
 
 # Missing class android.app.IProcessObserver$Stub
