@@ -66,6 +66,13 @@ public class BinderSender {
 
     private static final int CLIENT_THREADS = 4;
     private static final int CLIENT_QUEUE = 256;
+    /** Threads a pool may grow to, one more for each app that holds one. */
+    private static final int MAX_CLIENT_THREADS = 64;
+    /** A send that has run this long is taken as one the app does not mean to answer. */
+    private static final long HUNG_SEND_MS = 5 * 1000;
+
+    /** The sends running now, each with when it started. */
+    private static final Map<String, Long> RUNNING = new ConcurrentHashMap<>();
 
     /**
      * Sends the binder to the apps the user allowed. An app that does not answer holds one of these
@@ -106,11 +113,13 @@ public class BinderSender {
 
         @Override
         public void run() {
+            RUNNING.put(key, SystemClock.elapsedRealtime());
             try {
                 send.run();
             } catch (Throwable tr) {
                 LOGGER.w(tr, "send binder to %s", key);
             } finally {
+                RUNNING.remove(key);
                 IN_FLIGHT.remove(key);
             }
         }
@@ -139,11 +148,39 @@ public class BinderSender {
             return;
         }
         try {
-            (allowed ? CLIENT_EXECUTOR : UNDECIDED_EXECUTOR).execute(new ClientSend(key, () ->
+            ThreadPoolExecutor executor = allowed ? CLIENT_EXECUTOR : UNDECIDED_EXECUTOR;
+            resizeForHungSends(executor);
+            executor.execute(new ClientSend(key, () ->
                     ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId, allowed)));
         } catch (Throwable tr) {
             IN_FLIGHT.remove(key);
             LOGGER.w(tr, "queue binder for %s", key);
+        }
+    }
+
+    /**
+     * A call into an app's provider can't be timed out or interrupted: an app that does not answer
+     * keeps its thread for as long as it likes. A few such apps would hold every thread, and no
+     * other app would get the binder again. A thread held past [HUNG_SEND_MS] is given back with
+     * a new one, up to [MAX_CLIENT_THREADS]; one app still holds one thread at most.
+     */
+    private static void resizeForHungSends(ThreadPoolExecutor executor) {
+        long now = SystemClock.elapsedRealtime();
+        int hung = 0;
+        for (Long since : RUNNING.values()) {
+            if (now - since > HUNG_SEND_MS) hung++;
+        }
+        // Both pools share the count: a little more room than needed, never less.
+        int size = Math.min(CLIENT_THREADS + hung, MAX_CLIENT_THREADS);
+        synchronized (executor) {
+            if (size > executor.getMaximumPoolSize()) {
+                executor.setMaximumPoolSize(size);
+                executor.setCorePoolSize(size);
+                LOGGER.w("%d binder sends are not answered, %d threads now", hung, size);
+            } else if (size < executor.getCorePoolSize()) {
+                executor.setCorePoolSize(size);
+                executor.setMaximumPoolSize(size);
+            }
         }
     }
 

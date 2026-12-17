@@ -8,6 +8,10 @@ import static rikka.shizuku.server.ServerConstants.PERMISSION;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+import android.system.StructStat;
 import android.util.AtomicFile;
 
 import androidx.annotation.Nullable;
@@ -16,6 +20,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 import java.io.File;
+import java.io.FileDescriptor;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -30,6 +35,7 @@ import java.util.Set;
 import kotlin.collections.ArraysKt;
 import rikka.hidden.compat.PackageManagerApis;
 import rikka.shizuku.server.ktx.HandlerKt;
+import moe.shizuku.common.util.OsUtils;
 import rikka.shizuku.server.util.UserHandleCompat;
 
 public class ShizukuConfigManager extends ConfigManager {
@@ -49,10 +55,115 @@ public class ShizukuConfigManager extends ConfigManager {
 
     private static final long WRITE_DELAY = 10 * 1000;
 
-    private static final File FILE = new File("/data/user_de/0/com.android.shell/shizuku.json");
+    /** Where a server started over ADB keeps the config: shell's own folder. */
+    private static final File SHELL_FILE = new File("/data/user_de/0/com.android.shell/shizuku.json");
+
+    /**
+     * Where a root server keeps it: a folder only root can write to. Not shell's folder, whose
+     * owner can put any file there, or a link to any file: a root server would then have taken
+     * from shell which apps run as root, and written over what the link named.
+     */
+    private static final File ROOT_DIR = new File("/data/adb/shizuku");
+
+    private static final boolean ROOT = OsUtils.getUid() == 0;
+    private static final File FILE = ROOT ? new File(ROOT_DIR, "shizuku.json") : SHELL_FILE;
     private static final AtomicFile ATOMIC_FILE = new AtomicFile(FILE);
 
+    /** False when the root folder can't be made safe: the config is then kept in memory only. */
+    private static boolean sStorageUsable = true;
+
+    /**
+     * The packages of [uid], empty when it has none, or null when the package manager could not
+     * be asked. Not the no-throw lookup, which answers an empty list for both: a failed lookup
+     * is no proof of an uninstall, and must not make the server forget what the user allowed
+     * and denied.
+     */
+    @Nullable
+    static List<String> packagesForUid(int uid) {
+        try {
+            String[] packages = PackageManagerApis.getPackagesForUid(uid);
+            List<String> list = new ArrayList<>();
+            if (packages != null) {
+                for (String p : packages) {
+                    if (p != null) list.add(p);
+                }
+            }
+            return list;
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "getPackagesForUid %d", uid);
+            return null;
+        }
+    }
+
+    /** Makes the root folder, owned by root and closed to all others; returns whether it is. */
+    private static boolean prepareRootDir() {
+        try {
+            File parent = ROOT_DIR.getParentFile();
+            if (parent != null && !parent.exists() && parent.mkdir()) {
+                Os.chmod(parent.getPath(), 0700);
+            }
+            if (!ROOT_DIR.exists() && !ROOT_DIR.mkdir()) {
+                LOGGER.w("can't make %s", ROOT_DIR);
+                return false;
+            }
+            StructStat st = Os.lstat(ROOT_DIR.getPath());
+            if (!OsConstants.S_ISDIR(st.st_mode) || st.st_uid != 0) {
+                LOGGER.w("%s is not a folder of root's, not using it", ROOT_DIR);
+                return false;
+            }
+            Os.chmod(ROOT_DIR.getPath(), 0700);
+            return true;
+        } catch (ErrnoException e) {
+            LOGGER.w(e, "prepare %s", ROOT_DIR);
+            return false;
+        }
+    }
+
+    /**
+     * The config a root server of an earlier version left in shell's folder, or null. Taken only
+     * when root wrote it, as its owner says: shell can't make a file of root's, and one shell
+     * wrote is not read. Opened without following a link, and checked once open, so that what
+     * is read is what was checked.
+     */
+    @Nullable
+    private static ShizukuConfig loadFromRootFileInShellFolder() {
+        FileDescriptor fd;
+        try {
+            fd = Os.open(SHELL_FILE.getPath(), OsConstants.O_RDONLY | OsConstants.O_NOFOLLOW, 0);
+        } catch (ErrnoException e) {
+            return null;
+        }
+        try (FileInputStream in = new FileInputStream(fd)) {
+            StructStat st = Os.fstat(fd);
+            if (!OsConstants.S_ISREG(st.st_mode) || st.st_uid != 0 || st.st_nlink != 1) {
+                LOGGER.w("%s is not root's, not taken", SHELL_FILE);
+                return null;
+            }
+            ShizukuConfig config = GSON_IN.fromJson(new InputStreamReader(in), ShizukuConfig.class);
+            if (config != null) {
+                LOGGER.i("config taken over from %s", SHELL_FILE);
+            }
+            return config;
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "read %s", SHELL_FILE);
+            return null;
+        }
+    }
+
     public static ShizukuConfig load() {
+        if (ROOT) {
+            sStorageUsable = prepareRootDir();
+            if (!sStorageUsable) {
+                return new ShizukuConfig();
+            }
+            if (!FILE.exists()) {
+                ShizukuConfig config = loadFromRootFileInShellFolder();
+                if (config != null) {
+                    return config;
+                }
+            }
+        }
+
         FileInputStream stream;
         try {
             stream = ATOMIC_FILE.openRead();
@@ -87,6 +198,9 @@ public class ShizukuConfigManager extends ConfigManager {
     }
 
     public static void writeJson(String json) {
+        if (!sStorageUsable) {
+            return;
+        }
         synchronized (ATOMIC_FILE) {
             FileOutputStream stream;
             try {
@@ -173,7 +287,11 @@ public class ShizukuConfigManager extends ConfigManager {
                 entry.packages = new ArrayList<>();
             }
 
-            List<String> packages = PackageManagerApis.getPackagesForUidNoThrow(entry.uid);
+            List<String> packages = packagesForUid(entry.uid);
+            if (packages == null) {
+                // Not known now, which at boot happens: kept as it is.
+                continue;
+            }
             if (packages.isEmpty()) {
                 LOGGER.i("remove config for uid %d since it has gone", entry.uid);
                 config.packages.remove(entry);

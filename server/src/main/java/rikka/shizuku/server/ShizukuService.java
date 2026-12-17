@@ -140,6 +140,18 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         return pi != null && pi.applicationInfo != null && !isStartedManager(pi);
     }
 
+    /**
+     * Whether the package manager says the manager is not installed in user 0: its uid answers,
+     * without the manager among its packages. Not a lookup that failed.
+     */
+    private static boolean isManagerUninstalled() {
+        if (sManagerUid == -1) {
+            return false;
+        }
+        List<String> packages = ShizukuConfigManager.packagesForUid(UserHandleCompat.getAppId(sManagerUid));
+        return packages != null && !packages.contains(MANAGER_APPLICATION_ID);
+    }
+
     /** Exits when the manager is not the one this server started with anymore. */
     private static void exitIfManagerReplaced() {
         if (isManagerReplaced()) {
@@ -151,6 +163,47 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     /** The manager's app id, which is the same in every user. */
     int getManagerAppId() {
         return managerAppId;
+    }
+
+    /** How long a uid found to be the manager's is taken as such before it is looked at again. */
+    private static final long MANAGER_CALLER_CHECK_MS = 10 * 1000;
+
+    /** The uids found to be the manager's, each with when that is to be looked at again. */
+    private final Map<Integer, Long> managerCallers = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Whether [uid] is the manager's. Its app id alone is not enough: once the manager is
+     * uninstalled, the next app installed can be given the same app id, and until the server
+     * notices the uninstall that app would be the manager, and allowed everything without being
+     * asked. So the uid must also still have the manager's package, and the manager must not have
+     * been replaced; that is asked again every few seconds.
+     */
+    boolean isManagerUid(int uid) {
+        if (UserHandleCompat.getAppId(uid) != managerAppId) {
+            return false;
+        }
+        long now = SystemClock.elapsedRealtime();
+        Long until = managerCallers.get(uid);
+        if (until != null && now < until) {
+            return true;
+        }
+        List<String> packages = ShizukuConfigManager.packagesForUid(uid);
+        if (packages == null) {
+            // Not known now: a uid that was the manager's is still taken as such, no other.
+            return until != null;
+        }
+        if (!packages.contains(MANAGER_APPLICATION_ID)) {
+            managerCallers.remove(uid);
+            LOGGER.w("uid %d has the manager's app id without being the manager", uid);
+            if (isManagerUninstalled()) {
+                LOGGER.w("manager app is uninstalled in user 0, exiting...");
+                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            }
+            return false;
+        }
+        exitIfManagerReplaced();
+        managerCallers.put(uid, now + MANAGER_CALLER_CHECK_MS);
+        return true;
     }
 
     @SuppressWarnings({"FieldCanBeLocal"})
@@ -226,7 +279,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             }
             if (getManagerApplicationInfo() != null) {
                 misses = 0;
-            } else if (++misses >= 2) {
+            } else if (isManagerUninstalled() || ++misses >= 2) {
                 LOGGER.w("manager app is uninstalled in user 0, exiting...");
                 System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
                 return;
@@ -284,7 +337,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     @Override
     public boolean checkCallerManagerPermission(String func, int callingUid, int callingPid) {
-        return UserHandleCompat.getAppId(callingUid) == managerAppId;
+        return isManagerUid(callingUid);
     }
 
     private int checkCallingPermission() {
@@ -300,7 +353,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     @Override
     public boolean checkCallerPermission(String func, int callingUid, int callingPid, @Nullable ClientRecord clientRecord) {
-        if (UserHandleCompat.getAppId(callingUid) == managerAppId) {
+        if (isManagerUid(callingUid)) {
             return true;
         }
         // A record without the allowed flag is a permission that was denied or taken away:
@@ -366,7 +419,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         // The name and the uid, not the name alone: right after the manager is replaced, an app
         // with its package name and another signature owns that name.
         isManager = MANAGER_APPLICATION_ID.equals(requestPackageName)
-                && UserHandleCompat.getAppId(callingUid) == managerAppId;
+                && isManagerUid(callingUid);
 
         // The existing client is taken, not just looked for: a second attach from the same process
         // left clientRecord null, and the reply below dereferences it. Looked for and added under
@@ -446,6 +499,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return;
         }
 
+        // The server may start an activity from the background, where an app may not: the
+        // dialog is put on the screen only for an app the user is using, not over whatever else
+        // the user is doing when an app in the background asks.
+        boolean foreground = isInForeground(clientRecord.packageName, userId);
+
         // One dialog per app at a time: another request while it is open is answered with it.
         // Without this an app could open dialog over dialog, as fast as it liked, from the
         // background, since the server starts the activity.
@@ -455,6 +513,18 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             evictExpiredPromptsLocked(now);
             PendingPrompt pending = pendingPrompts.get(callingUid);
             if (pending == null) {
+                if (!foreground) {
+                    LOGGER.w("uid %d asked for the permission from the background, refused", callingUid);
+                    clientRecord.dispatchRequestPermissionResult(requestCode, false);
+                    return;
+                }
+                long[] cooldown = promptCooldowns.get(callingUid);
+                if (cooldown != null && now < cooldown[0]) {
+                    LOGGER.w("uid %d asked again within %d ms of its dialog being dismissed, refused",
+                            callingUid, cooldown[0] - now);
+                    clientRecord.dispatchRequestPermissionResult(requestCode, false);
+                    return;
+                }
                 pending = new PendingPrompt(now);
                 pendingPrompts.put(callingUid, pending);
             }
@@ -526,7 +596,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     /** Forgets every recorded uid that has no package anymore. */
     private void forgetUninstalledUids() {
         for (int uid : configManager.uids()) {
-            if (!PackageManagerApis.getPackagesForUidNoThrow(uid).isEmpty()) {
+            List<String> packages = ShizukuConfigManager.packagesForUid(uid);
+            // Not known now is not uninstalled: what the user allowed and denied is kept.
+            if (packages == null || !packages.isEmpty()) {
                 continue;
             }
             ShizukuConfig.PackageEntry entry = configManager.find(uid);
@@ -545,7 +617,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return;
         }
         getUserServiceManager().removeUserServicesForPackage(userId, packageName);
-        if (!PackageManagerApis.getPackagesForUidNoThrow(uid).isEmpty()) {
+        List<String> packages = ShizukuConfigManager.packagesForUid(uid);
+        if (packages == null || !packages.isEmpty()) {
             return;
         }
         ShizukuConfig.PackageEntry entry = configManager.find(uid);
@@ -631,6 +704,43 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     private final Map<Integer, PendingPrompt> pendingPrompts = new HashMap<>();
 
+    /** The wait after a first dismissal; it doubles with each one after, up to the longest. */
+    private static final long PROMPT_COOLDOWN_MS = 10 * 1000;
+    private static final long MAX_PROMPT_COOLDOWN_MS = 10 * 60 * 1000;
+
+    /**
+     * Per uid, until when it may not open a dialog again, and how many of its dialogs in a row
+     * were dismissed without an answer. Guarded by [pendingPrompts]. A dialog put away with Home
+     * or swiped from recents answers "denied this once", which ends it: without this wait, an app
+     * could open it again at once, and again, until the user tapped Deny.
+     */
+    private final Map<Integer, long[]> promptCooldowns = new HashMap<>();
+
+    /** Process states that are the app the user is using: on screen, or a foreground service. */
+    private static int foregroundStateMax = -2;
+
+    /** Whether [packageName] of [userId] has a process the user can see. True when that can't be told. */
+    private static boolean isInForeground(String packageName, int userId) {
+        if (foregroundStateMax == -2) {
+            try {
+                foregroundStateMax = ActivityManager.class.getField("PROCESS_STATE_IMPORTANT_FOREGROUND").getInt(null);
+            } catch (Throwable tr) {
+                LOGGER.w(tr, "PROCESS_STATE_IMPORTANT_FOREGROUND");
+                foregroundStateMax = -1;
+            }
+        }
+        if (foregroundStateMax == -1) {
+            return true;
+        }
+        try {
+            int state = ActivityManagerApis.getPackageProcessState(packageName, userId, "com.android.shell");
+            return state >= 0 && state <= foregroundStateMax;
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "getPackageProcessState %s", packageName);
+            return true;
+        }
+    }
+
     private void evictExpiredPromptsLocked(long now) {
         pendingPrompts.values().removeIf(pending -> now - pending.since > PROMPT_EXPIRY_MS);
     }
@@ -649,7 +759,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     @Override
     public void dispatchPermissionConfirmationResult(int requestUid, int requestPid, int requestCode, Bundle data) throws RemoteException {
-        if (UserHandleCompat.getAppId(Binder.getCallingUid()) != managerAppId) {
+        if (!isManagerUid(Binder.getCallingUid())) {
             LOGGER.w("dispatchPermissionConfirmationResult called not from the manager package");
             return;
         }
@@ -677,6 +787,17 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 return;
             }
             pendingPrompts.remove(requestUid);
+
+            if (!data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED)
+                    && data.getBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME)) {
+                // Dismissed, not answered: the next dialog waits, longer each time.
+                long[] cooldown = promptCooldowns.get(requestUid);
+                long count = cooldown == null ? 1 : cooldown[1] + 1;
+                long wait = Math.min(PROMPT_COOLDOWN_MS << Math.min(count - 1, 16), MAX_PROMPT_COOLDOWN_MS);
+                promptCooldowns.put(requestUid, new long[]{SystemClock.elapsedRealtime() + wait, count});
+            } else {
+                promptCooldowns.remove(requestUid);
+            }
         }
 
         boolean allowed = data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED);
@@ -813,7 +934,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         if (entry == null) {
             return;
         }
-        List<String> uidPackages = PackageManagerApis.getPackagesForUidNoThrow(uid);
+        List<String> uidPackages = ShizukuConfigManager.packagesForUid(uid);
+        if (uidPackages == null) {
+            // Not known now is not uninstalled: what the user allowed and denied is kept.
+            return;
+        }
         if (uidPackages.isEmpty()) {
             forgetUninstalledUid(uid, entry);
             return;
@@ -862,7 +987,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     @Override
     public int getFlagsForUid(int uid, int mask) {
-        if (UserHandleCompat.getAppId(Binder.getCallingUid()) != managerAppId) {
+        if (!isManagerUid(Binder.getCallingUid())) {
             LOGGER.w("updateFlagsForUid is allowed to be called only from the manager");
             return 0;
         }
@@ -871,7 +996,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     @Override
     public void updateFlagsForUid(int uid, int mask, int value) throws RemoteException {
-        if (UserHandleCompat.getAppId(Binder.getCallingUid()) != managerAppId) {
+        if (!isManagerUid(Binder.getCallingUid())) {
             LOGGER.w("updateFlagsForUid is allowed to be called only from the manager");
             return;
         }
