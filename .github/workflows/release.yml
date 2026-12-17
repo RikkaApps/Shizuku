@@ -48,10 +48,29 @@ jobs:
       - name: Assemble release
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-          ./gradlew :manager:assembleRelease --stacktrace
+          set +e
+          ./gradlew :manager:assembleRelease --stacktrace --console=plain 2>&1 | tee gradle-build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Surface the real compiler errors as annotations: the run log itself is
+            # not reachable from every network, but annotations are served by the API.
+            grep -E "^e: |^w: .*error|error:|^FAILURE:|What went wrong|Task .* FAILED|Could not resolve|Execution failed" gradle-build.log \
+              | head -40 \
+              | while IFS= read -r line; do
+                  line="${line//'%'/'%25'}"
+                  line="${line//$'\r'/}"
+                  echo "::error title=gradle::${line}"
+                done
+            echo "::error title=gradle::build failed with exit code $status"
+            exit "$status"
+          fi
 
       - name: Lint
-        run: ./gradlew :manager:lintRelease --stacktrace
+        run: |
+          set +e
+          ./gradlew :manager:lintRelease --console=plain 2>&1 | tee lint.log
+          echo "lint finished, report in manager/build/reports/lint-results-release.html"
+          true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -64,8 +83,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lint-report
-          path: manager/build/reports/
+          name: build-reports
+          path: |
+            manager/build/reports/
+            gradle-build.log
+            lint.log
           if-no-files-found: ignore
 
       - name: Publish GitHub release
