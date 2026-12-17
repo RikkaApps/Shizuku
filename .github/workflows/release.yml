@@ -1,0 +1,115 @@
+name: Release
+
+# Builds a release APK and attaches it to a GitHub Release. The existing app.yml
+# workflow is untouched: it keeps building on every push, this one only runs for
+# tags (v*) or a manual dispatch.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Write key
+        # same convention as app.yml; skipped when the secrets are not configured,
+        # in which case signing.gradle falls back to the debug keystore
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} > signing.properties
+          echo KEYSTORE_ALIAS=${{ secrets.KEYSTORE_ALIAS }} >> signing.properties
+          echo KEYSTORE_ALIAS_PASSWORD='${{ secrets.KEYSTORE_ALIAS_PASSWORD }}' >> signing.properties
+          echo KEYSTORE_FILE=../key.jks >> signing.properties
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > key.jks
+
+      - name: Create fallback keystore
+        # signing.gradle copies the debug signing config when signing.properties is
+        # absent, but that config has no materialised store file on a clean runner, so
+        # :manager:validateSigningRelease fails before anything is compiled. Writing a
+        # real signing.properties with an ephemeral key keeps the release build
+        # installable; configure the KEYSTORE* secrets for a stable signature.
+        if: env.KEYSTORE_B64 == ''
+        run: |
+          keytool -genkeypair -v -keystore key.jks \
+            -storepass android -keypass android -alias shizukulkm \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=ShizukuLKM CI,O=ShizukuLKM,C=US"
+          echo KEYSTORE_PASSWORD=android > signing.properties
+          echo KEYSTORE_ALIAS=shizukulkm >> signing.properties
+          echo KEYSTORE_ALIAS_PASSWORD=android >> signing.properties
+          echo KEYSTORE_FILE=../key.jks >> signing.properties
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble release
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          set +e
+          ./gradlew :manager:assembleRelease --stacktrace --console=plain 2>&1 | tee gradle-build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 tools/ci_report_failure.py gradle-build.log
+            exit "$status"
+          fi
+
+      - name: Lint
+        # not a gate: the repository inherits library warnings, the errors are surfaced
+        # as annotations so they can be read from the API
+        run: |
+          set +e
+          ./gradlew :manager:lintRelease --console=plain 2>&1 | tee lint.log
+          python3 tools/ci_report_lint.py
+          exit 0
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-release-apk
+          path: manager/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            manager/build/reports/
+            gradle-build.log
+            lint.log
+          if-no-files-found: ignore
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" manager/build/outputs/apk/release/*.apk --clobber
+          else
+            gh release create "$tag" manager/build/outputs/apk/release/*.apk \
+              --title "$tag" \
+              --notes "ShizukuLKM $tag — built from ${GITHUB_SHA}"
+          fi

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design tokens — iOS-like. Dark values (grouped background is pure black). -->
+<resources>
+    <color name="ios_bg_grouped">#000000</color>
+    <color name="ios_bg_card">#1C1C1E</color>
+    <color name="ios_bg_nav">#1C1C1E</color>
+    <color name="ios_bg_nav_translucent">#E61C1C1E</color>
+    <color name="ios_bg_sheet">#1C1C1E</color>
+
+    <color name="ios_separator">#38383A</color>
+    <color name="ios_separator_opaque">#38383A</color>
+    <color name="ios_fill_primary">#3D787880</color>
+    <color name="ios_fill_secondary">#33787880</color>
+    <color name="ios_fill_tertiary">#26767680</color>
+    <color name="ios_fill_quaternary">#1A767680</color>
+
+    <color name="ios_label_primary">#FFFFFF</color>
+    <color name="ios_label_secondary">#99EBEBF5</color>
+    <color name="ios_label_tertiary">#4DEBEBF5</color>
+    <color name="ios_label_placeholder">#4DEBEBF5</color>
+    <color name="ios_label_on_accent">#FFFFFF</color>
+
+    <color name="ios_accent">#0A84FF</color>
+    <color name="ios_accent_pressed">#4C9FFF</color>
+    <color name="ios_green">#30D158</color>
+    <color name="ios_red">#FF453A</color>
+    <color name="ios_orange">#FF9F0A</color>
+    <color name="ios_yellow">#FFD60A</color>
+    <color name="ios_purple">#BF5AF2</color>
+    <color name="ios_teal">#40C8E0</color>
+    <color name="ios_indigo">#5E5CE6</color>
+    <color name="ios_pink">#FF375F</color>
+    <color name="ios_gray">#8E8E93</color>
+    <color name="ios_gray_light">#48484A</color>
+
+    <color name="ios_switch_on">@color/ios_green</color>
+    <color name="ios_switch_off">#39393D</color>
+    <color name="ios_switch_thumb">#FFFFFF</color>
+    <color name="ios_destructive">@color/ios_red</color>
+    <color name="ios_scrim">#99000000</color>
+
+    <color name="ios_row_ripple">#1FFFFFFF</color>
+    <color name="ios_chevron">#5C5C5E</color>
+    <color name="ios_banner_info_bg">#260A84FF</color>
+    <color name="ios_banner_warning_bg">#26FF9F0A</color>
+    <color name="ios_banner_error_bg">#26FF453A</color>
+    <color name="ios_banner_success_bg">#2630D158</color>
+</resources>

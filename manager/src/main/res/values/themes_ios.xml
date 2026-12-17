@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Theme overlay that maps the app's Material theme onto the iOS-like token set.
+  Applied at runtime by AppActivity#onApplyUserThemeResource so that *existing*
+  screens adopt the design system without structural changes.
+-->
+<resources>
+
+    <style name="ThemeOverlay.Ios">
+        <item name="colorPrimary">@color/ios_accent</item>
+        <item name="colorOnPrimary">@color/ios_label_on_accent</item>
+        <item name="colorPrimaryContainer">@color/ios_fill_tertiary</item>
+        <item name="colorOnPrimaryContainer">@color/ios_label_primary</item>
+
+        <item name="colorSecondary">@color/ios_accent</item>
+        <item name="colorOnSecondary">@color/ios_label_on_accent</item>
+        <item name="colorSecondaryContainer">@color/ios_fill_tertiary</item>
+        <item name="colorOnSecondaryContainer">@color/ios_label_primary</item>
+
+        <item name="colorSurface">@color/ios_bg_card</item>
+        <item name="colorOnSurface">@color/ios_label_primary</item>
+        <item name="colorSurfaceVariant">@color/ios_fill_tertiary</item>
+        <item name="colorOnSurfaceVariant">@color/ios_label_secondary</item>
+        <item name="colorSurfaceContainer">@color/ios_bg_card</item>
+        <item name="colorSurfaceContainerHigh">@color/ios_bg_card</item>
+        <item name="colorOutline">@color/ios_separator</item>
+        <item name="colorOutlineVariant">@color/ios_separator_opaque</item>
+        <item name="colorError">@color/ios_destructive</item>
+        <item name="colorOnError">@color/ios_label_on_accent</item>
+
+        <item name="android:colorBackground">@color/ios_bg_grouped</item>
+        <item name="android:windowBackground">@color/ios_bg_grouped</item>
+        <item name="android:textColorPrimary">@color/ios_label_primary</item>
+        <item name="android:textColorSecondary">@color/ios_label_secondary</item>
+
+        <item name="android:colorAccent">@color/ios_accent</item>
+        <item name="colorControlActivated">@color/ios_accent</item>
+        <item name="colorControlNormal">@color/ios_label_secondary</item>
+
+        <!-- Default text appearances used by existing layouts (Card*/preference) -->
+        <item name="android:textColorHighlight">@color/ios_banner_info_bg</item>
+    </style>
+
+    <!-- Bottom sheet: radius 16dp, sheet colour from tokens -->
+    <style name="ShapeAppearance.Ios.BottomSheet" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/ios_radius_sheet</item>
+        <item name="cornerSizeTopRight">@dimen/ios_radius_sheet</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <style name="Widget.Ios.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/ios_bg_sheet</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Ios.BottomSheet</item>
+    </style>
+
+    <style name="Ios.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Ios.BottomSheet</item>
+    </style>
+
+</resources>

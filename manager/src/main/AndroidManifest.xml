@@ -9,6 +9,10 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <uses-feature
         android:name="android.software.leanback"
@@ -83,6 +87,18 @@
             android:name=".management.ApplicationManagementActivity"
             android:label="@string/home_app_management_title" />
         <activity
+            android:name=".settingdb.SettingsDbActivity"
+            android:label="@string/settingdb_title" />
+        <activity
+            android:name=".appmgr.AppManagerActivity"
+            android:label="@string/appmgr_title" />
+        <activity
+            android:name=".game.GameProfilesActivity"
+            android:label="@string/game_title" />
+        <activity
+            android:name=".game.GameProfileEditActivity"
+            android:label="@string/game_profile_title" />
+        <activity
             android:name=".adb.AdbPairingTutorialActivity"
             android:label="@string/adb_pairing" />
         <activity
@@ -142,6 +158,16 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="shortService" />
+
+        <service
+            android:name=".game.GameWatcherService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Detects the foreground game to apply the per-game profile chosen by the user" />
+        </service>
 
         <receiver
             android:name=".receiver.BootCompleteReceiver"

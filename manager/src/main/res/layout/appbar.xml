@@ -18,6 +18,8 @@
         android:elevation="0dp"
         android:theme="@style/ThemeOverlay.MaterialComponents.ActionBar"
         app:layout_collapseMode="pin"
+        app:titleCentered="true"
+        app:titleTextAppearance="@style/TextAppearance.Ios.Headline"
         tools:title="Title" />
 
 </com.google.android.material.appbar.AppBarLayout>
