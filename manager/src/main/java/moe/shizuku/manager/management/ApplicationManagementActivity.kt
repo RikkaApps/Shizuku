@@ -1,5 +1,6 @@
 package moe.shizuku.manager.management
 
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.MenuItem
@@ -32,6 +33,11 @@ class ApplicationManagementActivity : AppBarActivity() {
         if (!Shizuku.pingBinder()) {
             finish()
             return
+        }
+
+        // A tap here gives an app the server's privileges: no other app's window may cover it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.setHideOverlayWindows(true)
         }
 
         val binding = AppsActivityBinding.inflate(layoutInflater)

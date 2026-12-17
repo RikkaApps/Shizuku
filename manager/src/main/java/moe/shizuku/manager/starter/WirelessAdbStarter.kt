@@ -107,6 +107,9 @@ object WirelessAdbStarter {
         // start is set aside, and the next one announced is tried.
         val tried = mutableSetOf<Int>()
         var lastError: Exception? = null
+        // Not final on the first port: whatever announced it may have refused the key on
+        // purpose, to keep the start from reaching adbd on the next one.
+        var keyRejected = false
         while (tried.size < MAX_PORTS) {
             val port = discoverPort(
                 context, minOf(DISCOVERY_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()), tried
@@ -119,12 +122,11 @@ object WirelessAdbStarter {
                 throw e
             } catch (e: Exception) {
                 if (e.isKeyRejected()) {
-                    // adbd does not know this key: pairing again is the only fix, and retrying
-                    // would only repeat the refusal.
-                    Log.w(TAG, "Wireless debugging refused the key", e)
-                    return Result.Failed(context.getString(R.string.notification_boot_start_failed_key), final = true)
+                    Log.w(TAG, "Port $port refused the key", e)
+                    keyRejected = true
+                } else {
+                    Log.w(TAG, "Start over port $port failed", e)
                 }
-                Log.w(TAG, "Start over port $port failed", e)
                 e
             }
             if (lastError == null) break
@@ -134,6 +136,11 @@ object WirelessAdbStarter {
                 if (turnOn) context.getString(R.string.notification_boot_start_failed_no_port)
                 else "wireless debugging is off"
             )
+        }
+        if (lastError != null && keyRejected) {
+            // adbd does not know this key: pairing again is the only fix, and retrying would
+            // only repeat the refusal.
+            return Result.Failed(context.getString(R.string.notification_boot_start_failed_key), final = true)
         }
         lastError?.let { return Result.Failed(it.message ?: it.javaClass.simpleName) }
 
@@ -153,7 +160,8 @@ object WirelessAdbStarter {
      */
     private suspend fun runStarter(port: Int, deadline: Long) = coroutineScope {
         val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
-        val client = AdbClient(LOCALHOST, port, key)
+        // A port found over mDNS is wireless debugging's, which is TLS only.
+        val client = AdbClient(LOCALHOST, port, key, requireTls = true)
         val guard = launch {
             try {
                 delay(deadline - SystemClock.elapsedRealtime())

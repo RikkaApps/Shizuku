@@ -24,6 +24,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import javax.net.ssl.SSLProtocolException
 import javax.net.ssl.SSLSocket
 
 private const val TAG = "AdbClient"
@@ -31,7 +32,17 @@ private const val TAG = "AdbClient"
 private const val SOCKET_TIMEOUT_MS = 15_000
 private const val MAX_PACKET_DATA = 1024 * 1024
 
-class AdbClient(private val host: String, private val port: Int, private val key: AdbKey) : Closeable {
+/**
+ * [requireTls]: for a wireless debugging port, whose adbd always asks for TLS. A peer there that
+ * answers with A_AUTH instead is not adbd, and would get the key's signature of whatever it
+ * sent: only the legacy TCP port (adb tcpip) is let to authenticate that way.
+ */
+class AdbClient(
+    private val host: String,
+    private val port: Int,
+    private val key: AdbKey,
+    private val requireTls: Boolean = true,
+) : Closeable {
 
     @Volatile
     private var socket: Socket? = null
@@ -72,6 +83,9 @@ class AdbClient(private val host: String, private val port: Int, private val key
         write(A_CNXN, A_VERSION, A_MAXDATA, "host::")
 
         var message = read()
+        if (requireTls && message.command != A_STLS) {
+            throw SSLProtocolException("The peer did not ask for TLS (command ${message.command})")
+        }
         if (message.command == A_STLS) {
             if (!BuildUtils.atLeast29) {
                 error("Connect to adb with TLS is not supported before Android 9")
@@ -91,7 +105,7 @@ class AdbClient(private val host: String, private val port: Int, private val key
 
             message = read()
         } else if (message.command == A_AUTH) {
-            if (message.command != A_AUTH && message.arg0 != ADB_AUTH_TOKEN) error("not A_AUTH ADB_AUTH_TOKEN")
+            if (message.arg0 != ADB_AUTH_TOKEN) error("not A_AUTH ADB_AUTH_TOKEN")
             write(A_AUTH, ADB_AUTH_SIGNATURE, 0, key.sign(message.data))
 
             message = read()

@@ -31,9 +31,8 @@ import moe.shizuku.manager.starter.WirelessAdbStarter.Result
  * start of [WirelessAdbStarter], in the foreground with its own notification, retried for a few
  * minutes because at boot Wi-Fi and adbd take their time.
  *
- * Direct boot aware: the settings and the key live in device-protected storage, so a start can
- * be made before the first unlock. If it cannot (no Wi-Fi yet, keystore not ready), the
- * BOOT_COMPLETED broadcast that follows the unlock asks again.
+ * Started on BOOT_COMPLETED, after the first unlock: before it, wireless debugging is not turned
+ * on for a device nobody has unlocked yet.
  */
 class WirelessBootStartService : Service() {
 

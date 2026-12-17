@@ -26,10 +26,12 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
+import java.security.spec.InvalidKeySpecException
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.RSAKeyGenParameterSpec
 import java.security.spec.RSAPublicKeySpec
 import java.util.*
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.spec.GCMParameterSpec
@@ -50,6 +52,9 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
 
         private const val IV_SIZE_IN_BYTES = 12
         private const val TAG_SIZE_IN_BYTES = 16
+
+        /** adbd's auth token: 20 bytes, signed as a SHA-1 digest. */
+        private const val ADB_AUTH_TOKEN_SIZE = 20
 
         private val PADDING = byteArrayOf(
                 0x00, 0x01, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -155,12 +160,24 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
 
         var ciphertext = adbKeyStore.get()
         if (ciphertext != null) {
+            var plaintext: ByteArray? = null
             try {
-                val plaintext = decrypt(ciphertext, aad)
+                plaintext = decrypt(ciphertext, aad)
 
                 val keyFactory = KeyFactory.getInstance("RSA")
                 privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(plaintext)) as RSAPrivateKey
+            } catch (e: AEADBadTagException) {
+                // Encrypted with another key, which is gone: this one can never be read again.
+                Log.w(TAG, "The stored ADB key cannot be decrypted anymore; making a new one", e)
+            } catch (e: InvalidKeySpecException) {
+                Log.w(TAG, "The stored ADB key is not a key; making a new one", e)
             } catch (e: Exception) {
+                // The keystore failing now is not the key being lost: replacing it would mean
+                // pairing again, so this attempt fails instead.
+                Log.w(TAG, "Could not read the stored ADB key", e)
+                throw e
+            } finally {
+                plaintext?.fill(0)
             }
         }
         if (privateKey == null) {
@@ -174,7 +191,12 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
             val keyPair = keyPairGenerator.generateKeyPair()
             privateKey = keyPair.private as RSAPrivateKey
 
-            ciphertext = encrypt(privateKey.encoded, aad)
+            val encoded = privateKey.encoded
+            try {
+                ciphertext = encrypt(encoded, aad)
+            } finally {
+                encoded.fill(0)
+            }
             if (ciphertext != null) {
                 adbKeyStore.put(ciphertext)
             }
@@ -182,7 +204,9 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         return privateKey
     }
 
+    /** Signs adbd's token, a SHA-1 sized challenge: nothing else is signed with the key. */
     fun sign(data: ByteArray?): ByteArray {
+        require(data != null && data.size == ADB_AUTH_TOKEN_SIZE) { "Invalid ADB auth token length" }
         val cipher = Cipher.getInstance("RSA/ECB/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, privateKey)
         cipher.update(PADDING)

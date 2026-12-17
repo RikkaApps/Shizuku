@@ -41,6 +41,9 @@ class BootCompleteReceiver : BroadcastReceiver() {
                 }
             }, "boot-root-start").start()
         } else if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB
+            // Not before the first unlock: that would turn wireless debugging on, and open a
+            // shell to the network, on a device nobody has unlocked yet. BOOT_COMPLETED follows.
+            && Intent.ACTION_BOOT_COMPLETED == intent.action
             && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
             && WirelessAdbStarter.isSupported(context)) {
             // Seconds of work at best and minutes at worst (Wi-Fi, mDNS, the start itself), which

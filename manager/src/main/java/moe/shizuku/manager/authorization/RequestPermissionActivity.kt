@@ -155,7 +155,9 @@ class RequestPermissionActivity : AppActivity() {
                 shownDialog.dismiss()
             }
             button3.setOnClickListener {
-                setResult(uid, pid, requestCode, allowed = false, onetime = true)
+                // Kept: a denial the user made stops the app from asking again, which it could
+                // otherwise do without end. It can still be allowed from the app list.
+                setResult(uid, pid, requestCode, allowed = false, onetime = false)
                 shownDialog.dismiss()
             }
             // The label is the requesting app's own text, read as HTML here: escaped, so it

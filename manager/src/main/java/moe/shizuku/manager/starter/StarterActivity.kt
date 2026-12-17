@@ -36,7 +36,8 @@ class StarterActivity : AppBarActivity() {
             this,
             intent.getBooleanExtra(EXTRA_IS_ROOT, true),
             intent.getStringExtra(EXTRA_HOST),
-            intent.getIntExtra(EXTRA_PORT, 0)
+            intent.getIntExtra(EXTRA_PORT, 0),
+            intent.getBooleanExtra(EXTRA_REQUIRE_TLS, true)
         )
     }
 
@@ -98,10 +99,12 @@ class StarterActivity : AppBarActivity() {
         const val EXTRA_IS_ROOT = "$EXTRA.IS_ROOT"
         const val EXTRA_HOST = "$EXTRA.HOST"
         const val EXTRA_PORT = "$EXTRA.PORT"
+        /** False only for the legacy TCP port (adb tcpip), whose adbd does not use TLS. */
+        const val EXTRA_REQUIRE_TLS = "$EXTRA.REQUIRE_TLS"
     }
 }
 
-private class ViewModel(context: Context, root: Boolean, host: String?, port: Int) : androidx.lifecycle.ViewModel() {
+private class ViewModel(context: Context, root: Boolean, host: String?, port: Int, private val requireTls: Boolean) : androidx.lifecycle.ViewModel() {
 
     private val sb = StringBuilder()
     private val _output = MutableLiveData<Resource<String>>()
@@ -206,7 +209,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 return@launch
             }
 
-            val client = AdbClient(host, port, key)
+            val client = AdbClient(host, port, key, requireTls)
             client.runCatching {
                 try {
                     connect()

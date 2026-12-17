@@ -85,6 +85,8 @@ class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBindin
                 putExtra(StarterActivity.EXTRA_IS_ROOT, false)
                 putExtra(StarterActivity.EXTRA_HOST, host)
                 putExtra(StarterActivity.EXTRA_PORT, port)
+                // The legacy TCP port (adb tcpip): its adbd does not use TLS.
+                putExtra(StarterActivity.EXTRA_REQUIRE_TLS, false)
             }
             context.startActivity(intent)
         } else {

@@ -61,11 +61,13 @@ class AdbDialogFragment : DialogFragment() {
     private fun onDialogShow(dialog: AlertDialog) {
         adbMdns.start()
         val context = dialog.context
+        // Wireless debugging only, which is what was asked for. Not USB debugging, and not the
+        // expiry of every computer's authorization, which is the user's to keep.
         if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
-            val cr = context.contentResolver
-            Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
-            Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
-            Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
+            try {
+                Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", 1)
+            } catch (_: SecurityException) {
+            }
         }
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -79,21 +81,22 @@ class AdbDialogFragment : DialogFragment() {
         }
 
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
-            startAndDismiss(EnvironmentUtils.getAdbTcpPort())
+            startAndDismiss(EnvironmentUtils.getAdbTcpPort(), requireTls = false)
         }
 
         port.observe(this) {
             if (it > 65535 || it < 1) return@observe
-            startAndDismiss(it)
+            startAndDismiss(it, requireTls = true)
         }
     }
 
-    private fun startAndDismiss(port: Int) {
+    private fun startAndDismiss(port: Int, requireTls: Boolean) {
         val host = "127.0.0.1"
         val intent = Intent(context, StarterActivity::class.java).apply {
             putExtra(StarterActivity.EXTRA_IS_ROOT, false)
             putExtra(StarterActivity.EXTRA_HOST, host)
             putExtra(StarterActivity.EXTRA_PORT, port)
+            putExtra(StarterActivity.EXTRA_REQUIRE_TLS, requireTls)
         }
         requireContext().startActivity(intent)
 
