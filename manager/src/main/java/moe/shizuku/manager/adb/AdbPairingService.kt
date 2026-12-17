@@ -11,11 +11,14 @@ import android.os.Handler
 import android.os.IBinder
 import android.util.Log
 import androidx.lifecycle.Observer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.shizuku.manager.R
@@ -64,11 +67,17 @@ class AdbPairingService : Service() {
         Log.i(tag, "Pairing service port: $port")
         if (port <= 0) return@Observer
 
-        // Since the service could be killed before user finishing input,
-        // we need to put the port into Intent
-        val notification = createInputNotification(port)
+        // Called on the discovery's own threads, several at once on recent versions: the
+        // notification and the actions it builds once are made on the main thread only.
+        handler.post {
+            // Stopped since: the notification says so, and keeps its retry.
+            if (stopped) return@post
+            // Since the service could be killed before user finishing input,
+            // we need to put the port into Intent
+            val notification = createInputNotification(port)
 
-        getSystemService(NotificationManager::class.java).notify(notificationId, notification)
+            getSystemService(NotificationManager::class.java).notify(notificationId, notification)
+        }
     }
 
     private var started = false
@@ -85,6 +94,10 @@ class AdbPairingService : Service() {
     /** The pairing under way, to end it with the service: it may be waiting on its socket. */
     @Volatile
     private var activeClient: AdbPairingClient? = null
+
+    /** Set once the service is stopping: a pairing that has not connected yet does not, then. */
+    @Volatile
+    private var stopped = false
 
     override fun onCreate() {
         super.onCreate()
@@ -158,6 +171,7 @@ class AdbPairingService : Service() {
         super.onDestroy()
         handler.removeCallbacks(limit)
         stopSearch()
+        stopped = true
         // Cancelling does not reach a pairing blocked on its socket.
         activeClient?.abort()
         scope.cancel()
@@ -180,14 +194,17 @@ class AdbPairingService : Service() {
      * the time is up, at once: it ends a service that is still there seconds later.
      */
     private fun stopForLimit(fromSystem: Boolean = false) {
-        if (fromSystem) {
-            handler.removeCallbacks(limit)
-            activeClient?.abort()
-        } else if (pairing?.isActive == true) {
+        if (!fromSystem && pairing?.isActive == true) {
             // A code being checked right now is given its few seconds.
             handler.postDelayed(limit, 30_000L)
             return
         }
+        handler.removeCallbacks(limit)
+        // Cancelled first: the pairing ended by the abort would otherwise come back to report
+        // its failure, with its stack trace, over the notification below and its retry.
+        stopped = true
+        pairing?.cancel()
+        activeClient?.abort()
         Log.i(tag, "Pairing stopped after its time limit")
         stopSearch()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -220,9 +237,15 @@ class AdbPairingService : Service() {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+                    // Stopped while the key was made, when there was no client yet to abort: it
+                    // would still connect and spend the code.
+                    ensureActive()
+                    if (stopped) throw CancellationException("stopped")
                     AdbPairingClient(host, port, code, key).use {
                         activeClient = it
                         try {
+                            // Stopped between the check above and now: the stop found no client.
+                            if (stopped) it.abort()
                             it.start()
                         } finally {
                             activeClient = null
@@ -230,6 +253,7 @@ class AdbPairingService : Service() {
                     }
                 }
             }
+            if (stopped || !isActive) return@launch
             result.exceptionOrNull()?.printStackTrace()
             handleResult(result.getOrDefault(false), result.exceptionOrNull())
         }

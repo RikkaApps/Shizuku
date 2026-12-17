@@ -85,8 +85,9 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
         // pass it off as another app or push its own name out of its row.
         val label = ai.loadLabel(pm).asAppLabel(ai.packageName)
         name.text = if (userId != UserHandleCompat.myUserId()) {
-            val userInfo = ShizukuSystemApis.getUserInfo(userId)
-            "$label - ${userInfo.name} ($userId)"
+            // Read with the list, off the main thread: asked here, the server was called for
+            // each row as it scrolled in.
+            ShizukuSystemApis.cachedUserName(userId)?.let { "$label - $it ($userId)" } ?: "$label ($userId)"
         } else {
             label
         }

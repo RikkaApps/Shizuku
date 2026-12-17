@@ -4,13 +4,15 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ParceledListSlice
+import android.os.IBinder
 import android.os.RemoteException
 import rikka.hidden.compat.PackageManagerApis
 import rikka.hidden.compat.PermissionManagerApis
-import rikka.hidden.compat.UserManagerApis
 import rikka.hidden.compat.util.SystemServiceBinder
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
+import rikka.shizuku.SystemServiceHelper
+import rikka.shizuku.server.util.UsersCompat
 
 object ShizukuSystemApis {
 
@@ -25,9 +27,20 @@ object ShizukuSystemApis {
     private fun fetchUsersOrNull(): List<UserInfoCompat>? {
         if (!Shizuku.pingBinder()) return null
         return try {
-            UserManagerApis.getUsers(true, true, true).map { ui -> UserInfoCompat(ui.id, ui.name) }
+            // Every spelling of getUsers the platforms have had, not only the three-boolean one:
+            // where it is missing, nothing was cached and each row asked again.
+            UsersCompat.getUsersFromService(ShizukuBinderWrapper(SystemServiceHelper.getSystemService("user")))
+                .map { ui -> UserInfoCompat(ui.id, ui.name) }
+                .takeIf { it.isNotEmpty() }
         } catch (tr: Throwable) {
             null
+        }
+    }
+
+    /** The name of [userId] as last read, without asking the server: for the main thread. */
+    fun cachedUserName(userId: Int): String? {
+        synchronized(users) {
+            return users.firstOrNull { it.id == userId }?.name
         }
     }
 
@@ -85,9 +98,30 @@ object ShizukuSystemApis {
     fun getApplicationInfo(packageName: String, userId: Int): ApplicationInfo? {
         if (!Shizuku.pingBinder()) return null
         return try {
-            PackageManagerApis.getApplicationInfoNoThrow(packageName, 0, userId)
+            // The throwing call: the no-throw one catches a missing method too, and the other
+            // spelling below was never tried.
+            PackageManagerApis.getApplicationInfo(packageName, 0, userId)
+        } catch (e: LinkageError) {
+            // Android 17 added a device id to this call on some builds.
+            applicationInfoWithDeviceId(packageName, userId)
         } catch (tr: Throwable) {
-            // Android 17 changed this call on some builds.
+            null
+        }
+    }
+
+    private fun applicationInfoWithDeviceId(packageName: String, userId: Int): ApplicationInfo? {
+        return try {
+            val pm = Class.forName("android.content.pm.IPackageManager\$Stub")
+                .getMethod("asInterface", IBinder::class.java)
+                .invoke(null, ShizukuBinderWrapper(SystemServiceHelper.getSystemService("package")))
+            val method = Class.forName("android.content.pm.IPackageManager").methods.firstOrNull {
+                val types = it.parameterTypes
+                it.name == "getApplicationInfo" && types.size == 4 &&
+                    types[0] == String::class.java && types[1] == Long::class.javaPrimitiveType &&
+                    types[2] == Int::class.javaPrimitiveType && types[3] == Int::class.javaPrimitiveType
+            } ?: return null
+            method.invoke(pm, packageName, 0L, 0 /* default device */, userId) as? ApplicationInfo
+        } catch (tr: Throwable) {
             null
         }
     }

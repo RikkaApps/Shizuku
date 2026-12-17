@@ -21,6 +21,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import moe.shizuku.manager.authorization.AuthorizationManager
+import moe.shizuku.manager.utils.ShizukuSystemApis
+import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.lifecycle.Resource
 import rikka.lifecycle.activityViewModels
 import rikka.lifecycle.viewModels
@@ -44,6 +46,12 @@ class AppsViewModel(context: Context) : ViewModel() {
      * not from the server one call per row on the main thread.
      */
     val granted: MutableMap<Int, Boolean> = ConcurrentHashMap()
+
+    /**
+     * Held while a read checks it is up to date and keeps what it read, and while a tap counts
+     * itself and sets its switch: a tap between the two steps of a read was set back by it.
+     */
+    private val grantedLock = Any()
 
     /** Changes asked for and not done yet: the list is not read again until there are none. */
     private val pendingChanges = AtomicInteger()
@@ -98,10 +106,21 @@ class AppsViewModel(context: Context) : ViewModel() {
                 allowedByUid[uid] = allowed
                 if (allowed) count++
             }
+            // The users' names, read here off the main thread for the rows of other users.
+            if (!onlyCount && list.any { it.applicationInfo!!.uid / 100000 != UserHandleCompat.myUserId() }) {
+                ShizukuSystemApis.getUsers()
+            }
             if (!current()) return
             // The switches only: the apps listed are the same whatever was changed since.
-            val switchesUpToDate = upToDate()
-            if (switchesUpToDate) granted.putAll(allowedByUid)
+            val switchesUpToDate = synchronized(grantedLock) {
+                upToDate().also {
+                    if (it) {
+                        granted.putAll(allowedByUid)
+                        // The apps gone since: their uid may come back with another app.
+                        granted.keys.retainAll(allowedByUid.keys)
+                    }
+                }
+            }
             if (!onlyCount) _packages.postValue(Resource.success(list))
             if (switchesUpToDate) _grantedCount.postValue(Resource.success(count))
         } catch (e: CancellationException) {
@@ -126,8 +145,10 @@ class AppsViewModel(context: Context) : ViewModel() {
      * [onAdbLimited] is called, on the main thread, when the server is not allowed to change it.
      */
     fun setAllowed(packageName: String, uid: Int, allowed: Boolean, onAdbLimited: () -> Unit) {
-        granted[uid] = allowed
-        pendingChanges.incrementAndGet()
+        synchronized(grantedLock) {
+            pendingChanges.incrementAndGet()
+            granted[uid] = allowed
+        }
         viewModelScope.launch {
             val limited = changes.withLock {
                 withContext(Dispatchers.IO) {

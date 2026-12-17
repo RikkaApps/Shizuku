@@ -23,6 +23,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
@@ -209,10 +210,16 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
                 return@launch
             }
 
+            // Closed while the key was made, when there was no client yet to abort: it would
+            // still connect and spend the code.
+            if (cleared || !isActive) return@launch
+
             runCatching {
                 AdbPairingClient(host, port, password, key).use {
                     activeClient = it
                     try {
+                        // Closed between the check above and now: onCleared found no client.
+                        if (cleared) it.abort()
                         it.start()
                     } finally {
                         activeClient = null
@@ -229,8 +236,12 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
         }
     }
 
+    @Volatile
+    private var cleared = false
+
     override fun onCleared() {
         super.onCleared()
+        cleared = true
         adbMdns.stop()
         // Aborted, not closed: closing frees what the pairing thread may be using right then.
         activeClient?.abort()
