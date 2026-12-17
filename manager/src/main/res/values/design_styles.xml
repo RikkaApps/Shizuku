@@ -65,7 +65,7 @@
     </style>
 
     <!-- Generic grouped-list section header (uppercase footnote) -->
-    <style name="Ios.SectionHeader">
+    <style name="Ios.SectionHeader" parent="">
         <item name="android:textAppearance">@style/TextAppearance.Ios.Footnote</item>
         <item name="android:letterSpacing">0.03</item>
         <item name="android:textAllCaps">true</item>
@@ -75,7 +75,7 @@
         <item name="android:paddingBottom">@dimen/ios_space_2</item>
     </style>
 
-    <style name="Ios.SectionFooter">
+    <style name="Ios.SectionFooter" parent="">
         <item name="android:textAppearance">@style/TextAppearance.Ios.Footnote</item>
         <item name="android:paddingStart">@dimen/ios_row_padding_start</item>
         <item name="android:paddingEnd">@dimen/ios_row_padding_start</item>

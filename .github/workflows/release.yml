@@ -42,6 +42,18 @@ jobs:
           echo KEYSTORE_FILE=../key.jks >> signing.properties
           printf '%s' "$KEYSTORE_B64" | base64 --decode > key.jks
 
+      - name: Create debug keystore
+        # signing.gradle falls back to the debug keystore when no release secrets are
+        # configured; on a clean runner it does not exist yet, which makes
+        # :manager:validateSigningRelease fail before anything is compiled.
+        if: env.KEYSTORE_B64 == ''
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
