@@ -36,7 +36,6 @@ abstract class HomeActivity : AppBarActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
-        appsModel.load()
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
@@ -111,6 +110,10 @@ abstract class HomeActivity : AppBarActivity() {
 
     private fun checkServerStatus() {
         homeModel.reload()
+        // Each time the screen shows, not only when the binder comes: the apps may have changed
+        // in the list since, and a read that failed, as one made while a new server is still
+        // starting, would show 0 until the next binder.
+        if (Shizuku.pingBinder()) appsModel.load(onlyCount = true)
     }
 
     override fun onDestroy() {

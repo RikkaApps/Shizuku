@@ -63,7 +63,8 @@ class AppsViewModel(context: Context) : ViewModel() {
 
             } catch (e: Throwable) {
                 _packages.postValue(Resource.error(e, null))
-                _grantedCount.postValue(Resource.error(e, 0))
+                // The last count stays: a failed read says nothing of how many apps are allowed.
+                _grantedCount.postValue(Resource.error(e, _grantedCount.value?.data ?: 0))
             }
         }
     }
