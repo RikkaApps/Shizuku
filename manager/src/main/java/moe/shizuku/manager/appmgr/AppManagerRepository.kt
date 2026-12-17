@@ -257,17 +257,32 @@ class AppManagerRepository(private val context: Context) {
             .map { it.trim() }
             .firstOrNull { it.startsWith("package:") }
             ?.removePrefix("package:")
-            ?: return Outcome.fail(context.getString(R.string.appmgr_backup_failed, "pm path returned no APK"))
+            : return Outcome.fail(
+                context.getString(
+                    R.string.appmgr_backup_failed,
+                    context.getString(R.string.ios_error_generic)
+                )
+            )
 
         val directory = File(context.getExternalFilesDir(null), "apk-backup")
         if (!directory.exists() && !directory.mkdirs()) {
-            return Outcome.fail(context.getString(R.string.appmgr_backup_failed, "cannot create the backup folder"))
+            return Outcome.fail(
+                context.getString(
+                    R.string.appmgr_backup_failed,
+                    context.getString(R.string.ios_error_generic)
+                )
+            )
         }
         val fileName = entry.packageName + "-" + (entry.versionName ?: "unknown") + ".apk"
         val target = File(directory, fileName)
 
         val remote = ShizukuShell.startProcess(arrayOf("cat", path))
-            ?: return Outcome.fail(context.getString(R.string.appmgr_backup_failed, "Shizuku is not available"))
+            ?: return Outcome.fail(
+                context.getString(
+                    R.string.appmgr_backup_failed,
+                    context.getString(R.string.ios_shizuku_not_running)
+                )
+            )
 
         var copied = false
         try {
@@ -275,7 +290,12 @@ class AppManagerRepository(private val context: Context) {
                 copied = ShizukuShell.stream(remote, output)
             }
         } catch (t: Throwable) {
-            return Outcome.fail(context.getString(R.string.appmgr_backup_failed, t.message ?: "I/O error"))
+            return Outcome.fail(
+                context.getString(
+                    R.string.appmgr_backup_failed,
+                    t.message ?: context.getString(R.string.ios_error_generic)
+                )
+            )
         } finally {
             try {
                 remote.destroy()
@@ -285,7 +305,12 @@ class AppManagerRepository(private val context: Context) {
 
         if (!copied || target.length() == 0L) {
             target.delete()
-            return Outcome.fail(context.getString(R.string.appmgr_backup_failed, "empty file"))
+            return Outcome.fail(
+                context.getString(
+                    R.string.appmgr_backup_failed,
+                    context.getString(R.string.ios_error_generic)
+                )
+            )
         }
         return Outcome(true, target.absolutePath)
     }

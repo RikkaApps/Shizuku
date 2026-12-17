@@ -363,4 +363,5 @@ Package: %2$s</string>
     <string name="game_tweak_off">Off</string>
     <string name="game_tweak_msaa_on">4x MSAA</string>
     <string name="game_tweak_on">On</string>
+    <string name="appmgr_batch_summary">%1$d ok / %2$d failed</string>
 </resources>

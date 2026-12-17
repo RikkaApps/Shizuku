@@ -328,4 +328,5 @@ Paket: %2$s</string>
     <string name="game_tweak_off">Mati</string>
     <string name="game_tweak_msaa_on">4x MSAA</string>
     <string name="game_tweak_on">Aktif</string>
+    <string name="appmgr_batch_summary">%1$d berhasil / %2$d gagal</string>
 </resources>

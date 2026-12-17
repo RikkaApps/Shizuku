@@ -250,7 +250,8 @@ class GameProfileEditActivity : IosActivity() {
                     }
                     subtitle.append(getString(R.string.game_requires_restart))
                 }
-                row.setSubtitle(subtitle.toString().ifEmpty { null })
+                val subtitleText = subtitle.toString()
+                row.setSubtitle(if (subtitleText.isEmpty()) null else subtitleText)
                 row.setValueFont(IosFont.FOOTNOTE)
                 row.setValue(selectedLabel ?: tweak.currentLabel(this))
                 row.setShowChevron(true)

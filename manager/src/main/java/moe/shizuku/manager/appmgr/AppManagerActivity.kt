@@ -482,7 +482,7 @@ class AppManagerActivity : IosActivity() {
                     }
                 }
             }
-            val summary = "$success ok / $failure failed"
+            val summary = getString(R.string.appmgr_batch_summary, success, failure)
             withContext(Dispatchers.Main) {
                 if (isFinishing || isDestroyed) {
                     return@withContext
