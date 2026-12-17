@@ -54,7 +54,8 @@ private class PeerInfo(
     }
 
     fun toStringShort(): String {
-        return "type=$type, data=${data.contentToString()}"
+        // Not the data: it is the public key being paired.
+        return "type=$type, data_length=${data.size}"
     }
 
     companion object {
@@ -236,6 +237,8 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
 
         val sslContext = key.sslContext
         val sslSocket = sslContext.socketFactory.createSocket(socket, host, port, true) as SSLSocket
+        // What adbd speaks: nothing older is offered to whatever answers on this port.
+        sslSocket.enabledProtocols = arrayOf("TLSv1.3")
         sslSocket.startHandshake()
         Log.d(TAG, "Handshake succeeded.")
 

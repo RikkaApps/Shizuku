@@ -146,6 +146,11 @@ class AdbMdns(
                     }
                 && isPortAvailable(resolvedService.port)
             ) {
+                val previous = serviceName
+                if (previous != null && previous != resolvedService.serviceName) {
+                    // Only one adbd announces this device; another name is another announcer.
+                    Log.w(TAG, "$serviceType announced again by ${resolvedService.serviceName} after $previous")
+                }
                 serviceName = resolvedService.serviceName
                 observer.onChanged(resolvedService.port)
             }

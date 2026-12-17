@@ -95,6 +95,8 @@ class AdbClient(
             val sslContext = key.sslContext
             val sslSocket = sslContext.socketFactory.createSocket(newSocket, host, port, true) as SSLSocket
             sslSocket.soTimeout = SOCKET_TIMEOUT_MS
+            // What adbd speaks: nothing older is offered to whatever answers on this port.
+            sslSocket.enabledProtocols = arrayOf("TLSv1.3")
             sslSocket.startHandshake()
             Log.d(TAG, "Handshake succeeded.")
 

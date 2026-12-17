@@ -368,6 +368,9 @@ class AdbPairingService : Service() {
         return Notification.Builder(this, notificationChannel)
             .setColor(getColor(R.color.notification))
             .setContentTitle(getString(R.string.notification_adb_pairing_service_found_title))
+            // The port found, to compare with the one the pairing dialog in Settings shows: any app
+            // can announce a pairing service, and the last one announced is the one used.
+            .setSubText(":$port")
             .setSmallIcon(R.drawable.ic_system_icon)
             .addAction(replyNotificationAction(port))
             .build()

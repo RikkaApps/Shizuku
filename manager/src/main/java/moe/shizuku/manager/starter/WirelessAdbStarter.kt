@@ -56,7 +56,7 @@ object WirelessAdbStarter {
 
     private const val DISCOVERY_TIMEOUT_MS = 20_000L
     private const val BINDER_TIMEOUT_MS = 15_000L
-    private const val MAX_PORTS = 3
+    private const val MAX_PORTS = 6
 
     sealed class Result {
         object Started : Result()
@@ -109,7 +109,7 @@ object WirelessAdbStarter {
         var lastError: Exception? = null
         // Not final on the first port: whatever announced it may have refused the key on
         // purpose, to keep the start from reaching adbd on the next one.
-        var keyRejected = false
+        var keyRejections = 0
         while (tried.size < MAX_PORTS) {
             val port = discoverPort(
                 context, minOf(DISCOVERY_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()), tried
@@ -117,19 +117,26 @@ object WirelessAdbStarter {
             tried += port
             lastError = try {
                 runStarter(port, deadline)
-                null
+                // A port that took the command is not proof of a start: one that is not adbd can
+                // answer like it and do nothing. The start counts once the server's binder came.
+                if (awaitBinder(minOf(BINDER_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()))) {
+                    null
+                } else {
+                    NoBinderException(port)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (e.isKeyRejected()) {
                     Log.w(TAG, "Port $port refused the key", e)
-                    keyRejected = true
+                    keyRejections++
                 } else {
                     Log.w(TAG, "Start over port $port failed", e)
                 }
                 e
             }
             if (lastError == null) break
+            Log.w(TAG, "No start over port $port: ${lastError.message}")
         }
         if (tried.isEmpty()) {
             return Result.Failed(
@@ -137,19 +144,23 @@ object WirelessAdbStarter {
                 else "wireless debugging is off"
             )
         }
-        if (lastError != null && keyRejected) {
+        if (lastError != null && keyRejections > 0) {
             // adbd does not know this key: pairing again is the only fix, and retrying would
-            // only repeat the refusal.
-            return Result.Failed(context.getString(R.string.notification_boot_start_failed_key), final = true)
+            // only repeat the refusal. Final only when a single port was announced: with more,
+            // some were not adbd's, and the refusal may be theirs.
+            return Result.Failed(
+                context.getString(R.string.notification_boot_start_failed_key),
+                final = tried.size == 1
+            )
         }
-        lastError?.let { return Result.Failed(it.message ?: it.javaClass.simpleName) }
-
-        return if (awaitBinder(minOf(BINDER_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()))) {
-            Result.Started
-        } else {
-            Result.Failed(context.getString(R.string.notification_boot_start_failed_no_binder))
+        return when (lastError) {
+            null -> Result.Started
+            is NoBinderException -> Result.Failed(context.getString(R.string.notification_boot_start_failed_no_binder))
+            else -> Result.Failed(lastError.message ?: lastError.javaClass.simpleName)
         }
     }
+
+    private class NoBinderException(port: Int) : Exception("the server did not come after a start over port $port")
 
     /**
      * Connects to [port] and runs the starter.
