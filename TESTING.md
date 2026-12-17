@@ -20,6 +20,11 @@ rm -rf api && git clone https://github.com/RikkaApps/Shizuku-API.git api
 ./gradlew clean :manager:assembleRelease   # Definition of Done
 ```
 
+Build release sudah pernah dijalankan **di CI**: GitHub Actions run `49976438354`
+(tag `v-build-7`), `:manager:assembleRelease` dan `:manager:lintRelease` sukses.
+Tanpa secrets `KEYSTORE*`, workflow membuat keystore sementara, sehingga APK dari
+setiap run **tidak** bisa saling menimpa (uninstall dulu sebelum memasang build lain).
+
 Baseline yang dipakai untuk "tidak menambah masalah": `python3 tools/check_resources.py`
 melaporkan **48 problem warisan** (style/preference dari library `rikkax` dan
 `material`, bukan dari kode baru). Jalankan skrip itu tanpa filter setelah menambah

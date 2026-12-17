@@ -74,11 +74,13 @@ jobs:
           fi
 
       - name: Lint
+        # not a gate: the repository inherits library warnings, the errors are surfaced
+        # as annotations so they can be read from the API
         run: |
           set +e
           ./gradlew :manager:lintRelease --console=plain 2>&1 | tee lint.log
-          echo "lint finished, report in manager/build/reports/lint-results-release.html"
-          true
+          python3 tools/ci_report_lint.py
+          exit 0
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -136,8 +136,13 @@ Diubah (adopsi design system ke screen existing, tanpa mengubah logika):
 | 3 — App manager | `157eb01` | selesai | pemeriksaan statis |
 | 4 — Per-game tweaks | `157eb01` | selesai | pemeriksaan statis |
 | 5 — Polish/CI/docs | `HEAD` | selesai | workflow YAML divalidasi strukturnya |
+| Verifikasi build | — | **lulus di CI** | GitHub Actions run `49976438354` (tag `v-build-7`): `:manager:assembleRelease` + `:manager:lintRelease` sukses, APK terpasang di release |
 
-**Tidak ada fase yang bisa diklaim “build sukses” dari sandbox ini** — lihat bagian 5.
+Sandbox pengembangan tetap tidak bisa menjalankan Gradle (tanpa JDK/SDK), tetapi build
+release **sudah dibuktikan di GitHub Actions**: commit `098f88f` → run `49976438354`
+menghasilkan `shizuku-v13.6.0.r1104.098f88f9-release.apk` (2.7 MB) yang terpasang sebagai
+asset release. Rangkaian perbaikan yang dibutuhkan build pertama tercatat di commit
+`fix(build)/fix(appmgr)/fix(res)` dan di bagian 5 di bawah.
 
 
 ## 4. Urutan implementasi (commit per fase)
@@ -151,7 +156,7 @@ Diubah (adopsi design system ke screen existing, tanpa mengubah logika):
 ## 5. Definition of Done — status jujur
 | Syarat | Status |
 |---|---|
-| `assembleRelease` sukses dari clean | **belum bisa dijalankan di sandbox** (tidak ada JDK/SDK; Maven/Google diblokir). Workflow `release.yml` disediakan untuk membuktikannya di CI |
+| `assembleRelease` sukses dari clean | **lulus** di CI (run `49976438354`, tag `v-build-7`). Build lokal di sandbox tetap tidak mungkin (tidak ada JDK/SDK) |
 | 3 fitur berfungsi nyata (bukan mock) | kode nyata + capability check nyata; butuh verifikasi di device (lihat `TESTING.md`) |
 | Tidak ada regresi Shizuku existing | screen lama tidak diubah alurnya; hanya theme/token + item Home baru |
 | Design system konsisten | dipakai penuh di screen baru; screen lama mengadopsi token lewat theme |
