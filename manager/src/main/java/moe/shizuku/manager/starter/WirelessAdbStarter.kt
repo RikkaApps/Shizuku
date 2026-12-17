@@ -58,6 +58,13 @@ object WirelessAdbStarter {
     private const val BINDER_TIMEOUT_MS = 15_000L
     internal const val MAX_PORTS = 6
 
+    /**
+     * How long the starter may run over one port. It starts the server and exits in a few
+     * seconds; adb's own two minutes let a port announced by another app, which answers a byte
+     * now and then, hold each start, and the boot start's whole time, before adbd was tried.
+     */
+    internal const val STARTER_TIMEOUT_MS = 30_000L
+
     sealed class Result {
         object Started : Result()
 
@@ -183,7 +190,7 @@ object WirelessAdbStarter {
         try {
             withContext(Dispatchers.IO) {
                 client.connect()
-                client.shellCommand(Starter.internalCommand, listener = null)
+                client.shellCommand(Starter.internalCommand, timeoutMs = STARTER_TIMEOUT_MS, listener = null)
             }
         } finally {
             guard.cancel()

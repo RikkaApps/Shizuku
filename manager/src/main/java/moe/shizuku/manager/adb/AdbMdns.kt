@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.Observer
 import java.io.IOException
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
@@ -135,14 +136,18 @@ class AdbMdns(
 
     private fun onServiceResolved(resolvedService: NsdServiceInfo) {
         try {
-            val host = resolvedService.host?.hostAddress ?: return
+            // Every address it was announced with, compared as bytes: on Android 14 and later
+            // there can be several, and the first may be an IPv6 link-local one whose text
+            // carries an interface suffix the device's own addresses spell otherwise.
+            val announced = resolvedAddresses(resolvedService)
+            if (announced.isEmpty()) return
             if (running && NetworkInterface.getNetworkInterfaces()
                     ?.asSequence()
                     .orEmpty()
                     .any { networkInterface ->
                         networkInterface.inetAddresses
                             .asSequence()
-                            .any { host == it.hostAddress }
+                            .any { local -> announced.any { it.address.contentEquals(local.address) } }
                     }
                 && isPortAvailable(resolvedService.port)
             ) {
@@ -160,6 +165,14 @@ class AdbMdns(
             Log.w(TAG, "Could not use the resolved service: ${resolvedService.serviceName}", e)
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun resolvedAddresses(info: NsdServiceInfo): List<InetAddress> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            info.hostAddresses.ifEmpty { listOfNotNull(info.host) }
+        } else {
+            listOfNotNull(info.host)
+        }
 
     private fun isPortAvailable(port: Int) = try {
         ServerSocket().use {

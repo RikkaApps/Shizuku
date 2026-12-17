@@ -164,8 +164,14 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
             try {
                 plaintext = decrypt(ciphertext, aad)
 
-                val keyFactory = KeyFactory.getInstance("RSA")
-                privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(plaintext)) as RSAPrivateKey
+                if (plaintext != null) {
+                    val keyFactory = KeyFactory.getInstance("RSA")
+                    privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(plaintext)) as RSAPrivateKey
+                } else {
+                    // Shorter than its IV and tag: cut, never readable. Taken for a keystore
+                    // failure, it failed every pairing and start until the app's data was cleared.
+                    Log.w(TAG, "The stored ADB key is cut short; making a new one")
+                }
             } catch (e: AEADBadTagException) {
                 // Encrypted with another key, which is gone: this one can never be read again.
                 Log.w(TAG, "The stored ADB key cannot be decrypted anymore; making a new one", e)

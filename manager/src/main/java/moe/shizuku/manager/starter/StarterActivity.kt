@@ -288,7 +288,9 @@ private class ViewModel(
         return client.runCatching {
             try {
                 connect()
-                shellCommand(Starter.internalCommand) {
+                // Bounded as at boot: also once the screen is closed, the start that goes on
+                // over a port that spoke ends by then.
+                shellCommand(Starter.internalCommand, timeoutMs = WirelessAdbStarter.STARTER_TIMEOUT_MS) {
                     starterSpoke = true
                     synchronized(sb) { sb.append(String(it)) }
                     postResult()

@@ -15,6 +15,9 @@ private const val DIRECTION_MARKS =
  */
 private const val BLANK_GLYPHS = "\u115F\u1160\u2800\u3164\uFFA0"
 
+/** Made once: names are cleaned for each row drawn, on the main thread. */
+private val WHITESPACE = Regex("\\s+")
+
 /** The joiner that makes one emoji of several: kept, the only invisible character that is. */
 private const val ZERO_WIDTH_JOINER = 0x200D
 
@@ -42,7 +45,7 @@ internal fun CharSequence?.asAppLabel(fallback: String): String {
             else -> out.appendCodePoint(cp)
         }
     }
-    val line = out.toString().trim().replace(Regex("\\s+"), " ")
+    val line = out.toString().trim().replace(WHITESPACE, " ")
     if (!line.hasVisibleCharacter()) return fallback
     if (line.codePointCount(0, line.length) <= MAX_LABEL_LENGTH) return line
     return line.substring(0, line.offsetByCodePoints(0, MAX_LABEL_LENGTH)).trimEnd() + "\u2026"

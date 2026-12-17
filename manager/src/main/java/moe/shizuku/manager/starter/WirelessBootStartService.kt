@@ -48,10 +48,19 @@ class WirelessBootStartService : Service() {
         }
         createChannel()
         val notification = buildNotification(getString(R.string.notification_boot_start_working), ongoing = true)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            // Refused at boot on some devices (battery restrictions, a stopped app): the app
+            // crashed on it. Stopped now, before the system ends the app for a foreground
+            // service that never went to the foreground.
+            Log.w(TAG, "Start on boot not allowed to run in the foreground", e)
+            stopSelf()
+            return START_NOT_STICKY
         }
 
         // One start at a time: LOCKED_BOOT_COMPLETED and BOOT_COMPLETED both ask.
@@ -67,6 +76,25 @@ class WirelessBootStartService : Service() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
+    }
+
+    /**
+     * Called when a foreground service runs past what its type allows. The type in use has no
+     * limit today; one that comes ends the app if the service is still there seconds later.
+     */
+    override fun onTimeout(startId: Int) {
+        stopNow()
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopNow()
+    }
+
+    private fun stopNow() {
+        Log.w(TAG, "Start on boot stopped: out of time")
+        job?.cancel()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -137,7 +165,13 @@ class WirelessBootStartService : Service() {
 
         fun start(context: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-            context.startForegroundService(Intent(context, WirelessBootStartService::class.java))
+            try {
+                context.startForegroundService(Intent(context, WirelessBootStartService::class.java))
+            } catch (e: Exception) {
+                // A start from the background that the system refuses: the boot receiver
+                // crashed the app on it.
+                Log.w(TAG, "Start on boot could not be started", e)
+            }
         }
     }
 }

@@ -117,9 +117,13 @@ class AdbPairingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = when (intent?.action) {
             startAction -> {
+                // A start, a retry among them, can reach the instance that is stopping: it
+                // searches and pairs again, instead of dropping every port and code it gets.
+                stopped = false
                 onStart()
             }
             replyAction -> {
+                stopped = false
                 val code = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(remoteInputResultKey) ?: ""
                 val port = intent.getIntExtra(portKey, -1)
                 if (port != -1) {
@@ -129,9 +133,16 @@ class AdbPairingService : Service() {
                 }
             }
             stopAction -> {
+                // All of it, now: the search, the time limit, and a pairing under way, whose
+                // socket would otherwise stay open until the service is destroyed.
+                stopped = true
+                handler.removeCallbacks(limit)
+                pairing?.cancel()
+                activeClient?.abort()
+                stopSearch()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
-                null
+                return START_NOT_STICKY
             }
             else -> {
                 return START_NOT_STICKY
@@ -152,7 +163,9 @@ class AdbPairingService : Service() {
                 }
             }
         }
-        return START_REDELIVER_INTENT
+        // Not delivered again if the process dies: pairing needs the user there, and the reply
+        // holds the pairing code, which the system would keep, and try again once spent.
+        return START_NOT_STICKY
     }
 
     private fun startSearch() {
@@ -262,6 +275,12 @@ class AdbPairingService : Service() {
     }
 
     private fun handleResult(success: Boolean, exception: Throwable?) {
+        // Done, either way: a port found now, or the time limit, would put its own
+        // notification over the result.
+        stopped = true
+        handler.removeCallbacks(limit)
+        stopSearch()
+
         stopForeground(STOP_FOREGROUND_REMOVE)
 
         val title: String

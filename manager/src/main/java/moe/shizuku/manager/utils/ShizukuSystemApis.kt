@@ -3,7 +3,6 @@ package moe.shizuku.manager.utils
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.content.pm.ParceledListSlice
 import android.os.IBinder
 import android.os.RemoteException
 import rikka.hidden.compat.PackageManagerApis
@@ -12,7 +11,9 @@ import rikka.hidden.compat.util.SystemServiceBinder
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
+import rikka.shizuku.server.util.InstalledPackagesCompat
 import rikka.shizuku.server.util.UsersCompat
+import java.lang.reflect.Method
 
 object ShizukuSystemApis {
 
@@ -71,15 +72,12 @@ object ShizukuSystemApis {
         return if (!Shizuku.pingBinder()) {
             ArrayList()
         } else try {
-            val listSlice: ParceledListSlice<PackageInfo>? =
-                PackageManagerApis.getInstalledPackages(
-                    flags,
-                    userId
-                )
-            return if (listSlice != null) {
-                listSlice.list
-            } else ArrayList()
-        } catch (tr: RemoteException) {
+            // Read by reflection: Android 17 changed the return type of this call, which the
+            // library's own call, compiled against the old one, does not link to.
+            InstalledPackagesCompat.getInstalledPackagesFromService(
+                ShizukuBinderWrapper(SystemServiceHelper.getSystemService("package")), flags, userId
+            )
+        } catch (tr: ReflectiveOperationException) {
             throw RuntimeException(tr.message, tr)
         }
     }
@@ -109,17 +107,29 @@ object ShizukuSystemApis {
         }
     }
 
-    private fun applicationInfoWithDeviceId(packageName: String, userId: Int): ApplicationInfo? {
-        return try {
-            val pm = Class.forName("android.content.pm.IPackageManager\$Stub")
-                .getMethod("asInterface", IBinder::class.java)
-                .invoke(null, ShizukuBinderWrapper(SystemServiceHelper.getSystemService("package")))
-            val method = Class.forName("android.content.pm.IPackageManager").methods.firstOrNull {
+    /** The 4-argument getApplicationInfo, with a device id, looked up once; null if there is none. */
+    private val getApplicationInfoWithDeviceId: Method? by lazy {
+        runCatching {
+            Class.forName("android.content.pm.IPackageManager").methods.firstOrNull {
                 val types = it.parameterTypes
                 it.name == "getApplicationInfo" && types.size == 4 &&
                     types[0] == String::class.java && types[1] == Long::class.javaPrimitiveType &&
                     types[2] == Int::class.javaPrimitiveType && types[3] == Int::class.javaPrimitiveType
-            } ?: return null
+            }
+        }.getOrNull()
+    }
+
+    private val packageManagerAsInterface: Method? by lazy {
+        runCatching {
+            Class.forName("android.content.pm.IPackageManager\$Stub").getMethod("asInterface", IBinder::class.java)
+        }.getOrNull()
+    }
+
+    private fun applicationInfoWithDeviceId(packageName: String, userId: Int): ApplicationInfo? {
+        return try {
+            val method = getApplicationInfoWithDeviceId ?: return null
+            val pm = packageManagerAsInterface?.invoke(null, ShizukuBinderWrapper(SystemServiceHelper.getSystemService("package")))
+                ?: return null
             method.invoke(pm, packageName, 0L, 0 /* default device */, userId) as? ApplicationInfo
         } catch (tr: Throwable) {
             null
