@@ -212,7 +212,8 @@ static int switch_cgroup() {
 /** The package manager's path of the manager's base apk, or an empty string. */
 static std::string pm_apk_path() {
     std::string path;
-    auto f = popen("pm path " PACKAGE_NAME, "r");
+    // By its full path: not whatever "pm" the caller's PATH names first.
+    auto f = popen("/system/bin/pm path " PACKAGE_NAME, "r");
     if (f) {
         char line[PATH_MAX]{0};
         if (fgets(line, PATH_MAX, f)) {
@@ -257,7 +258,18 @@ static bool same_file(const char *a, const char *b) {
     return stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino;
 }
 
+/** [path] with every link resolved, or an empty string. */
+static std::string real_path(const std::string &path) {
+    char real[PATH_MAX];
+    return realpath(path.c_str(), real) ? std::string(real) : std::string();
+}
+
 int main(int argc, char *argv[]) {
+    // Not handed down from the caller to pm or to the server: either would load what they name
+    // into a process that runs as root or shell.
+    unsetenv("LD_PRELOAD");
+    unsetenv("LD_LIBRARY_PATH");
+
     // Run from a session the server itself hosts (rish, or a process an app started), this
     // process's output goes through the server it is about to kill. Writing after that raises
     // SIGPIPE, and a terminal going away raises SIGHUP: either would end it before the new
@@ -346,22 +358,26 @@ int main(int argc, char *argv[]) {
     // manager's: anything that can run this starter could name its own apk otherwise. The
     // package manager says which; a path from argv is taken when it agrees, or, when it cannot
     // be asked, when it is where the manager is installed.
+    //
+    // The path used is the file's real one, links resolved: the server's native libraries are
+    // looked for next to it, and a link elsewhere to the real APK passed the checks and then had
+    // them loaded from the link's folder.
     auto pm_path = pm_apk_path();
-    if (!apk_path.empty()) {
-        bool trusted = pm_path.empty()
-                       ? is_installed_manager_apk(apk_path.c_str())
-                       : same_file(apk_path.c_str(), pm_path.c_str());
-        if (trusted) {
+    if (!pm_path.empty()) {
+        if (!apk_path.empty() && !same_file(apk_path.c_str(), pm_path.c_str())) {
+            printf("warn: apk path from argv is not the installed manager, ignored: %s\n", apk_path.c_str());
+        }
+        apk_path = real_path(pm_path);
+    } else if (!apk_path.empty()) {
+        if (is_installed_manager_apk(apk_path.c_str())) {
             printf("info: use apk path from argv\n");
+            apk_path = real_path(apk_path);
         } else {
             printf("warn: apk path from argv is not the installed manager, ignored: %s\n", apk_path.c_str());
             apk_path.clear();
         }
-        fflush(stdout);
     }
-    if (apk_path.empty()) {
-        apk_path = pm_path;
-    }
+    fflush(stdout);
 
     if (apk_path.empty()) {
         perrorf("fatal: can't get path of manager\n");
