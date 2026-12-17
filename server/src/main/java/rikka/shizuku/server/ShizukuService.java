@@ -501,7 +501,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         // The server may start an activity from the background, where an app may not: the
         // dialog is put on the screen only for an app the user is using, not over whatever else
-        // the user is doing when an app in the background asks.
+        // the user is doing when an app in the background asks. Asked before each dialog is
+        // shown, the first or one shown again.
         boolean foreground = isInForeground(clientRecord.packageName, userId);
 
         // One dialog per app at a time: another request while it is open is answered with it.
@@ -535,6 +536,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             }
             if (pending.tokens.size() > 0 && now - pending.shownAt < PENDING_PROMPT_MS) {
                 LOGGER.v("permission dialog for uid %d is open already, request %d waits for it", callingUid, requestCode);
+                return;
+            }
+            if (!foreground) {
+                // The dialog shown before is still waiting, and the request with it: not shown
+                // again over another app.
+                LOGGER.w("uid %d asked again for the permission from the background, not shown again", callingUid);
                 return;
             }
             // A dialog that has had no answer for a while is shown again, with its own token; the
@@ -579,7 +586,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             }
         };
         // The package that goes with the server's uid: shell's, or root's as app ops names it.
-        String callingPackage = OsUtils.getUid() == 0 ? "root" : "com.android.shell";
+        String callingPackage = callingPackage();
         try {
             ActivityManagerApis.registerReceiver(callingPackage, null, null, receiver, filter,
                     null, -1 /* UserHandle.USER_ALL */, 0);
@@ -716,25 +723,38 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
      */
     private final Map<Integer, long[]> promptCooldowns = new HashMap<>();
 
-    /** Process states that are the app the user is using: on screen, or a foreground service. */
-    private static int foregroundStateMax = -2;
+    /**
+     * The process state of the app on the screen: the top one. Not a foreground service, which
+     * runs without being on the screen, behind whatever app the user is in.
+     */
+    private static final int PROCESS_STATE_TOP = processState("PROCESS_STATE_TOP");
 
-    /** Whether [packageName] of [userId] has a process the user can see. True when that can't be told. */
-    private static boolean isInForeground(String packageName, int userId) {
-        if (foregroundStateMax == -2) {
-            try {
-                foregroundStateMax = ActivityManager.class.getField("PROCESS_STATE_IMPORTANT_FOREGROUND").getInt(null);
-            } catch (Throwable tr) {
-                LOGGER.w(tr, "PROCESS_STATE_IMPORTANT_FOREGROUND");
-                foregroundStateMax = -1;
-            }
+    /** ActivityManager's [name] state, or -1 when it can't be read. */
+    private static int processState(String name) {
+        try {
+            return ActivityManager.class.getField(name).getInt(null);
+        } catch (Throwable tr) {
+            LOGGER.w(tr, name);
+            return -1;
         }
-        if (foregroundStateMax == -1) {
+    }
+
+    /**
+     * The package the server calls the activity manager as: one of its own uid, or the activity
+     * manager refuses the call, root's as app ops names it.
+     */
+    static String callingPackage() {
+        return OsUtils.getUid() == 0 ? "root" : "com.android.shell";
+    }
+
+    /** Whether [packageName] of [userId] is on the screen. True when that can't be told. */
+    private static boolean isInForeground(String packageName, int userId) {
+        if (PROCESS_STATE_TOP == -1) {
             return true;
         }
         try {
-            int state = ActivityManagerApis.getPackageProcessState(packageName, userId, "com.android.shell");
-            return state >= 0 && state <= foregroundStateMax;
+            int state = ActivityManagerApis.getPackageProcessState(packageName, userId, callingPackage());
+            return state >= 0 && state <= PROCESS_STATE_TOP;
         } catch (Throwable tr) {
             LOGGER.w(tr, "getPackageProcessState %s", packageName);
             return true;
@@ -1194,7 +1214,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return true;
         }
         try {
-            return ActivityManagerApis.getPackageProcessState(packageName, userId, "com.android.shell") != nonexistent;
+            return ActivityManagerApis.getPackageProcessState(packageName, userId, callingPackage()) != nonexistent;
         } catch (Throwable tr) {
             LOGGER.w(tr, "getPackageProcessState %s", packageName);
             return true;

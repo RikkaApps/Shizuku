@@ -24,6 +24,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -71,8 +73,18 @@ public class BinderSender {
     /** A send that has run this long is taken as one the app does not mean to answer. */
     private static final long HUNG_SEND_MS = 5 * 1000;
 
-    /** The sends running now, each with when it started. */
-    private static final Map<String, Long> RUNNING = new ConcurrentHashMap<>();
+    /** The sends running now in each pool, each with when it started. */
+    private static final Map<String, Long> CLIENT_RUNNING = new ConcurrentHashMap<>();
+    private static final Map<String, Long> UNDECIDED_RUNNING = new ConcurrentHashMap<>();
+
+    /** Looks at the pools again while sends wait in their queues. */
+    private static final ScheduledExecutorService HUNG_CHECK = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "shizuku-binder-sender-check");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final AtomicBoolean CLIENT_CHECK_SCHEDULED = new AtomicBoolean();
+    private static final AtomicBoolean UNDECIDED_CHECK_SCHEDULED = new AtomicBoolean();
 
     /**
      * Sends the binder to the apps the user allowed. An app that does not answer holds one of these
@@ -106,20 +118,23 @@ public class BinderSender {
         final String key;
         private final Runnable send;
 
-        ClientSend(String key, Runnable send) {
+        private final Map<String, Long> running;
+
+        ClientSend(String key, Map<String, Long> running, Runnable send) {
             this.key = key;
+            this.running = running;
             this.send = send;
         }
 
         @Override
         public void run() {
-            RUNNING.put(key, SystemClock.elapsedRealtime());
+            running.put(key, SystemClock.elapsedRealtime());
             try {
                 send.run();
             } catch (Throwable tr) {
                 LOGGER.w(tr, "send binder to %s", key);
             } finally {
-                RUNNING.remove(key);
+                running.remove(key);
                 IN_FLIGHT.remove(key);
             }
         }
@@ -149,9 +164,11 @@ public class BinderSender {
         }
         try {
             ThreadPoolExecutor executor = allowed ? CLIENT_EXECUTOR : UNDECIDED_EXECUTOR;
-            resizeForHungSends(executor);
-            executor.execute(new ClientSend(key, () ->
+            Map<String, Long> running = allowed ? CLIENT_RUNNING : UNDECIDED_RUNNING;
+            resizeForHungSends(executor, running);
+            executor.execute(new ClientSend(key, running, () ->
                     ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId, allowed)));
+            scheduleHungCheck(executor, running, allowed ? CLIENT_CHECK_SCHEDULED : UNDECIDED_CHECK_SCHEDULED);
         } catch (Throwable tr) {
             IN_FLIGHT.remove(key);
             LOGGER.w(tr, "queue binder for %s", key);
@@ -164,13 +181,12 @@ public class BinderSender {
      * other app would get the binder again. A thread held past [HUNG_SEND_MS] is given back with
      * a new one, up to [MAX_CLIENT_THREADS]; one app still holds one thread at most.
      */
-    private static void resizeForHungSends(ThreadPoolExecutor executor) {
+    private static void resizeForHungSends(ThreadPoolExecutor executor, Map<String, Long> running) {
         long now = SystemClock.elapsedRealtime();
         int hung = 0;
-        for (Long since : RUNNING.values()) {
+        for (Long since : running.values()) {
             if (now - since > HUNG_SEND_MS) hung++;
         }
-        // Both pools share the count: a little more room than needed, never less.
         int size = Math.min(CLIENT_THREADS + hung, MAX_CLIENT_THREADS);
         synchronized (executor) {
             if (size > executor.getMaximumPoolSize()) {
@@ -182,6 +198,22 @@ public class BinderSender {
                 executor.setMaximumPoolSize(size);
             }
         }
+    }
+
+    /**
+     * While sends wait in [executor]'s queue, looks at it again once those running may have
+     * become hung: otherwise a send queued behind apps that had not held their threads long
+     * enough yet waited until another app started, which may be never.
+     */
+    private static void scheduleHungCheck(ThreadPoolExecutor executor, Map<String, Long> running, AtomicBoolean scheduled) {
+        if (executor.getQueue().isEmpty() || !scheduled.compareAndSet(false, true)) {
+            return;
+        }
+        HUNG_CHECK.schedule(() -> {
+            scheduled.set(false);
+            resizeForHungSends(executor, running);
+            scheduleHungCheck(executor, running, scheduled);
+        }, HUNG_SEND_MS + 100, TimeUnit.MILLISECONDS);
     }
 
     private static class ProcessObserver extends ProcessObserverAdapter {

@@ -39,8 +39,11 @@ public class Android17Compat {
     private static final String TAG = "ShizukuAndroid17Compat";
     private static final int DEVICE_ID_DEFAULT = 0;
 
-    /** The device id the platform understands as "this device", as a string, and as a name. */
-    private static final String DEVICE_ID_DEFAULT_STRING = "default";
+    /**
+     * The persistent id the platform gives "this device" (VirtualDeviceManager's
+     * PERSISTENT_DEVICE_ID_DEFAULT): "default:" and the device id. Plain "default" is not one.
+     */
+    private static final String DEVICE_ID_DEFAULT_STRING = "default:" + DEVICE_ID_DEFAULT;
     /** What the platform records as the caller of a permission change made from here. */
     private static final String CALLER = "shizuku";
 
@@ -125,36 +128,6 @@ public class Android17Compat {
                         + ": no getApplicationInfo signature on this platform accepted it");
             }
             return null;
-        }
-    }
-
-    /**
-     * Whether [packageName] holds [permissionName].
-     *
-     * Both orders of the first two arguments are tried, because the two do not read the same
-     * and getting it wrong answers "denied" for a permission that is held, which looks like a
-     * permission problem rather than a programming one.
-     */
-    public static int checkPermission(String permissionName, String packageName, int userId) {
-        try {
-            return PermissionManagerApis.checkPermission(permissionName, packageName, userId);
-        } catch (NoSuchMethodError e) {
-            Object pm = permissionManager();
-            if (pm == null) return android.content.pm.PackageManager.PERMISSION_DENIED;
-
-            for (Method method : overloads(pm, "android.permission.IPermissionManager", "checkPermission")) {
-                Invocation outcome = invokeFirst(method, pm,
-                        new Object[]{permissionName, packageName, DEVICE_ID_DEFAULT, userId},
-                        new Object[]{permissionName, packageName, DEVICE_ID_DEFAULT_STRING, userId},
-                        new Object[]{permissionName, packageName, userId});
-                if (outcome.ran && outcome.result instanceof Integer) {
-                    return (Integer) outcome.result;
-                }
-            }
-            return android.content.pm.PackageManager.PERMISSION_DENIED;
-        } catch (Throwable tr) {
-            Log.w(TAG, "checkPermission failed", tr);
-            return android.content.pm.PackageManager.PERMISSION_DENIED;
         }
     }
 

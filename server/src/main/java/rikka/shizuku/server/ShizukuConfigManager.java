@@ -72,6 +72,9 @@ public class ShizukuConfigManager extends ConfigManager {
     /** False when the root folder can't be made safe: the config is then kept in memory only. */
     private static boolean sStorageUsable = true;
 
+    /** Whether [load] took the config over from shell's folder, so that it is to be written. */
+    private static boolean sTakenOver;
+
     /**
      * The packages of [uid], empty when it has none, or null when the package manager could not
      * be asked. Not the no-throw lookup, which answers an empty list for both: a failed lookup
@@ -135,7 +138,8 @@ public class ShizukuConfigManager extends ConfigManager {
         }
         try (FileInputStream in = new FileInputStream(fd)) {
             StructStat st = Os.fstat(fd);
-            if (!OsConstants.S_ISREG(st.st_mode) || st.st_uid != 0 || st.st_nlink != 1) {
+            if (!OsConstants.S_ISREG(st.st_mode) || st.st_uid != 0 || st.st_nlink != 1
+                    || (st.st_mode & 0022) != 0) {
                 LOGGER.w("%s is not root's, not taken", SHELL_FILE);
                 return null;
             }
@@ -159,6 +163,7 @@ public class ShizukuConfigManager extends ConfigManager {
             if (!FILE.exists()) {
                 ShizukuConfig config = loadFromRootFileInShellFolder();
                 if (config != null) {
+                    sTakenOver = true;
                     return config;
                 }
             }
@@ -270,7 +275,9 @@ public class ShizukuConfigManager extends ConfigManager {
     public ShizukuConfigManager() {
         this.config = load();
 
-        boolean changed = false;
+        // Written at once when taken over: until then it would be read from shell's folder again
+        // on each start, where shell may delete it, and with it all the user chose.
+        boolean changed = sTakenOver;
 
         if (config.packages == null) {
             config.packages = new ArrayList<>();
