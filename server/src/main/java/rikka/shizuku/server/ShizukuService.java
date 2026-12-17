@@ -46,6 +46,8 @@ import androidx.annotation.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -504,15 +506,32 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         // the user is doing when an app in the background asks. Asked before each dialog is
         // shown, the first or one shown again.
         boolean foreground = isInForeground(clientRecord.packageName, userId);
+        // The dialog is the manager's: with no process of it left, a dialog shown is gone, as
+        // when it is swiped away from recents with the manager's last task, and never answers.
+        boolean managerRunning = isRunning(MANAGER_APPLICATION_ID, isWorkProfileUser ? 0 : userId, PROCESS_STATE_NONEXISTENT);
 
         // One dialog per app at a time: another request while it is open is answered with it.
         // Without this an app could open dialog over dialog, as fast as it liked, from the
         // background, since the server starts the activity.
         String token;
+        PendingPrompt pending;
+        List<Map.Entry<Integer, PendingPrompt>> expired = Collections.emptyList();
+        try {
         synchronized (pendingPrompts) {
             long now = SystemClock.elapsedRealtime();
-            evictExpiredPromptsLocked(now);
-            PendingPrompt pending = pendingPrompts.get(callingUid);
+            expired = evictExpiredPromptsLocked(now);
+            pending = pendingPrompts.get(callingUid);
+            if (pending != null && pending.tokens.size() > 0 && !managerRunning) {
+                // Taken as dismissed, which it was: its requests are denied this once, and the
+                // wait after a dismissal begins, this request included.
+                LOGGER.w("permission dialog for uid %d is gone without an answer", callingUid);
+                pendingPrompts.remove(callingUid);
+                startPromptCooldownLocked(callingUid, now);
+                List<Map.Entry<Integer, PendingPrompt>> gone = new ArrayList<>(expired);
+                gone.add(new java.util.AbstractMap.SimpleImmutableEntry<>(callingUid, pending));
+                expired = gone;
+                pending = null;
+            }
             if (pending == null) {
                 if (!foreground) {
                     LOGGER.w("uid %d asked for the permission from the background, refused", callingUid);
@@ -529,24 +548,33 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 pending = new PendingPrompt(now);
                 pendingPrompts.put(callingUid, pending);
             }
-            if (!pending.add(callingPid, requestCode)) {
+            boolean dialogOpen = pending.tokens.size() > 0 && now - pending.shownAt < PENDING_PROMPT_MS;
+            if (!dialogOpen && !foreground) {
+                // The dialog shown before has had no answer for a while, and may not be there
+                // anymore: it is not shown again over another app, and this request is answered
+                // now rather than left waiting for it.
+                LOGGER.w("uid %d asked again for the permission from the background, refused", callingUid);
+                clientRecord.dispatchRequestPermissionResult(requestCode, false);
+                token = null;
+            } else if (!pending.add(callingPid, requestCode)) {
                 // Past what one dialog answers: an app asking in a loop. Refused, not kept.
                 clientRecord.dispatchRequestPermissionResult(requestCode, false);
-                return;
-            }
-            if (pending.tokens.size() > 0 && now - pending.shownAt < PENDING_PROMPT_MS) {
+                token = null;
+            } else if (dialogOpen) {
                 LOGGER.v("permission dialog for uid %d is open already, request %d waits for it", callingUid, requestCode);
-                return;
+                token = null;
+            } else {
+                // A dialog that has had no answer for a while is shown again, with its own
+                // token; the requests that waited for the first one are answered by either.
+                token = pending.newToken(now);
             }
-            if (!foreground) {
-                // The dialog shown before is still waiting, and the request with it: not shown
-                // again over another app.
-                LOGGER.w("uid %d asked again for the permission from the background, not shown again", callingUid);
-                return;
-            }
-            // A dialog that has had no answer for a while is shown again, with its own token; the
-            // requests that waited for the first one are answered by either.
-            token = pending.newToken(now);
+        }
+        } finally {
+            // Once the lock is let go, whichever way this ends.
+            answerExpiredPrompts(expired);
+        }
+        if (token == null) {
+            return;
         }
 
         // NEW_DOCUMENT: one dialog per app, so that a second app's request does not replace the
@@ -559,7 +587,23 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 .putExtra("requestCode", requestCode)
                 .putExtra("applicationInfo", ai)
                 .putExtra(ServerConstants.REQUEST_PERMISSION_TOKEN, token);
-        ActivityManagerApis.startActivityNoThrow(intent, null, isWorkProfileUser ? 0 : userId);
+        try {
+            ActivityManagerApis.startActivity(intent, null, isWorkProfileUser ? 0 : userId);
+        } catch (Throwable tr) {
+            // No dialog came: the requests waiting for one are answered now, and not after it
+            // was due, when the app asking would have been kept waiting and refused another go.
+            LOGGER.w(tr, "could not open the permission dialog for uid %d", callingUid);
+            boolean answer;
+            synchronized (pendingPrompts) {
+                answer = pendingPrompts.get(callingUid) == pending;
+                if (answer) {
+                    pendingPrompts.remove(callingUid);
+                }
+            }
+            if (answer) {
+                dispatchPendingPermissionResults(pending, false, clientManager.findClients(callingUid));
+            }
+        }
     }
 
     /**
@@ -729,6 +773,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
      */
     private static final int PROCESS_STATE_TOP = processState("PROCESS_STATE_TOP");
 
+    /** The state of a package with no process. */
+    private static final int PROCESS_STATE_NONEXISTENT = processState("PROCESS_STATE_NONEXISTENT");
+
     /** ActivityManager's [name] state, or -1 when it can't be read. */
     private static int processState(String name) {
         try {
@@ -761,8 +808,40 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         }
     }
 
-    private void evictExpiredPromptsLocked(long now) {
-        pendingPrompts.values().removeIf(pending -> now - pending.since > PROMPT_EXPIRY_MS);
+    /**
+     * Takes away the dialogs asked for longer ago than they may wait, and the waits after a
+     * dismissal long over. Returns the dialogs, whose requests the caller answers, once it no
+     * longer holds the lock: one whose activity died without a word would keep its app waiting.
+     */
+    private List<Map.Entry<Integer, PendingPrompt>> evictExpiredPromptsLocked(long now) {
+        List<Map.Entry<Integer, PendingPrompt>> expired = null;
+        Iterator<Map.Entry<Integer, PendingPrompt>> it = pendingPrompts.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<Integer, PendingPrompt> entry = it.next();
+            if (now - entry.getValue().since > PROMPT_EXPIRY_MS) {
+                if (expired == null) expired = new ArrayList<>();
+                expired.add(new java.util.AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()));
+                it.remove();
+            }
+        }
+        promptCooldowns.values().removeIf(cooldown -> now - cooldown[0] > PROMPT_EXPIRY_MS);
+        return expired != null ? expired : Collections.emptyList();
+    }
+
+    /** A dialog of [uid] dismissed, not answered: the next one waits, longer each time. */
+    private void startPromptCooldownLocked(int uid, long now) {
+        long[] cooldown = promptCooldowns.get(uid);
+        long count = cooldown == null ? 1 : cooldown[1] + 1;
+        long wait = Math.min(PROMPT_COOLDOWN_MS << Math.min(count - 1, 16), MAX_PROMPT_COOLDOWN_MS);
+        promptCooldowns.put(uid, new long[]{now + wait, count});
+    }
+
+    /** Answers "denied" to the requests of dialogs taken away unanswered. Not under the lock. */
+    private void answerExpiredPrompts(List<Map.Entry<Integer, PendingPrompt>> expired) {
+        for (Map.Entry<Integer, PendingPrompt> entry : expired) {
+            LOGGER.w("permission dialog for uid %d had no answer, its requests are denied", entry.getKey());
+            dispatchPendingPermissionResults(entry.getValue(), false, clientManager.findClients(entry.getKey()));
+        }
     }
 
     /** Answers the requests [pending] holds, the one the dialog was for among them. */
@@ -790,8 +869,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         // Only the answer to a dialog this server opened for this very request is taken.
         PendingPrompt pending;
+        List<Map.Entry<Integer, PendingPrompt>> expired;
         synchronized (pendingPrompts) {
-            evictExpiredPromptsLocked(SystemClock.elapsedRealtime());
+            expired = evictExpiredPromptsLocked(SystemClock.elapsedRealtime());
             pending = pendingPrompts.get(requestUid);
             boolean asked = false;
             if (pending != null && pending.hasToken(data.getString(ServerConstants.REQUEST_PERMISSION_TOKEN))) {
@@ -804,20 +884,23 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             }
             if (!asked) {
                 LOGGER.w("dispatchPermissionConfirmationResult: no permission dialog was opened for uid=%d, pid=%d, requestCode=%d", requestUid, requestPid, requestCode);
-                return;
+                pending = null;
+            } else {
+                pendingPrompts.remove(requestUid);
             }
-            pendingPrompts.remove(requestUid);
 
-            if (!data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED)
+            if (pending == null) {
+                // Nothing to answer: no wait is set or cleared either.
+            } else if (!data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED)
                     && data.getBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME)) {
-                // Dismissed, not answered: the next dialog waits, longer each time.
-                long[] cooldown = promptCooldowns.get(requestUid);
-                long count = cooldown == null ? 1 : cooldown[1] + 1;
-                long wait = Math.min(PROMPT_COOLDOWN_MS << Math.min(count - 1, 16), MAX_PROMPT_COOLDOWN_MS);
-                promptCooldowns.put(requestUid, new long[]{SystemClock.elapsedRealtime() + wait, count});
+                startPromptCooldownLocked(requestUid, SystemClock.elapsedRealtime());
             } else {
                 promptCooldowns.remove(requestUid);
             }
+        }
+        answerExpiredPrompts(expired);
+        if (pending == null) {
+            return;
         }
 
         boolean allowed = data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED);
@@ -970,6 +1053,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         LOGGER.i("uid %d has been uninstalled, removing its record", uid);
         configManager.remove(uid);
         configManager.flush();
+        // Its dialog and its wait: a uid is given to another app in time.
+        synchronized (pendingPrompts) {
+            pendingPrompts.remove(uid);
+            promptCooldowns.remove(uid);
+        }
         int userId = UserHandleCompat.getUserId(uid);
         if (entry.packages != null) {
             for (String packageName : entry.packages) {
@@ -1029,7 +1117,23 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
      * settings, which Android has stopped the app for already, and which is found when the app
      * attaches again: stopping it then would end every start of it.
      */
-    private void updateFlagsForUidInternal(int uid, int mask, int value, boolean forceStop) {
+    /** [packages], and the ones [uid]'s record names that it does not. */
+    private List<String> packagesOfRevokedUid(int uid, List<String> packages) {
+        List<String> all = new ArrayList<>(packages);
+        synchronized (configManager) {
+            ShizukuConfig.PackageEntry entry = configManager.find(uid);
+            if (entry != null && entry.packages != null) {
+                for (String packageName : entry.packages) {
+                    if (!all.contains(packageName)) {
+                        all.add(packageName);
+                    }
+                }
+            }
+        }
+        return all;
+    }
+
+        private void updateFlagsForUidInternal(int uid, int mask, int value, boolean forceStop) {
         int userId = UserHandleCompat.getUserId(uid);
 
         if ((mask & ConfigManager.MASK_PERMISSION) != 0) {
@@ -1050,6 +1154,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             List<ClientRecord> records = clientManager.findClients(uid);
             for (ClientRecord record : records) {
                 record.allowed = allowed;
+            }
+
+            if (!allowed) {
+                // With the packages the record has for it too: the package manager can answer
+                // none for a moment, and the revoke would then leave its user services running.
+                uidPackages = packagesOfRevokedUid(uid, uidPackages);
             }
 
             boolean platformGranted = false;

@@ -3,6 +3,7 @@ package rikka.shizuku.server.util;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.os.IBinder;
+import android.os.IInterface;
 import android.os.ServiceManager;
 import android.util.Log;
 
@@ -51,7 +52,21 @@ public class Android17Compat {
     private static volatile Object sPermissionManager;
     private static final Map<String, List<Method>> METHOD_CACHE = new ConcurrentHashMap<>();
 
+    /**
+     * Whether a service kept from before is still there: one that died and was started again
+     * has another binder, and every call through the old one fails.
+     */
+    static boolean isAlive(Object service) {
+        if (!(service instanceof IInterface)) return service != null;
+        IBinder binder = ((IInterface) service).asBinder();
+        return binder != null && binder.isBinderAlive();
+    }
+
     private static Object packageManager() {
+        Object kept = sPackageManager;
+        if (kept != null && !isAlive(kept)) {
+            sPackageManager = null;
+        }
         if (sPackageManager == null) {
             synchronized (Android17Compat.class) {
                 if (sPackageManager == null) {
@@ -71,6 +86,10 @@ public class Android17Compat {
     }
 
     private static Object permissionManager() {
+        Object kept = sPermissionManager;
+        if (kept != null && !isAlive(kept)) {
+            sPermissionManager = null;
+        }
         if (sPermissionManager == null) {
             synchronized (Android17Compat.class) {
                 if (sPermissionManager == null) {

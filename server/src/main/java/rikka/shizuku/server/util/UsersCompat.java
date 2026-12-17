@@ -55,6 +55,10 @@ public final class UsersCompat {
     }
 
     private static Object userManager() {
+        Object kept = sUserManager;
+        if (kept != null && !Android17Compat.isAlive(kept)) {
+            sUserManager = null;
+        }
         if (sUserManager == null) {
             synchronized (UsersCompat.class) {
                 if (sUserManager == null) {
