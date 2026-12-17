@@ -88,36 +88,57 @@ Diubah (adopsi design system ke screen existing, tanpa mengubah logika):
 * `res/values/colors.xml` (tambah token turunan), `themes.xml` (overlay iOS di `Base.AppTheme.*`),
   `layout/appbar.xml` (title centering + chevron), `values/styles.xml` (Card/CardTitle/CardSummary → token).
 
-### FASE 2 — Settings DB (`moe.shizuku.manager.settingdb`)
-Dibuat:
-* `SettingsTable.kt`, `SettingsValueType.kt`, `SettingsEntry.kt`, `DangerousKeys.kt`
-* `SettingsRepository.kt` (read via ContentResolver → fallback `settingslist`; write ContentResolver → fallback `settings put`; delete = `settings delete`; grant `WRITE_SECURE_SETTINGS`)
-* `SettingsDbViewModel.kt`, `SettingsDbActivity.kt`, `SettingsEntryAdapter.kt`, `SettingsEditSheet.kt`
-* `SettingsHistorySheet.kt` (riwayat + undo), `SettingsTransfer.kt` (export/import JSON)
-* `res/layout/settingsdb_activity.xml`, `item_setting_entry.xml`, `sheet_setting_edit.xml`, `sheet_settings_history.xml`
+### FASE 2 — Settings DB (`moe.shizuku.manager.settingdb`) — **selesai** (`71677cb`)
+* `SettingsModels.kt` (`SettingsTable`, `SettingsValueType`, `SettingsEntry`), `DangerousKeys.kt`
+* `SettingsRepository.kt` — baca ContentResolver → fallback `settings list <table>`; tulis
+  `putString` → fallback `settings put|delete`; read-back verification; `writeKey`/`deleteKey`
+* `SettingsEntryAdapter.kt`, `SettingsEditSheet.kt` (validasi tipe + konfirmasi key berbahaya),
+  `SettingsHistorySheet.kt` (riwayat + undo), `SettingsTransfer.kt` (ekspor/impor JSON)
+* `SettingsDbActivity.kt` — segmented System/Secure/Global, search, banner gate/izin, ekspor/impor
 * `data/AppDatabase.kt`, `data/SettingsHistoryStore.kt`
 
-### FASE 3 — App manager (`moe.shizuku.manager.appmgr`)
-Dibuat:
-* `AppEntry.kt`, `AppManagerRepository.kt` (force-stop, disable/enable, uninstall --user 0, clear data, clear cache, revoke permission, backup APK, App Info)
-* `AppManagerViewModel.kt`, `AppManagerActivity.kt`, `AppListAdapter.kt`, `AppActionSheet.kt`, `BatchActionBar.kt`
-* `res/layout/appmgr_activity.xml`, `item_app_entry.xml`, `sheet_app_actions.xml`
+### FASE 3 — App manager (`moe.shizuku.manager.appmgr`) — **selesai** (`157eb01`)
+* `AppEntry.kt` (`AppStatus` ENABLED/DISABLED/FROZEN, `matches`, `from(...)`)
+* `AppManagerRepository.kt` — force stop, disable/enable (`pm disable-user|enable --user`),
+  uninstall `--user`, clear data, clear cache (`pm clear --cache-only`, hasil UNSUPPORTED
+  dilaporkan apa adanya), cabut izin runtime, backup APK (streaming `cat`), App info,
+  ukuran APK dalam **dua** panggilan shell (satu `pm list packages -f` + satu `stat`)
+* `AppListAdapter.kt` (header seksi + multi-select), `AppActionSheet.kt`, `BatchActionBar.kt`,
+  `AppManagerActivity.kt` (search, sort nama/ukuran/terakhir dipakai, “tampilkan sistem”,
+  ringkasan `N berhasil / M gagal`)
 
-### FASE 4 — Per-game tweaks (`moe.shizuku.manager.game`)
-Dibuat:
-* `Tweak.kt` (`id/label/values/read/write/isSupported/requiresGameRestart`), `TweakRegistry.kt`, `SupportResult.kt`
-* `tweak/TouchSpeedTweak.kt`, `tweak/RefreshRateTweak.kt`, `tweak/MsaaTweak.kt`, `tweak/DndTweak.kt`, `tweak/PerformanceModeTweak.kt`
-* `GameProfile.kt`, `GameProfileStore.kt`, `GameProfileRepository.kt`
-* `GameDetector.kt`, `GameWatcherService.kt` (FGS + notifikasi + quick toggle)
-* `GameProfilesActivity.kt`, `GameProfileEditActivity.kt`, `TweakAdapter.kt`, `GameAppPickerSheet.kt`
-* `res/layout/game_profiles_activity.xml`, `game_profile_edit_activity.xml`, `item_tweak.xml`, `item_game_profile.xml`
-* `AndroidManifest.xml` — 3 activity + 1 service + permission `PACKAGE_USAGE_STATS`
+### FASE 4 — Per-game tweaks (`moe.shizuku.manager.game`) — **selesai** (`157eb01`)
+* `Tweak.kt` (kontrak + `TweakValue`/`SupportResult`/`TweakResult`), `TweakRegistry.kt`
+* `tweak/TouchSpeedTweak.kt`, `tweak/RefreshRateTweak.kt`, `tweak/MsaaTweak.kt`,
+  `tweak/DndTweak.kt`, `tweak/PerformanceModeTweak.kt`
+* `GameProfile.kt` (+ `GameProfileStore`, SQLite), `GameDetector.kt` (UsageStatsManager)
+* `GameWatcherService.kt` (foreground service `specialUse`, terapkan saat game dibuka,
+  kembalikan per-tweak saat keluar, notifikasi jeda/lanjut/stop)
+* `GameProfilesActivity.kt`, `GameProfileEditActivity.kt`, `GameAppPickerSheet.kt`
 
-### FASE 5 — Polish & verifikasi
-* `.github/workflows/release.yml` (build `assembleRelease` dari clean, artifact + mapping)
-* `README.md` (fitur + cara grant izin), `TESTING.md` (langkah test manual per fitur), `DECISIONS.md`
+### FASE 5 — Polish & verifikasi — **selesai**
+* `.github/workflows/release.yml` (tag `v*` → `assembleRelease` + `lintRelease` + GitHub Release)
+* `README.md` (fitur + prasyarat), `TESTING.md` (langkah uji manual per fitur), `DECISIONS.md` §D11–D16
+* Kartu **Tools** di Home (`home/ToolsViewHolder.kt`)
 
----
+> Catatan penyimpangan dari rencana awal: `SettingsDbViewModel`, `AppManagerViewModel`,
+> `TweakAdapter`, `GameProfileRepository`, dan seluruh layout XML baru **tidak dibuat**.
+> Alasannya ada di `DECISIONS.md` §D11 (UI programatik) dan §D3 (SQLite langsung, tanpa
+> lapisan ViewModel tambahan untuk layar yang datanya sinkron).
+
+## 3.1 Status implementasi per fase
+
+| Fase | Commit | Status | Verifikasi |
+|---|---|---|---|
+| 0 — Audit & rencana | `bfb51d5` | selesai | dokumen ini + `DECISIONS.md` |
+| 1 — Design system | `71677cb` | selesai | `tools/check_resources.py` tidak menemukan resource hilang |
+| 2 — Settings DB | `71677cb` | selesai | pemeriksaan statis (tidak ada build di sandbox) |
+| 3 — App manager | `157eb01` | selesai | pemeriksaan statis |
+| 4 — Per-game tweaks | `157eb01` | selesai | pemeriksaan statis |
+| 5 — Polish/CI/docs | `HEAD` | selesai | workflow YAML divalidasi strukturnya |
+
+**Tidak ada fase yang bisa diklaim “build sukses” dari sandbox ini** — lihat bagian 5.
+
 
 ## 4. Urutan implementasi (commit per fase)
 1. `docs: add PLAN.md` + `DECISIONS.md`  ← **fase 0**

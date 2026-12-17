@@ -152,3 +152,74 @@ Semua aksi pakai `pm` lewat `ShizukuShell` dan **selalu** lewat bottom sheet kon
 menyebut package name. `clear cache` memakai `pm clear --cache-only` (API 30+) dengan
 fallback `pm clear` **hanya** bila user memilih “Clear data (semua)”. Jika `--cache-only` tidak
 dikenal ROM, hasil error ditampilkan apa adanya (tidak dianggap sukses).
+
+---
+
+## D11 — Screen baru dibangun secara programatik (tanpa layout XML baru)
+
+**Keputusan**: `settingdb/`, `appmgr/`, `game/` tidak menambahkan satu pun file layout XML;
+seluruh view dibuat di Kotlin memakai komponen `design/` (yang juga programatik).
+
+**Alasan**:
+* Semua ukuran/warna datang dari token (`R.dimen.*`, `R.color.*`) sehingga aturan “tidak ada
+  warna/spacing hardcoded” bisa diperiksa dengan grep, bukan dengan membaca banyak XML.
+* Binding data dinamis (daftar tweak dari registry, aksi app, key settings) lebih pendek di
+  Kotlin daripada kombinasi XML + `findViewById`.
+* Sandbox ini tidak bisa meng-compile, jadi setiap XML baru adalah risiko inflate error yang
+  tidak bisa dideteksi; kode Kotlin masih bisa diperiksa silang terhadap signature komponen.
+
+**Konsekuensi**: tidak ada preview di Android Studio untuk screen ini; regresi layout hanya
+terdeteksi saat runtime. Mitigasi: semua screen memakai komponen yang sama (`SettingsRow`,
+`InsetGroupedList`, `IosScaffold`) seperti screen yang sudah ada.
+
+---
+
+## D12 — Menghormati large title untuk halaman non-RecyclerView
+
+`IosScaffold` memberi padding atas sebesar tinggi large title. Jika halaman adalah
+`RecyclerView`, padding dipasang di list (judul bisa “collapse” saat scroll). Untuk halaman
+lain (mis. `ScrollView` di layar Game) padding dipasang pada page view, sehingga judul tetap
+statis dan tidak ada konten yang tertutup. Tanpa ini, banner perizinan di layar Game akan
+berada di belakang judul.
+
+---
+
+## D13 — Penulisan setting diverifikasi read-back; guard “isWritable” dihapus
+
+`SettingsRepository.write/delete` dulu menolak menulis bila `isWritable()` bernilai false,
+sehingga kegagalan sebenarnya (izin dicabut, key read-only) tidak pernah terlihat.
+Sekarang penulisan selalu dicoba, hasilnya dibaca ulang, dan ketidakcocokan dilaporkan sebagai
+`settingdb_edit_write_verified_failed`. Tombol yang benar-benar tidak mungkin (Shizuku belum
+siap) tetap dinonaktifkan dengan alasan di UI — jadi tidak ada kegagalan senyap, tapi juga
+tidak ada penolakan prematur.
+
+---
+
+## D14 — Backup APK dengan streaming `cat`, bukan `cp`
+
+Remote process `cat <apk>` keluarannya dialirkan ke `FileOutputStream` milik app
+(`getExternalFilesDir/apk-backup`). Alasannya: file dibuat dan dimiliki oleh uid app sehingga
+bisa dibaca/di-install ulang, tidak bergantung pada ownership shell atau izin baca APK, dan
+tidak perlu menghitung ukuran di shell. Split APK/OBB tidak disertakan (lihat `TESTING.md`).
+
+---
+
+## D15 — Workflow `release.yml` baru, `app.yml` tidak diubah
+
+`app.yml` hanya mengunggah artifact workflow. Definition of Done meminta build release lewat
+GitHub Actions yang bisa diunduh pengguna, jadi ditambahkan workflow **terpisah** yang
+berjalan pada tag `v*` / manual: `assembleRelease` + `lintRelease`, upload laporan lint, lalu
+`gh release create|upload`. Alasan tidak mengubah `app.yml`: workflow lama adalah jalur build
+utama (termasuk signing untuk `master`) dan aturan kerja melarang mengubah CI tanpa alasan
+teknis; menambah file baru bersifat aditif dan tidak mengubah perilaku jalur lama.
+Signing memakai secrets yang sama (`KEYSTORE*`); jika secrets tidak ada, `signing.gradle`
+memakai keystore debug seperti build lokal.
+
+---
+
+## D16 — Titik masuk fitur baru di Home
+
+Kartu **Tools** ditambahkan sebagai item terakhir Home memakai `HomeItemContainerBinding`
+yang sudah ada, berisi tiga `SettingsRow`. Kartu ini **selalu tampil** dan barisnya dinonaktifkan
+dengan alasan “Shizuku tidak berjalan” saat service mati, supaya pengguna tidak menemukan menu
+yang terasa hilang/hilang-hilangan. tidak ada perubahan pada kartu/status/terminal yang lama.

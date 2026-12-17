@@ -46,8 +46,8 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
         if (adbPermission) {
             addItem(ManageAppsViewHolder.CREATOR, status to grantedCount, ID_APPS)
             addItem(TerminalViewHolder.CREATOR, status, ID_TERMINAL)
-            addItem(ToolsViewHolder.CREATOR, status, ID_TOOLS)
         }
+        addItem(ToolsViewHolder.CREATOR, status, ID_TOOLS)
 
         if (running && !adbPermission) {
             addItem(AdbPermissionLimitedViewHolder.CREATOR, status, ID_ADB_PERMISSION_LIMITED)

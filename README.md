@@ -17,6 +17,34 @@ Shizuku uses a completely different way. See detailed description below.
 
 <https://shizuku.rikka.app/>
 
+## Tambahan di fork ini (ShizukuLKM)
+
+Fork ini menambahkan tiga fitur admin dan redesign UI bergaya iOS di atas Shizuku
+yang asli. Semua operasi privileged tetap lewat Shizuku (`ShizukuGate`), tidak ada
+root tambahan, dan setiap kontrol punya capability check nyata.
+
+| Fitur | Apa yang bisa dilakukan |
+|---|---|
+| **Settings database** | Baca/ubah/hapus key `system`, `secure`, `global`; pencarian instan; validasi tipe; proteksi key berbahaya dengan konfirmasi; ekspor/impor JSON; riwayat perubahan + undo (hanya penulisan yang sukses) |
+| **App manager** | Cari/urutkan app (nama, ukuran APK, terakhir dipakai), hentikan paksa, aktif/nonaktifkan, `pm uninstall --user`, bersihkan data, bersihkan cache saja (`pm clear --cache-only`), cabut izin runtime, backup APK, App info, plus aksi massal dari mode pilih |
+| **Per-game tweaks** | Profil per game dengan tweak yang digenerate dari registry (`Tweak`): touch speed, refresh rate, 4x MSAA, Do Not Disturb, performance mode vendor. Foreground service mendeteksi game lewat `UsageStatsManager` dan mengembalikan nilai saat game ditutup |
+
+Izin yang ditambahkan ke manifest: `PACKAGE_USAGE_STATS` dan
+`FOREGROUND_SERVICE_SPECIAL_USE` (watcher). `WRITE_SECURE_SETTINGS` sudah ada sejak
+awal dan tetap diperlukan untuk editor setting.
+
+Dokumentasi: [`PLAN.md`](PLAN.md) (audit + rencana), [`DECISIONS.md`](DECISIONS.md)
+(alasan teknis tiap keputusan), [`TESTING.md`](TESTING.md) (langkah uji manual).
+Build release otomatis lewat `.github/workflows/release.yml` saat push tag `v*`.
+
+### Prasyarat fitur baru
+
+1. Shizuku service aktif (root/ADB) dan izin Shizuku diberikan.
+2. `WRITE_SECURE_SETTINGS` — aplikasi menawarkan grant otomatis lewat Shizuku.
+3. Akses *Usage access* — tombol **Izinkan** di App Manager / Game Profiles
+   (setara `appops set moe.shizuku.privileged.api GET_USAGE_STATS allow`).
+4. Android 11+ untuk tweak refresh rate; tweak lain punya fallback "tidak didukung".
+
 ## How does Shizuku work?
 
 First, we need to talk about how app use system APIs. For example, if the app wants to get installed apps, we all know we should use `PackageManager#getInstalledPackages()`. This is actually an interprocess communication (IPC) process of the app process and system server process, just the Android framework did the inner works for us.

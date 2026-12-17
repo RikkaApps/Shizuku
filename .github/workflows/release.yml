@@ -1,0 +1,76 @@
+name: Release
+
+# Builds a release APK and attaches it to a GitHub Release. The existing app.yml
+# workflow is untouched: it keeps building on every push, this one only runs for
+# tags (v*) or a manual dispatch.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Write key
+        # same convention as app.yml; skipped when the secrets are not configured,
+        # in which case signing.gradle falls back to the debug keystore
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} > signing.properties
+          echo KEYSTORE_ALIAS=${{ secrets.KEYSTORE_ALIAS }} >> signing.properties
+          echo KEYSTORE_ALIAS_PASSWORD='${{ secrets.KEYSTORE_ALIAS_PASSWORD }}' >> signing.properties
+          echo KEYSTORE_FILE=../key.jks >> signing.properties
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > key.jks
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble release
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          ./gradlew :manager:assembleRelease --stacktrace
+
+      - name: Lint
+        run: ./gradlew :manager:lintRelease --stacktrace
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: manager/build/reports/
+          if-no-files-found: ignore
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" manager/build/outputs/apk/release/*.apk --clobber
+          else
+            gh release create "$tag" manager/build/outputs/apk/release/*.apk \
+              --title "$tag" \
+              --notes "ShizukuLKM $tag — built from ${GITHUB_SHA}"
+          fi
