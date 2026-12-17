@@ -71,14 +71,21 @@ jobs:
           if [ "$status" -ne 0 ]; then
             # Surface the real compiler errors as annotations: the run log itself is
             # not reachable from every network, but annotations are served by the API.
-            grep -E "^e: |error:|^FAILURE:|What went wrong|^> |Keystore|Execution failed|Could not resolve|Unresolved|Caused by" gradle-build.log \
-              | head -40 \
-              | while IFS= read -r line; do
-                  line="${line//'%'/'%25'}"
-                  line="${line//$'\r'/}"
-                  echo "::error title=gradle::${line}"
-                done
-            echo "::error title=gradle::build failed with exit code $status"
+            python3 - <<'EOF'
+import re
+text = open('gradle-build.log', errors='replace').read().splitlines()
+interesting = [
+    line for line in text
+    if re.search(r'^e: |^w: .*error|error:|FAILURE:|What went wrong|Caused by|Unresolved|not found|Execution failed|Keystore', line)
+]
+tail = [line for line in text if line.strip()][-60:]
+def emit(title, lines):
+    payload = "\n".join(lines[-40:]).replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+    if payload:
+        print(f"::error title={title}::{payload[:12000]}")
+emit("kotlin errors", interesting or ["(no matching lines)"])
+emit("tail", tail)
+EOF
             exit "$status"
           fi
 
