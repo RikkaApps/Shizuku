@@ -53,11 +53,20 @@ public class ShizukuUserServiceManager extends UserServiceManager {
             public void onApkChanged() {
                 String newSourceDir = null;
 
-                for (int userId : UsersCompat.getUserIdsNoThrow()) {
-                    PackageInfo pi = Android17Compat.getPackageInfo(packageName, 0, userId);
+                // In the user the service runs for: an app still installed in another user keeps
+                // the APK, and was found there, which left this user's service running.
+                if (record.userId >= 0) {
+                    PackageInfo pi = Android17Compat.getPackageInfo(packageName, 0, record.userId);
                     if (pi != null && pi.applicationInfo != null && pi.applicationInfo.sourceDir != null) {
                         newSourceDir = pi.applicationInfo.sourceDir;
-                        break;
+                    }
+                } else {
+                    for (int userId : UsersCompat.getUserIdsNoThrow()) {
+                        PackageInfo pi = Android17Compat.getPackageInfo(packageName, 0, userId);
+                        if (pi != null && pi.applicationInfo != null && pi.applicationInfo.sourceDir != null) {
+                            newSourceDir = pi.applicationInfo.sourceDir;
+                            break;
+                        }
                     }
                 }
 

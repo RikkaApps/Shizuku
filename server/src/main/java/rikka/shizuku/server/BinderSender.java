@@ -22,6 +22,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import kotlin.collections.ArraysKt;
@@ -40,11 +43,101 @@ public class BinderSender {
     private static final String PERMISSION = "moe.shizuku.manager.permission.API_V23";
 
     private static ShizukuService sShizukuService;
+    /** Decides who gets the binder: questions to the package manager only, never to an app. */
     private static final ExecutorService BINDER_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "shizuku-binder-sender");
         t.setDaemon(true);
         return t;
     });
+
+    /**
+     * Sends the binder to the manager, alone: a call into another app's provider can take as long
+     * as that app wants, and must never keep the manager from being reached.
+     */
+    private static final ExecutorService MANAGER_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "shizuku-binder-sender-manager");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** The apps a send is queued or running for, as "userId:packageName". */
+    private static final Set<String> IN_FLIGHT = ConcurrentHashMap.newKeySet();
+
+    private static final int CLIENT_THREADS = 4;
+    private static final int CLIENT_QUEUE = 256;
+
+    /**
+     * Sends the binder to the other apps. An app that does not answer holds one of these threads,
+     * and never more than one: [IN_FLIGHT] keeps a second send to it from starting meanwhile.
+     */
+    private static final ThreadPoolExecutor CLIENT_EXECUTOR = new ThreadPoolExecutor(
+            CLIENT_THREADS, CLIENT_THREADS, 30, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(CLIENT_QUEUE), r -> {
+        Thread t = new Thread(r, "shizuku-binder-sender-client");
+        t.setDaemon(true);
+        return t;
+    }, (r, executor) -> {
+        // Dropped when the queue is full: nothing will run it, so it is not in flight anymore.
+        if (r instanceof ClientSend) {
+            IN_FLIGHT.remove(((ClientSend) r).key);
+            LOGGER.w("binder queue full, not sent to %s", ((ClientSend) r).key);
+        }
+    });
+
+    private static final class ClientSend implements Runnable {
+        final String key;
+        private final Runnable send;
+
+        ClientSend(String key, Runnable send) {
+            this.key = key;
+            this.send = send;
+        }
+
+        @Override
+        public void run() {
+            try {
+                send.run();
+            } catch (Throwable tr) {
+                LOGGER.w(tr, "send binder to %s", key);
+            } finally {
+                IN_FLIGHT.remove(key);
+            }
+        }
+    }
+
+    static {
+        CLIENT_EXECUTOR.allowCoreThreadTimeOut(true);
+    }
+
+    /** Sends the binder to the manager of [userId], on the manager's own thread. */
+    static void sendToManager(Runnable send) {
+        MANAGER_EXECUTOR.execute(() -> {
+            try {
+                send.run();
+            } catch (Throwable tr) {
+                LOGGER.w(tr, "send binder to the manager");
+            }
+        });
+    }
+
+    /**
+     * Sends the binder to [packageName] of [userId], unless a send to it is still going on.
+     * [tempWhitelist] is for an app that is allowed: only that one is let out of Doze for it.
+     */
+    static void sendToApp(String packageName, int userId, boolean tempWhitelist) {
+        String key = userId + ":" + packageName;
+        if (!IN_FLIGHT.add(key)) {
+            LOGGER.v("binder for %s is still being sent", key);
+            return;
+        }
+        try {
+            CLIENT_EXECUTOR.execute(new ClientSend(key, () ->
+                    ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId, tempWhitelist)));
+        } catch (Throwable tr) {
+            IN_FLIGHT.remove(key);
+            LOGGER.w(tr, "queue binder for %s", key);
+        }
+    }
 
     private static class ProcessObserver extends ProcessObserverAdapter {
 
@@ -139,6 +232,18 @@ public class BinderSender {
 
         private void uidGone(int uid) {
             forgetUninterested(uid);
+            // An app that stopped may have been uninstalled, or had its permission taken away in
+            // the system settings, which stops it too.
+            ShizukuService service = sShizukuService;
+            if (service != null) {
+                BINDER_EXECUTOR.execute(() -> {
+                    try {
+                        service.onUidGone(uid);
+                    } catch (Throwable tr) {
+                        LOGGER.w(tr, "onUidGone %d", uid);
+                    }
+                });
+            }
             synchronized (UID_LIST) {
                 if (UID_LIST.remove(uid)) {
                     LOGGER.v("Uid %d dead", uid);
@@ -224,11 +329,11 @@ public class BinderSender {
                     granted = ActivityManagerApis.checkPermission(PERMISSION_MANAGER, pid, uid) == PackageManager.PERMISSION_GRANTED;
 
                 if (granted) {
-                    ShizukuService.sendBinderToManger(sShizukuService, userId);
+                    sendToManager(() -> ShizukuService.sendBinderToManger(sShizukuService, userId));
                     return;
                 }
             } else if (ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
-                ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId);
+                sendToApp(packageName, userId, sShizukuService.isAllowedUid(uid));
                 return;
             }
         }

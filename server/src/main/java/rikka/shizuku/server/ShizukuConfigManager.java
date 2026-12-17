@@ -34,6 +34,13 @@ import rikka.shizuku.server.util.UserHandleCompat;
 
 public class ShizukuConfigManager extends ConfigManager {
 
+    /**
+     * Set when the platform holds the permission as given from here, so that its not holding it
+     * later is the user's revoke in the system settings, not a grant that failed. The manager
+     * never sees it: it asks for and sets the flags in MASK_PERMISSION only.
+     */
+    public static final int FLAG_PLATFORM_GRANTED = 1 << 3;
+
     private static final Gson GSON_IN = new GsonBuilder()
             .create();
     private static final Gson GSON_OUT = new GsonBuilder()
@@ -222,15 +229,25 @@ public class ShizukuConfigManager extends ConfigManager {
                 ShizukuConfig.PackageEntry recorded = findLocked(uid);
 
                 if (!allowed) {
-                    // The platform not holding the permission is not the user having taken it
-                    // away: its grant can fail (Android 17 changed the call) while this file,
-                    // which is what decides whether a client is allowed, says allowed. Clearing
-                    // the record from the platform's answer took the app's permission away on
-                    // every restart. A record is a decision somebody made, so it is kept, and a
-                    // grant the platform lost is put back.
-                    if (recorded != null && recorded.isAllowed()
-                            && !Android17Compat.grantRuntimePermission(pi.packageName, PERMISSION,
+                    if (recorded == null || !recorded.isAllowed()) {
+                        continue;
+                    }
+                    // The platform held the permission once, as given from here, and does not
+                    // anymore: the user took it away in the system settings, and that is kept.
+                    if ((recorded.flags & FLAG_PLATFORM_GRANTED) != 0) {
+                        LOGGER.i("%s was revoked from %s in the system settings", PERMISSION, pi.packageName);
+                        updateLocked(uid, null, ConfigManager.MASK_PERMISSION | FLAG_PLATFORM_GRANTED, 0);
+                        changed = true;
+                        continue;
+                    }
+                    // Never held: the grant failed (Android 17 changed the call) while this file,
+                    // which decides whether a client is allowed, says allowed. A record is a
+                    // decision somebody made, so the grant the platform missed is made again.
+                    if (Android17Compat.grantRuntimePermission(pi.packageName, PERMISSION,
                             UserHandleCompat.getUserId(uid))) {
+                        updateLocked(uid, null, FLAG_PLATFORM_GRANTED, FLAG_PLATFORM_GRANTED);
+                        changed = true;
+                    } else {
                         LOGGER.w("could not restore %s for %s", PERMISSION, pi.packageName);
                     }
                     continue;
@@ -247,7 +264,9 @@ public class ShizukuConfigManager extends ConfigManager {
                     continue;
                 }
 
-                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, ConfigManager.FLAG_ALLOWED);
+                // Held by the platform: taken away later in the system settings, it is a revoke.
+                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION | FLAG_PLATFORM_GRANTED,
+                        ConfigManager.FLAG_ALLOWED | FLAG_PLATFORM_GRANTED);
                 changed = true;
             }
         }
