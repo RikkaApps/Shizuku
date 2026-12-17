@@ -12,6 +12,8 @@
 #include <csignal>
 #include <string>
 #include <termios.h>
+#include <sys/wait.h>
+#include <vector>
 #include "android.h"
 #include "misc.h"
 #include "selinux.h"
@@ -87,12 +89,24 @@ if (v == nullptr) { \
 } else { \
     v = (char **) realloc(v, v_size);\
 } \
+if (v == nullptr) { \
+    LOGE("out of memory\n"); \
+    exit(EXIT_FATAL_APP_PROCESS); \
+} \
 v_current = (uintptr_t) v + v_size - sizeof(char *); \
-*((char **) v_current) = arg ? strdup(arg) : nullptr;
+*((char **) v_current) = arg ? strdup(arg) : nullptr; \
+if (arg && *((char **) v_current) == nullptr) { \
+    LOGE("out of memory\n"); \
+    exit(EXIT_FATAL_APP_PROCESS); \
+}
 
 #define ARG_END(v) ARG_PUSH(v, nullptr)
 
-#define ARG_PUSH_FMT(v, fmt, ...) snprintf(buf_##v, PATH_MAX, fmt, __VA_ARGS__); \
+#define ARG_PUSH_FMT(v, fmt, ...) \
+    if (snprintf(buf_##v, PATH_MAX, fmt, __VA_ARGS__) >= PATH_MAX) { \
+        LOGE("argument too long\n"); \
+        exit(EXIT_FATAL_APP_PROCESS); \
+    } \
     ARG_PUSH(v, buf_##v)
 
 #ifdef JAVA_DEBUGGABLE
@@ -119,7 +133,10 @@ v_current = (uintptr_t) v + v_size - sizeof(char *); \
 #endif
 
     char lib_path[PATH_MAX]{0};
-    snprintf(lib_path, PATH_MAX, "%s/lib/%s", dirname(dex_path), ABI);
+    if (snprintf(lib_path, PATH_MAX, "%s/lib/%s", dirname(dex_path), ABI) >= PATH_MAX) {
+        LOGE("library path too long\n");
+        exit(EXIT_FATAL_APP_PROCESS);
+    }
 
     ARG(argv)
     ARG_PUSH(argv, "/system/bin/app_process")
@@ -212,8 +229,30 @@ static int switch_cgroup() {
 /** The package manager's path of the manager's base apk, or an empty string. */
 static std::string pm_apk_path() {
     std::string path;
-    // By its full path: not whatever "pm" the caller's PATH names first.
-    auto f = popen("/system/bin/pm path " PACKAGE_NAME, "r");
+    // By its full path, and run as it is, with no shell parsing a command line in between. pm is
+    // a script that runs "cmd" by name: main() has set PATH to the system's own folders already.
+    int fds[2];
+    if (pipe2(fds, O_CLOEXEC) != 0) {
+        return path;
+    }
+    pid_t pid = fork();
+    if (pid < 0) {
+        close(fds[0]);
+        close(fds[1]);
+        return path;
+    }
+    if (pid == 0) {
+        dup2(fds[1], STDOUT_FILENO);
+        int null_fd = open("/dev/null", O_RDWR | O_CLOEXEC);
+        if (null_fd >= 0) {
+            dup2(null_fd, STDIN_FILENO);
+            dup2(null_fd, STDERR_FILENO);
+        }
+        execl("/system/bin/pm", "pm", "path", PACKAGE_NAME, (char *) nullptr);
+        _exit(127);
+    }
+    close(fds[1]);
+    auto f = fdopen(fds[0], "r");
     if (f) {
         char line[PATH_MAX]{0};
         if (fgets(line, PATH_MAX, f)) {
@@ -222,9 +261,36 @@ static std::string pm_apk_path() {
                 path = line + strlen("package:");
             }
         }
-        pclose(f);
+        fclose(f);
+    } else {
+        close(fds[0]);
     }
+    int status;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
     return path;
+}
+
+/**
+ * Leaves the caller's environment out of what pm and the server run with where it could change
+ * what they load or run: the dynamic linker's variables, the shell's start-up ones, and PATH,
+ * which is the system's own folders. The rest (ANDROID_*, BOOTCLASSPATH and the like) is what
+ * app_process needs, and is left as it is.
+ */
+static void sanitize_env() {
+    std::vector<std::string> names;
+    for (char **e = environ; e && *e; e++) {
+        if (strncmp(*e, "LD_", 3) == 0) {
+            const char *eq = strchr(*e, '=');
+            names.emplace_back(*e, eq ? (size_t) (eq - *e) : strlen(*e));
+        }
+    }
+    for (const auto &name : names) {
+        unsetenv(name.c_str());
+    }
+    unsetenv("ENV");
+    unsetenv("BASH_ENV");
+    unsetenv("IFS");
+    setenv("PATH", "/system/bin:/system/xbin", 1);
 }
 
 /**
@@ -265,10 +331,9 @@ static std::string real_path(const std::string &path) {
 }
 
 int main(int argc, char *argv[]) {
-    // Not handed down from the caller to pm or to the server: either would load what they name
-    // into a process that runs as root or shell.
-    unsetenv("LD_PRELOAD");
-    unsetenv("LD_LIBRARY_PATH");
+    // Not handed down from the caller to pm or to the server: either would load or run what they
+    // name in a process that runs as root or shell.
+    sanitize_env();
 
     // Run from a session the server itself hosts (rish, or a process an app started), this
     // process's output goes through the server it is about to kill. Writing after that raises
