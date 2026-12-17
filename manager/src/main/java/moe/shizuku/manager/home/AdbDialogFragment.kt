@@ -97,6 +97,7 @@ class AdbDialogFragment : DialogFragment() {
             putExtra(StarterActivity.EXTRA_HOST, host)
             putExtra(StarterActivity.EXTRA_PORT, port)
             putExtra(StarterActivity.EXTRA_REQUIRE_TLS, requireTls)
+            putExtra(StarterActivity.EXTRA_DISCOVERED, requireTls)
         }
         requireContext().startActivity(intent)
 

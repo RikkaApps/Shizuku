@@ -37,6 +37,9 @@ class AdbPairDialogFragment : DialogFragment() {
 
     private val viewModel by viewModels { ViewModel(requireContext()) }
 
+    /** The port last announced and put in the field, or -1. */
+    private var lastAnnouncedPort = -1
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val context = requireContext()
         binding = AdbPairDialogBinding.inflate(LayoutInflater.from(context))
@@ -92,6 +95,13 @@ class AdbPairDialogFragment : DialogFragment() {
         }
 
         viewModel.port.observe(this) {
+            // A port the user typed is not replaced by one announced later: any app can announce
+            // one, and the one Settings shows next to the code is the one to use.
+            val shown = binding.port.editText!!.text.toString()
+            if (it != -1 && lastAnnouncedPort != -1 && shown != lastAnnouncedPort.toString()) {
+                return@observe
+            }
+            lastAnnouncedPort = it
             if (it == -1) {
                 dialog.setTitle(R.string.dialog_adb_pairing_discovery)
                 binding.text1.isVisible = true
@@ -103,6 +113,8 @@ class AdbPairDialogFragment : DialogFragment() {
                 dialog.setTitle(R.string.dialog_adb_pairing_title)
                 binding.text1.isVisible = false
                 binding.pairingCode.isVisible = true
+                // Shown, to compare with the port Settings shows, and to correct.
+                binding.port.isVisible = true
                 binding.port.editText!!.setText(it.toString())
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).isVisible = true
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isVisible = false

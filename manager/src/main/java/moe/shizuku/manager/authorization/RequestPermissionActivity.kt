@@ -140,6 +140,14 @@ class RequestPermissionActivity : AppActivity() {
         requestPid = pid
         requestCode = code
         requestToken = intent.getStringExtra(EXTRA_TOKEN)
+        if (requestToken.isNullOrEmpty()) {
+            // Not opened by the server, which always sends one: nothing is shown, as its answer
+            // would not be taken anyway.
+            LOGGER.w("Permission request for uid $uid without a token, not shown")
+            requestUid = -1
+            finish()
+            return
+        }
 
         waitForBinder { showConfirmation(uid, pid, code, ai) }
     }

@@ -56,7 +56,7 @@ object WirelessAdbStarter {
 
     private const val DISCOVERY_TIMEOUT_MS = 20_000L
     private const val BINDER_TIMEOUT_MS = 15_000L
-    private const val MAX_PORTS = 6
+    internal const val MAX_PORTS = 6
 
     sealed class Result {
         object Started : Result()
@@ -183,7 +183,7 @@ object WirelessAdbStarter {
         try {
             withContext(Dispatchers.IO) {
                 client.connect()
-                client.shellCommand(Starter.internalCommand, null)
+                client.shellCommand(Starter.internalCommand, listener = null)
             }
         } finally {
             guard.cancel()
@@ -195,7 +195,7 @@ object WirelessAdbStarter {
      * Whether adbd turned the key away. Only its own alert for an unknown certificate says so:
      * other TLS failures (adbd restarting, a reset connection) are worth another try.
      */
-    private fun Throwable.isKeyRejected(): Boolean =
+    internal fun Throwable.isKeyRejected(): Boolean =
         generateSequence(this) { it.cause }.take(8).any {
             it is SSLException && it.message?.contains("CERTIFICATE_UNKNOWN", ignoreCase = true) == true
         }
@@ -224,7 +224,7 @@ object WirelessAdbStarter {
 
     /** The port the local adbd announces for TLS connections, or null after [timeoutMs]. */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private suspend fun discoverPort(context: Context, timeoutMs: Long, exclude: Set<Int>): Int? {
+    internal suspend fun discoverPort(context: Context, timeoutMs: Long, exclude: Set<Int>): Int? {
         if (timeoutMs <= 0) return null
         return withContext(Dispatchers.Main) {
             var mdns: AdbMdns? = null

@@ -19,6 +19,7 @@ import rikka.core.util.BuildUtils
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import android.os.SystemClock
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -120,8 +121,20 @@ class AdbClient(
         if (message.command != A_CNXN) error("not A_CNXN")
     }
 
-    fun shellCommand(command: String, listener: ((ByteArray) -> Unit)?) {
+    /**
+     * Runs [command], giving its output to [listener]. At most [maxOutput] bytes of output and
+     * [timeoutMs] in all: what answers on the port may not be adbd, and could otherwise send
+     * output without end, or slowly enough that no single read times out.
+     */
+    fun shellCommand(
+        command: String,
+        maxOutput: Int = 256 * 1024,
+        timeoutMs: Long = 2 * 60 * 1000,
+        listener: ((ByteArray) -> Unit)?
+    ) {
         val localId = 1
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        var output = 0L
         write(A_OPEN, localId, 0, "shell:$command")
 
         var message = read()
@@ -131,6 +144,13 @@ class AdbClient(
                     message = read()
                     val remoteId = message.arg0
                     if (message.command == A_WRTE) {
+                        output += message.data_length
+                        if (output > maxOutput) {
+                            throw IOException("more than $maxOutput bytes of output")
+                        }
+                        if (SystemClock.elapsedRealtime() > deadline) {
+                            throw IOException("no end after $timeoutMs ms")
+                        }
                         if (message.data_length > 0) {
                             listener?.invoke(message.data!!)
                         }

@@ -1,6 +1,7 @@
 package moe.shizuku.manager.starter
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -10,7 +11,9 @@ import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import moe.shizuku.manager.AppConstants.EXTRA
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
@@ -24,8 +27,8 @@ import rikka.lifecycle.Resource
 import rikka.lifecycle.Status
 import rikka.lifecycle.viewModels
 import rikka.shizuku.Shizuku
+import moe.shizuku.manager.starter.WirelessAdbStarter.isKeyRejected
 import java.net.ConnectException
-import javax.net.ssl.SSLProtocolException
 
 private class NotRootedException : Exception()
 
@@ -37,7 +40,8 @@ class StarterActivity : AppBarActivity() {
             intent.getBooleanExtra(EXTRA_IS_ROOT, true),
             intent.getStringExtra(EXTRA_HOST),
             intent.getIntExtra(EXTRA_PORT, 0),
-            intent.getBooleanExtra(EXTRA_REQUIRE_TLS, true)
+            intent.getBooleanExtra(EXTRA_REQUIRE_TLS, true),
+            intent.getBooleanExtra(EXTRA_DISCOVERED, false)
         )
     }
 
@@ -70,8 +74,13 @@ class StarterActivity : AppBarActivity() {
                     is ConnectException -> {
                         message = R.string.cannot_connect_port
                     }
-                    is SSLProtocolException -> {
-                        message = R.string.adb_pair_required
+                    else -> {
+                        // Only when adbd turned the key away: any TLS failure said so before,
+                        // and what answers on the port may not be adbd, and fail on purpose to
+                        // send the user to pair.
+                        if (it.error?.isKeyRejected() == true) {
+                            message = R.string.adb_pair_required
+                        }
                     }
                 }
 
@@ -101,10 +110,24 @@ class StarterActivity : AppBarActivity() {
         const val EXTRA_PORT = "$EXTRA.PORT"
         /** False only for the legacy TCP port (adb tcpip), whose adbd does not use TLS. */
         const val EXTRA_REQUIRE_TLS = "$EXTRA.REQUIRE_TLS"
+        /** The port was found announced on the network, and other announced ones may be tried. */
+        const val EXTRA_DISCOVERED = "$EXTRA.DISCOVERED"
     }
 }
 
-private class ViewModel(context: Context, root: Boolean, host: String?, port: Int, private val requireTls: Boolean) : androidx.lifecycle.ViewModel() {
+private class ViewModel(
+    context: Context,
+    root: Boolean,
+    host: String?,
+    port: Int,
+    private val requireTls: Boolean,
+    private val discovered: Boolean
+) : androidx.lifecycle.ViewModel() {
+
+    private val appContext = context.applicationContext
+
+    /** Completed when the new server's binder has come. */
+    private val startedSignal = CompletableDeferred<Unit>()
 
     private val sb = StringBuilder()
     private val _output = MutableLiveData<Resource<String>>()
@@ -120,6 +143,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
     // and the binder may come while it is in the background or being recreated. Not sticky, so
     // the binder of a server that already runs does not count.
     private val binderListener = Shizuku.OnBinderReceivedListener {
+        startedSignal.complete(Unit)
         if (_started.value != true) {
             appendOutput("Service started, this window will be automatically closed in 3 seconds")
             _started.value = true
@@ -194,10 +218,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
         }
     }
 
-    private fun startAdb(host: String, port: Int) {
-        synchronized(sb) { sb.append("Starting with wireless adb in port $port...").append('\n').append('\n') }
-        postResult()
-
+    private fun startAdb(host: String, firstPort: Int) {
         GlobalScope.launch(Dispatchers.IO) {
             val key = try {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
@@ -209,24 +230,55 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 return@launch
             }
 
-            val client = AdbClient(host, port, key, requireTls)
-            client.runCatching {
-                try {
-                    connect()
-                    shellCommand(Starter.internalCommand) {
-                        synchronized(sb) { sb.append(String(it)) }
-                        postResult()
-                    }
-                } finally {
-                    // Also when it fails, or its socket stays open.
-                    close()
-                }
-            }.onFailure {
-                it.printStackTrace()
+            // A port found announced may be another app's, which answers like adbd and does
+            // nothing, or fails on purpose. The other announced ones are tried then, as on boot,
+            // and a start counts once the server's binder has come.
+            val tried = mutableSetOf<Int>()
+            var port: Int? = firstPort
+            var lastError: Throwable? = null
+            while (port != null) {
+                tried += port
+                synchronized(sb) { sb.append("Starting with wireless adb in port $port...").append('\n').append('\n') }
+                postResult()
 
-                synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(it)) }
-                postResult(it)
+                lastError = runStarter(host, port, key)
+                if (!discovered || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) break
+                if (lastError == null) {
+                    if (withTimeoutOrNull(BINDER_TIMEOUT_MS) { startedSignal.await() } != null) break
+                    lastError = IllegalStateException("the server did not come after a start over port $port")
+                }
+                if (tried.size >= WirelessAdbStarter.MAX_PORTS) break
+                synchronized(sb) { sb.append('\n').append("No start over port $port: ${lastError?.message}").append('\n') }
+                postResult()
+                port = WirelessAdbStarter.discoverPort(appContext, DISCOVERY_TIMEOUT_MS, tried)
             }
+            lastError?.let { postResult(it) }
         }
+    }
+
+    /** Runs the starter over [port]; returns what failed, or null. */
+    private fun runStarter(host: String, port: Int, key: AdbKey): Throwable? {
+        val client = AdbClient(host, port, key, requireTls)
+        return client.runCatching {
+            try {
+                connect()
+                shellCommand(Starter.internalCommand) {
+                    synchronized(sb) { sb.append(String(it)) }
+                    postResult()
+                }
+            } finally {
+                // Also when it fails, or its socket stays open.
+                close()
+            }
+        }.exceptionOrNull()?.also {
+            it.printStackTrace()
+            synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(it)) }
+            postResult()
+        }
+    }
+
+    private companion object {
+        const val BINDER_TIMEOUT_MS = 15_000L
+        const val DISCOVERY_TIMEOUT_MS = 10_000L
     }
 }
