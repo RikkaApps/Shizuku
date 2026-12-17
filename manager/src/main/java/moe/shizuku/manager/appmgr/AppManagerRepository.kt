@@ -10,6 +10,7 @@ import android.provider.Settings
 import moe.shizuku.manager.R
 import moe.shizuku.manager.core.ShizukuGate
 import moe.shizuku.manager.core.ShizukuShell
+import moe.shizuku.manager.utils.UserHandleCompat
 import java.io.File
 
 /**
@@ -158,7 +159,7 @@ class AppManagerRepository(private val context: Context) {
 
     // ------------------------------------------------------------ actions
 
-    private fun userId(): Int = android.os.UserHandle.myUserId()
+    private fun userId(): Int = UserHandleCompat.myUserId()
 
     fun forceStop(entry: AppEntry): Outcome {
         val result = ShizukuShell.execute("am force-stop ${entry.packageName}")
