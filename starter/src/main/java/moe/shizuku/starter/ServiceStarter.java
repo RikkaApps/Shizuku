@@ -49,10 +49,22 @@ public class ServiceStarter {
             "--nice-name='%s' moe.shizuku.starter.ServiceStarter " +
             "--token='%s' --package='%s' --class='%s' --uid=%d%s)&";
 
-    // DeathRecipient will automatically be unlinked when all references to the
-    // binder is dropped, so we hold the reference here.
-    @SuppressWarnings("FieldCanBeLocal")
+    /**
+     * The server's binder. The platform unlinks a binder's death recipients once nothing holds the
+     * binder, and this field is what holds it: R8 removed it while it was only written, and after
+     * the next garbage collection the server's death went unnoticed and the service ran on with
+     * nothing left to stop it. Read by [SERVER_DEATH], and kept by the manager's R8 rules too.
+     */
     private static IBinder shizukuBinder;
+
+    /** Ends this process with the server. */
+    private static final IBinder.DeathRecipient SERVER_DEATH = new IBinder.DeathRecipient() {
+        @Override
+        public void binderDied() {
+            Log.i(TAG, "server " + shizukuBinder + " died, exiting...");
+            System.exit(0);
+        }
+    };
 
     /**
      * Makes a value safe inside single quotes in the shell command below. The class name and the
@@ -182,10 +194,7 @@ public class ServiceStarter {
 
                 if (container != null && container.binder != null && container.binder.pingBinder()) {
                     shizukuBinder = container.binder;
-                    shizukuBinder.linkToDeath(() -> {
-                        Log.i(TAG, "exiting...");
-                        System.exit(0);
-                    }, 0);
+                    shizukuBinder.linkToDeath(SERVER_DEATH, 0);
                     return true;
                 } else {
                     Log.w(TAG, "server binder not received");
