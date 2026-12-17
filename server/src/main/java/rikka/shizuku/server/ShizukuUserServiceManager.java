@@ -72,7 +72,7 @@ public class ShizukuUserServiceManager extends UserServiceManager {
                 }
 
                 if (newSourceDir == null) {
-                    LOGGER.v("remove record %s because package %s has been removed", record.token, packageName);
+                    LOGGER.v("remove record %s because package %s has been removed", record.logId(), packageName);
                     record.removeSelf();
                 } else {
                     synchronized (ShizukuUserServiceManager.this) {
@@ -80,7 +80,7 @@ public class ShizukuUserServiceManager extends UserServiceManager {
                         if (apkChangedListeners.get(record) != this) {
                             return;
                         }
-                        LOGGER.v("update apk listener for record %s since package %s is upgrading", record.token, packageName);
+                        LOGGER.v("update apk listener for record %s since package %s is upgrading", record.logId(), packageName);
                         ApkChangedObservers.stop(this);
                         ApkChangedObservers.start(newSourceDir, this);
                     }
