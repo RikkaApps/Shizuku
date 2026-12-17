@@ -53,6 +53,13 @@ jobs:
       - name: Lint
         run: ./gradlew :manager:lintRelease --stacktrace
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-release-apk
+          path: manager/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
