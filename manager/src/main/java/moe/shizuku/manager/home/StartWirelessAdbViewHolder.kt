@@ -39,7 +39,7 @@ class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBindin
 
     init {
         binding.button1.setOnClickListener { v: View ->
-            onAdbClicked(v.context)
+            withLocalNetworkPermission(v.context) { onAdbClicked(v.context) }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -47,7 +47,7 @@ class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBindin
                 CustomTabsHelper.launchUrlOrCopy(v.context, Helps.ADB_ANDROID11.get())
             }
             binding.button2.setOnClickListener { v: View ->
-                onPairClicked(v.context)
+                withLocalNetworkPermission(v.context) { onPairClicked(v.context) }
             }
             binding.text1.movementMethod = LinkMovementMethod.getInstance()
             binding.text1.text = context.getString(R.string.home_wireless_adb_description)
@@ -65,6 +65,11 @@ class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBindin
         val running = data == true
         binding.button1.setText(if (running) R.string.home_root_button_restart else R.string.home_root_button_start)
         binding.button1.setIconResource(if (running) R.drawable.ic_server_restart else R.drawable.ic_server_start_24dp)
+    }
+
+    private fun withLocalNetworkPermission(context: Context, action: () -> Unit) {
+        (context.asActivity<FragmentActivity>() as? HomeActivity)?.withLocalNetworkPermission(action)
+            ?: action()
     }
 
     private fun onAdbClicked(context: Context) {

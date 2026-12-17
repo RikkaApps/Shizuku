@@ -3,6 +3,7 @@ package rikka.shizuku.server;
 import rikka.shizuku.server.util.Android17Compat;
 import rikka.shizuku.server.util.InstalledPackagesCompat;
 import rikka.shizuku.server.util.UsersCompat;
+import static android.Manifest.permission.ACCESS_LOCAL_NETWORK;
 import static android.Manifest.permission.WRITE_SECURE_SETTINGS;
 import static rikka.shizuku.ShizukuApiConstants.ATTACH_APPLICATION_API_VERSION;
 import static rikka.shizuku.ShizukuApiConstants.ATTACH_APPLICATION_PACKAGE_NAME;
@@ -27,6 +28,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.UserInfo;
 import android.ddm.DdmHandleAppName;
 import android.os.Binder;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -322,6 +324,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             if (!Android17Compat.grantRuntimePermission(MANAGER_APPLICATION_ID,
                     WRITE_SECURE_SETTINGS, UserHandleCompat.getUserId(callingUid))) {
                 LOGGER.w("could not grant WRITE_SECURE_SETTINGS to the manager");
+            }
+            // Android 17: lets the manager find wireless debugging, on boot included, without
+            // a device picker.
+            if (Build.VERSION.SDK_INT >= 37 && !Android17Compat.grantRuntimePermission(MANAGER_APPLICATION_ID,
+                    ACCESS_LOCAL_NETWORK, UserHandleCompat.getUserId(callingUid))) {
+                LOGGER.w("could not grant ACCESS_LOCAL_NETWORK to the manager");
             }
         }
         try {

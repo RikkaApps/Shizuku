@@ -1,6 +1,10 @@
 package moe.shizuku.manager.home
 
+import android.Manifest
 import android.content.DialogInterface
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
@@ -42,6 +46,29 @@ abstract class HomeActivity : AppBarActivity() {
     private val homeModel by viewModels { HomeViewModel() }
     private val appsModel by appsViewModel()
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
+
+    private var afterLocalNetworkRequest: (() -> Unit)? = null
+
+    private val localNetworkRequest =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // Go on either way: without the permission, Android shows its device picker instead.
+            afterLocalNetworkRequest?.also { afterLocalNetworkRequest = null }?.invoke()
+        }
+
+    /**
+     * Runs [action], first asking for the local network permission where Android 17 wants it:
+     * without it, each search for wireless debugging opens a picker of every adb device on the
+     * network, and a search with no screen, as on boot, finds nothing.
+     */
+    fun withLocalNetworkPermission(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT < 37 || checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK)
+            == PackageManager.PERMISSION_GRANTED) {
+            action()
+            return
+        }
+        afterLocalNetworkRequest = action
+        localNetworkRequest.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
