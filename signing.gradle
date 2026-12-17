@@ -20,7 +20,9 @@ if (ksFile.canRead()) {
 // could ship an update the installed app would take. A release must be signed with a real key.
 gradle.taskGraph.whenReady { graph ->
     def releaseTasks = graph.allTasks.findAll {
-        it.project == project && it.name ==~ /(package|sign)\w*Release\w*/
+        // The tasks that write the signed APK or bundle: not signingConfigWriterRelease or
+        // packageReleaseResources, which a release compile runs too.
+        it.project == project && it.name ==~ /package\w*Release(Bundle)?|sign\w*ReleaseBundle/
     }
     if (releaseTasks.isEmpty()) return
     def sign = android.signingConfigs.sign
