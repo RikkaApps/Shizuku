@@ -14,6 +14,7 @@ import java.util.Locale;
 import moe.shizuku.api.BinderContainer;
 import moe.shizuku.starter.util.IContentProviderCompat;
 import rikka.hidden.compat.ActivityManagerApis;
+import rikka.hidden.compat.PackageManagerApis;
 import rikka.shizuku.ShizukuApiConstants;
 import rikka.shizuku.server.UserService;
 
@@ -41,7 +42,10 @@ public class ServiceStarter {
         }
     }
 
-    private static final String USER_SERVICE_CMD_FORMAT = "(CLASSPATH='%s' %s%s /system/bin " +
+    /** The uid of the manager the server started with, which alone may be given the binder. */
+    private static final String ENV_MANAGER_UID = "SHIZUKU_MANAGER_UID";
+
+    private static final String USER_SERVICE_CMD_FORMAT = "(" + ENV_MANAGER_UID + "=%d CLASSPATH='%s' %s%s /system/bin " +
             "--nice-name='%s' moe.shizuku.starter.ServiceStarter " +
             "--token='%s' --package='%s' --class='%s' --uid=%d%s)&";
 
@@ -66,9 +70,10 @@ public class ServiceStarter {
         return value.replace("'", "'\\''");
     }
 
-    public static String commandForUserService(String appProcess, String managerApkPath, String token, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
+    public static String commandForUserService(String appProcess, String managerApkPath, int managerUid, String token, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
         String processName = String.format("%s:%s", packageName, processNameSuffix);
         return String.format(Locale.ENGLISH, USER_SERVICE_CMD_FORMAT,
+                managerUid,
                 escapeSingleQuotes(managerApkPath),
                 appProcess,
                 debug ? (" " + DEBUG_ARGS) : "",
@@ -113,6 +118,17 @@ public class ServiceStarter {
         return sendBinder(binder, token, true);
     }
 
+    /** Whether [packageName] in user 0 has the uid the server gave in the environment. */
+    private static boolean isStartedManager(String packageName) {
+        int uid;
+        try {
+            uid = Integer.parseInt(System.getenv(ENV_MANAGER_UID));
+        } catch (Throwable e) {
+            return false;
+        }
+        return PackageManagerApis.getPackagesForUidNoThrow(uid).contains(packageName);
+    }
+
     private static boolean sendBinder(IBinder binder, String token, boolean retry) {
         String packageName = "moe.shizuku.privileged.api";
         String name = packageName + ".shizuku";
@@ -120,6 +136,13 @@ public class ServiceStarter {
         IContentProvider provider = null;
 
         try {
+            // The service's binder goes to whoever holds the manager's provider: it must be the
+            // manager the server started with, not an app installed under its name since.
+            if (!isStartedManager(packageName)) {
+                Log.e(TAG, String.format("%s is not the manager the server started with", packageName));
+                return false;
+            }
+
             provider = ActivityManagerApis.getContentProviderExternal(name, userId, null, name);
             if (provider == null) {
                 Log.e(TAG, String.format("provider is null %s %d", name, userId));

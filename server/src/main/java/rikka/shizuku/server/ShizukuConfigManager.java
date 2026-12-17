@@ -352,4 +352,26 @@ public class ShizukuConfigManager extends ConfigManager {
             removeLocked(uid);
         }
     }
+
+    /** Records [uid] with [flags], unless it has a record already. Returns whether it did. */
+    public boolean recordIfAbsent(int uid, List<String> packages, int flags) {
+        synchronized (this) {
+            if (findLocked(uid) != null) {
+                return false;
+            }
+            updateLocked(uid, packages, flags, flags);
+            return true;
+        }
+    }
+
+    /** The UIDs that have a record. */
+    public List<Integer> uids() {
+        synchronized (this) {
+            List<Integer> uids = new ArrayList<>();
+            for (ShizukuConfig.PackageEntry entry : config.packages) {
+                uids.add(entry.uid);
+            }
+            return uids;
+        }
+    }
 }

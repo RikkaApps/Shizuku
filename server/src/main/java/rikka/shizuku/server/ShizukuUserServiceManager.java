@@ -40,6 +40,7 @@ public class ShizukuUserServiceManager extends UserServiceManager {
         return ServiceStarter.commandForUserService(
                 appProcess,
                 manager.sourceDir,
+                manager.uid,
                 token, packageName, classname, processNameSuffix, callingUid, debug);
     }
 

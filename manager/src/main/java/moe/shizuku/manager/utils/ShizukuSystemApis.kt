@@ -1,5 +1,6 @@
 package moe.shizuku.manager.utils
 
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ParceledListSlice
@@ -67,6 +68,27 @@ object ShizukuSystemApis {
             } else ArrayList()
         } catch (tr: RemoteException) {
             throw RuntimeException(tr.message, tr)
+        }
+    }
+
+    /** The packages of [uid], as the package manager says through the server; empty if unknown. */
+    fun getPackagesForUid(uid: Int): List<String> {
+        if (!Shizuku.pingBinder()) return emptyList()
+        return try {
+            PackageManagerApis.getPackagesForUidNoThrow(uid)
+        } catch (tr: Throwable) {
+            emptyList()
+        }
+    }
+
+    /** [packageName]'s application info in [userId], through the server; null if unknown. */
+    fun getApplicationInfo(packageName: String, userId: Int): ApplicationInfo? {
+        if (!Shizuku.pingBinder()) return null
+        return try {
+            PackageManagerApis.getApplicationInfoNoThrow(packageName, 0, userId)
+        } catch (tr: Throwable) {
+            // Android 17 changed this call on some builds.
+            null
         }
     }
 

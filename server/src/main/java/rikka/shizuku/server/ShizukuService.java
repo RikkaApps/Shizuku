@@ -89,8 +89,68 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         }
     }
 
+    /** The manager's uid and signature as the server found them at its start. */
+    private static volatile int sManagerUid = -1;
+    private static volatile byte[] sManagerSignature;
+
+    @SuppressWarnings("deprecation")
+    private static final int GET_SIGNATURES = PackageManager.GET_SIGNATURES;
+
+    /**
+     * The manager's application info, or null when it is not installed in user 0, or when what
+     * is installed under its name is not the manager this server started with: another app
+     * installed after it was uninstalled. That one is given nothing, and its APK is never loaded.
+     */
     public static ApplicationInfo getManagerApplicationInfo() {
-        return Android17Compat.getApplicationInfo(MANAGER_APPLICATION_ID, 0, 0);
+        PackageInfo pi = Android17Compat.getPackageInfo(MANAGER_APPLICATION_ID, GET_SIGNATURES, 0);
+        if (pi == null || pi.applicationInfo == null) {
+            return null;
+        }
+        return isStartedManager(pi) ? pi.applicationInfo : null;
+    }
+
+    /** Whether [pi] is the manager this server started with, by uid and signature. */
+    private static boolean isStartedManager(PackageInfo pi) {
+        int uid = sManagerUid;
+        byte[] signature = sManagerSignature;
+        if (uid == -1) {
+            return true;
+        }
+        // By app id, which is the same in every user.
+        if (UserHandleCompat.getAppId(pi.applicationInfo.uid) != UserHandleCompat.getAppId(uid)) {
+            return false;
+        }
+        return signature == null || java.util.Arrays.equals(signature, signatureOf(pi));
+    }
+
+    @SuppressWarnings("deprecation")
+    private static byte[] signatureOf(PackageInfo pi) {
+        if (pi.signatures == null || pi.signatures.length == 0 || pi.signatures[0] == null) {
+            return null;
+        }
+        return pi.signatures[0].toByteArray();
+    }
+
+    /**
+     * Whether an app other than the one this server started with is installed under the
+     * manager's name. A lookup that fails is not proof of that.
+     */
+    private static boolean isManagerReplaced() {
+        PackageInfo pi = Android17Compat.getPackageInfo(MANAGER_APPLICATION_ID, GET_SIGNATURES, 0);
+        return pi != null && pi.applicationInfo != null && !isStartedManager(pi);
+    }
+
+    /** Exits when the manager is not the one this server started with anymore. */
+    private static void exitIfManagerReplaced() {
+        if (isManagerReplaced()) {
+            LOGGER.w("another app is installed as the manager in user 0, exiting...");
+            System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+        }
+    }
+
+    /** The manager's app id, which is the same in every user. */
+    int getManagerAppId() {
+        return managerAppId;
     }
 
     @SuppressWarnings({"FieldCanBeLocal"})
@@ -112,13 +172,15 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         waitSystemService(Context.USER_SERVICE);
         waitSystemService(Context.APP_OPS_SERVICE);
 
-        ApplicationInfo ai = getManagerApplicationInfo();
-        if (ai == null) {
+        PackageInfo managerInfo = Android17Compat.getPackageInfo(MANAGER_APPLICATION_ID, GET_SIGNATURES, 0);
+        if (managerInfo == null || managerInfo.applicationInfo == null) {
             System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
         }
 
-        assert ai != null;
-        managerAppId = ai.uid;
+        assert managerInfo != null;
+        managerAppId = managerInfo.applicationInfo.uid;
+        sManagerSignature = signatureOf(managerInfo);
+        sManagerUid = managerAppId;
 
         configManager = getConfigManager();
         clientManager = getClientManager();
@@ -158,6 +220,10 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         @Override
         public void run() {
+            exitIfManagerReplaced();
+            if (!packageRemovedReceiverRegistered) {
+                forgetUninstalledUids();
+            }
             if (getManagerApplicationInfo() != null) {
                 misses = 0;
             } else if (++misses >= 2) {
@@ -181,6 +247,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
      * after an update went unnoticed and the server kept running with nobody to manage it.
      */
     private void watchManagerApk(int tries) {
+        exitIfManagerReplaced();
         ApplicationInfo ai = getManagerApplicationInfo();
         if (ai == null) {
             LOGGER.w("manager app is uninstalled in user 0, exiting...");
@@ -244,6 +311,15 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return false;
         }
         if (clientRecord == null && checkCallingPermission() == PackageManager.PERMISSION_GRANTED) {
+            // An app that holds the permission (granted in the system settings, or asked for
+            // with the platform's own request) and uses the binder without attaching. Recorded,
+            // or it would be allowed where the manager does not list it, cannot revoke it, and
+            // nothing ends what it starts when it is uninstalled.
+            if (entry == null && configManager.recordIfAbsent(callingUid,
+                    PackageManagerApis.getPackagesForUidNoThrow(callingUid),
+                    ConfigManager.FLAG_ALLOWED | ShizukuConfigManager.FLAG_PLATFORM_GRANTED)) {
+                LOGGER.i("uid %d holds %s without having attached, recorded as allowed", callingUid, PERMISSION);
+            }
             return true;
         }
         return false;
@@ -373,26 +449,39 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         // One dialog per app at a time: another request while it is open is answered with it.
         // Without this an app could open dialog over dialog, as fast as it liked, from the
         // background, since the server starts the activity.
+        String token;
         synchronized (pendingPrompts) {
             long now = SystemClock.elapsedRealtime();
+            evictExpiredPromptsLocked(now);
             PendingPrompt pending = pendingPrompts.get(callingUid);
-            if (pending != null && now - pending.since < PENDING_PROMPT_MS) {
-                pending.requests.add(new int[]{callingPid, requestCode});
-                LOGGER.i("permission dialog for uid %d is open already, request %d waits for it", callingUid, requestCode);
+            if (pending == null) {
+                pending = new PendingPrompt(now);
+                pendingPrompts.put(callingUid, pending);
+            }
+            if (!pending.add(callingPid, requestCode)) {
+                // Past what one dialog answers: an app asking in a loop. Refused, not kept.
+                clientRecord.dispatchRequestPermissionResult(requestCode, false);
                 return;
             }
-            pending = new PendingPrompt(now);
-            pending.requests.add(new int[]{callingPid, requestCode});
-            pendingPrompts.put(callingUid, pending);
+            if (pending.tokens.size() > 0 && now - pending.shownAt < PENDING_PROMPT_MS) {
+                LOGGER.v("permission dialog for uid %d is open already, request %d waits for it", callingUid, requestCode);
+                return;
+            }
+            // A dialog that has had no answer for a while is shown again, with its own token; the
+            // requests that waited for the first one are answered by either.
+            token = pending.newToken(now);
         }
 
+        // NEW_DOCUMENT: one dialog per app, so that a second app's request does not replace the
+        // first one's dialog. Each app has one at a time, as above.
         Intent intent = new Intent(ServerConstants.REQUEST_PERMISSION_ACTION)
                 .setPackage(MANAGER_APPLICATION_ID)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
                 .putExtra("uid", callingUid)
                 .putExtra("pid", callingPid)
                 .putExtra("requestCode", requestCode)
-                .putExtra("applicationInfo", ai);
+                .putExtra("applicationInfo", ai)
+                .putExtra(ServerConstants.REQUEST_PERMISSION_TOKEN, token);
         ActivityManagerApis.startActivityNoThrow(intent, null, isWorkProfileUser ? 0 : userId);
     }
 
@@ -419,54 +508,136 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 mainHandler.post(() -> onPackageRemoved(packageName, uid));
             }
         };
+        // The package that goes with the server's uid: shell's, or root's as app ops names it.
+        String callingPackage = OsUtils.getUid() == 0 ? "root" : "com.android.shell";
         try {
-            ActivityManagerApis.registerReceiver("com.android.shell", null, null, receiver, filter,
+            ActivityManagerApis.registerReceiver(callingPackage, null, null, receiver, filter,
                     null, -1 /* UserHandle.USER_ALL */, 0);
+            packageRemovedReceiverRegistered = true;
             LOGGER.i("listening for removed packages");
         } catch (Throwable tr) {
-            LOGGER.w(tr, "could not listen for removed packages");
+            // Looked for instead with the manager check, once a minute.
+            LOGGER.w(tr, "could not listen for removed packages, looking for them every minute instead");
+        }
+    }
+
+    private volatile boolean packageRemovedReceiverRegistered;
+
+    /** Forgets every recorded uid that has no package anymore. */
+    private void forgetUninstalledUids() {
+        for (int uid : configManager.uids()) {
+            if (!PackageManagerApis.getPackagesForUidNoThrow(uid).isEmpty()) {
+                continue;
+            }
+            ShizukuConfig.PackageEntry entry = configManager.find(uid);
+            if (entry != null) {
+                forgetUninstalledUid(uid, entry);
+            }
         }
     }
 
     private void onPackageRemoved(String packageName, int uid) {
         int userId = UserHandleCompat.getUserId(uid);
         LOGGER.i("package %s of user %d was removed", packageName, userId);
+        if (MANAGER_APPLICATION_ID.equals(packageName) && userId == 0) {
+            LOGGER.w("manager app is uninstalled in user 0, exiting...");
+            System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            return;
+        }
         getUserServiceManager().removeUserServicesForPackage(userId, packageName);
+        if (!PackageManagerApis.getPackagesForUidNoThrow(uid).isEmpty()) {
+            return;
+        }
         ShizukuConfig.PackageEntry entry = configManager.find(uid);
-        if (entry != null && PackageManagerApis.getPackagesForUidNoThrow(uid).isEmpty()) {
+        if (entry != null) {
             forgetUninstalledUid(uid, entry);
+        } else {
+            // Not recorded, which is no proof that it started nothing.
+            destroyProcessesOfUid(uid);
         }
     }
 
     /** How long an open permission dialog holds back another one for the same app. */
     private static final long PENDING_PROMPT_MS = 60 * 1000;
+    /** How long a dialog's answer is taken: past this, its requests are let go unanswered. */
+    private static final long PROMPT_EXPIRY_MS = 30 * 60 * 1000;
+    /** Requests one dialog answers at most; any more are refused at once. */
+    private static final int MAX_PROMPT_REQUESTS = 32;
+    /** Dialogs shown for one request at most, so tokens for it at most. */
+    private static final int MAX_PROMPT_TOKENS = 8;
 
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+
+    /**
+     * A permission request waiting for the user. Only an answer that carries one of its tokens is
+     * taken: the dialog is exported to callers the platform trusts, and without them it could be
+     * opened with any uid and any app name, and its answer recorded for that uid.
+     */
     private static final class PendingPrompt {
+        /** When a dialog for it was shown last. */
+        long shownAt;
+        /** When it was asked first. */
         final long since;
         /** The pid and request code of each request the dialog answers. */
         final List<int[]> requests = new ArrayList<>();
+        final List<String> tokens = new ArrayList<>();
 
         PendingPrompt(long since) {
             this.since = since;
+            this.shownAt = since;
+        }
+
+        /** Adds a request once; returns whether it is waiting now. */
+        boolean add(int pid, int requestCode) {
+            for (int[] request : requests) {
+                if (request[0] == pid && request[1] == requestCode) {
+                    return true;
+                }
+            }
+            if (requests.size() >= MAX_PROMPT_REQUESTS) {
+                return false;
+            }
+            requests.add(new int[]{pid, requestCode});
+            return true;
+        }
+
+        String newToken(long now) {
+            byte[] bytes = new byte[16];
+            RANDOM.nextBytes(bytes);
+            StringBuilder token = new StringBuilder();
+            for (byte b : bytes) {
+                token.append(String.format(java.util.Locale.ROOT, "%02x", b));
+            }
+            if (tokens.size() >= MAX_PROMPT_TOKENS) {
+                tokens.remove(0);
+            }
+            tokens.add(token.toString());
+            shownAt = now;
+            return token.toString();
+        }
+
+        boolean hasToken(String token) {
+            if (token == null) {
+                return false;
+            }
+            for (String t : tokens) {
+                if (java.security.MessageDigest.isEqual(t.getBytes(), token.getBytes())) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
     private final Map<Integer, PendingPrompt> pendingPrompts = new HashMap<>();
 
-    /** Answers the request the dialog was for, and those that waited for it. */
-    private void dispatchPendingPermissionResults(int uid, int pid, int requestCode, boolean allowed, List<ClientRecord> records) {
-        List<int[]> requests = new ArrayList<>();
-        requests.add(new int[]{pid, requestCode});
-        synchronized (pendingPrompts) {
-            PendingPrompt pending = pendingPrompts.remove(uid);
-            if (pending != null) {
-                for (int[] request : pending.requests) {
-                    if (request[0] != pid || request[1] != requestCode) {
-                        requests.add(request);
-                    }
-                }
-            }
-        }
+    private void evictExpiredPromptsLocked(long now) {
+        pendingPrompts.values().removeIf(pending -> now - pending.since > PROMPT_EXPIRY_MS);
+    }
+
+    /** Answers the requests [pending] holds, the one the dialog was for among them. */
+    private void dispatchPendingPermissionResults(PendingPrompt pending, boolean allowed, List<ClientRecord> records) {
+        List<int[]> requests = new ArrayList<>(pending.requests);
         for (int[] request : requests) {
             for (ClientRecord record : records) {
                 if (record.pid == request[0]) {
@@ -487,6 +658,27 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             return;
         }
 
+        // Only the answer to a dialog this server opened for this very request is taken.
+        PendingPrompt pending;
+        synchronized (pendingPrompts) {
+            evictExpiredPromptsLocked(SystemClock.elapsedRealtime());
+            pending = pendingPrompts.get(requestUid);
+            boolean asked = false;
+            if (pending != null && pending.hasToken(data.getString(ServerConstants.REQUEST_PERMISSION_TOKEN))) {
+                for (int[] request : pending.requests) {
+                    if (request[0] == requestPid && request[1] == requestCode) {
+                        asked = true;
+                        break;
+                    }
+                }
+            }
+            if (!asked) {
+                LOGGER.w("dispatchPermissionConfirmationResult: no permission dialog was opened for uid=%d, pid=%d, requestCode=%d", requestUid, requestPid, requestCode);
+                return;
+            }
+            pendingPrompts.remove(requestUid);
+        }
+
         boolean allowed = data.getBoolean(REQUEST_PERMISSION_REPLY_ALLOWED);
         boolean onetime = data.getBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME);
 
@@ -500,7 +692,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         List<String> uidPackages = PackageManagerApis.getPackagesForUidNoThrow(requestUid);
         if (uidPackages.isEmpty()) {
             LOGGER.w("dispatchPermissionConfirmationResult: uid %d has no package anymore", requestUid);
-            dispatchPendingPermissionResults(requestUid, requestPid, requestCode, false, records);
+            dispatchPendingPermissionResults(pending, false, records);
             return;
         }
 
@@ -522,7 +714,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 record.allowed = allowed;
             }
         }
-        dispatchPendingPermissionResults(requestUid, requestPid, requestCode, allowed, records);
+        dispatchPendingPermissionResults(pending, allowed, records);
 
         if (!onetime) {
             int userId = UserHandleCompat.getUserId(requestUid);
@@ -562,6 +754,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private void recordPlatformGrant(int uid, boolean granted) {
         configManager.update(uid, null, ShizukuConfigManager.FLAG_PLATFORM_GRANTED,
                 granted ? ShizukuConfigManager.FLAG_PLATFORM_GRANTED : 0);
+    }
+
+    /** Whether the user denied [uid], which is then sent nothing. */
+    boolean isDeniedUid(int uid) {
+        ShizukuConfig.PackageEntry entry = configManager.find(uid);
+        return entry != null && entry.isDenied();
     }
 
     /** Whether [uid] is allowed now, as its record or else the platform's permission says. */
@@ -842,6 +1040,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                         LOGGER.v("not sending binder to %s in user %d, which is not running", pi.packageName, userId);
                         continue;
                     }
+                    if (pi.applicationInfo != null && binder.isDeniedUid(pi.applicationInfo.uid)) {
+                        continue;
+                    }
                     boolean allowed = pi.applicationInfo != null
                             && binder.isAllowedUid(pi.applicationInfo.uid);
                     BinderSender.sendToApp(pi.packageName, userId, allowed);
@@ -886,6 +1087,15 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     static void sendBinderToManger(Binder binder, int userId) {
+        // To the manager this server started with only, not an app installed under its name.
+        PackageInfo pi = Android17Compat.getPackageInfo(MANAGER_APPLICATION_ID, GET_SIGNATURES, userId);
+        if (pi == null || pi.applicationInfo == null) {
+            return;
+        }
+        if (!isStartedManager(pi)) {
+            LOGGER.w("not sending binder to %s in user %d, which is another app", MANAGER_APPLICATION_ID, userId);
+            return;
+        }
         if (sendBinderToUserApp(binder, MANAGER_APPLICATION_ID, userId, true) != SEND_PROVIDER_DEAD) {
             return;
         }

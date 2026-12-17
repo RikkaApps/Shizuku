@@ -18,6 +18,8 @@ import moe.shizuku.manager.databinding.ConfirmationDialogBinding
 import moe.shizuku.manager.ktx.asHtmlAppLabel
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.utils.Logger.LOGGER
+import moe.shizuku.manager.utils.ShizukuSystemApis
+import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.core.res.resolveColor
 import rikka.html.text.HtmlCompat
 import rikka.shizuku.Shizuku
@@ -26,10 +28,16 @@ import rikka.shizuku.ShizukuApiConstants.REQUEST_PERMISSION_REPLY_IS_ONETIME
 
 class RequestPermissionActivity : AppActivity() {
 
+    companion object {
+        /** The server's token for this dialog, given back with the answer. */
+        private const val EXTRA_TOKEN = "moe.shizuku.privileged.api.intent.extra.REQUEST_PERMISSION_TOKEN"
+    }
+
     private var dialog: Dialog? = null
     private var requestUid: Int = -1
     private var requestPid: Int = -1
     private var requestCode: Int = -1
+    private var requestToken: String? = null
     private var replied = false
 
     private val handler = Handler(Looper.getMainLooper())
@@ -42,6 +50,8 @@ class RequestPermissionActivity : AppActivity() {
         val data = Bundle()
         data.putBoolean(REQUEST_PERMISSION_REPLY_ALLOWED, allowed)
         data.putBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME, onetime)
+        // The server's own token for this dialog: an answer without it is not taken.
+        data.putString(EXTRA_TOKEN, requestToken)
         try {
             Shizuku.dispatchPermissionConfirmationResult(requestUid, requestPid, requestCode, data)
         } catch (e: Throwable) {
@@ -129,6 +139,7 @@ class RequestPermissionActivity : AppActivity() {
         requestUid = uid
         requestPid = pid
         requestCode = code
+        requestToken = intent.getStringExtra(EXTRA_TOKEN)
 
         waitForBinder { showConfirmation(uid, pid, code, ai) }
     }
@@ -139,10 +150,19 @@ class RequestPermissionActivity : AppActivity() {
             return
         }
 
+        // The app is named from the package manager, not from what the intent carries: the
+        // dialog is exported, and its caller could pass any name with any uid.
+        val app = verifiedApplicationInfo(uid, ai)
+        if (app == null) {
+            LOGGER.w("Permission request for uid $uid names ${ai.packageName}, which is not one of its packages")
+            setResult(uid, pid, requestCode, allowed = false, onetime = true)
+            finish()
+            return
+        }
         val label = try {
-            ai.loadLabel(packageManager)
+            app.loadLabel(packageManager)
         } catch (e: Exception) {
-            ai.packageName
+            app.packageName
         }
 
         lateinit var shownDialog: Dialog
@@ -163,7 +183,7 @@ class RequestPermissionActivity : AppActivity() {
             // The label is the requesting app's own text, read as HTML here: escaped, so it
             // cannot add words or markup to the question.
             title.text = HtmlCompat.fromHtml(getString(R.string.permission_warning_template,
-                    label.asHtmlAppLabel(ai.packageName), getString(R.string.permission_group_description)))
+                    label.asHtmlAppLabel(app.packageName), getString(R.string.permission_group_description)))
         }
 
         shownDialog = MaterialAlertDialogBuilder(this)
@@ -177,6 +197,25 @@ class RequestPermissionActivity : AppActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             shownDialog.window?.setHideOverlayWindows(true)
         }
+    }
+
+    /**
+     * The application info of [ai]'s package as the package manager has it, when that package is
+     * one of [uid]'s; null otherwise.
+     */
+    private fun verifiedApplicationInfo(uid: Int, ai: ApplicationInfo): ApplicationInfo? {
+        if (ai.uid != uid) return null
+        if (ai.packageName !in ShizukuSystemApis.getPackagesForUid(uid)) return null
+        val userId = uid / 100000
+        val fresh = ShizukuSystemApis.getApplicationInfo(ai.packageName, userId)
+            ?: if (userId == UserHandleCompat.myUserId()) {
+                try {
+                    packageManager.getApplicationInfo(ai.packageName, 0)
+                } catch (e: PackageManager.NameNotFoundException) {
+                    null
+                }
+            } else null
+        return fresh?.takeIf { it.uid == uid }
     }
 
     override fun onDestroy() {
