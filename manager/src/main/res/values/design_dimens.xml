@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design tokens — spacing / radius / type sizes (iOS-like). -->
+<resources>
+    <!-- Spacing scale: 4 / 8 / 12 / 16 / 20 / 24 -->
+    <dimen name="ios_space_1">4dp</dimen>
+    <dimen name="ios_space_2">8dp</dimen>
+    <dimen name="ios_space_3">12dp</dimen>
+    <dimen name="ios_space_4">16dp</dimen>
+    <dimen name="ios_space_5">20dp</dimen>
+    <dimen name="ios_space_6">24dp</dimen>
+
+    <!-- Radii: control 10 / card 12 / sheet 16 -->
+    <dimen name="ios_radius_control">10dp</dimen>
+    <dimen name="ios_radius_card">12dp</dimen>
+    <dimen name="ios_radius_sheet">16dp</dimen>
+    <dimen name="ios_radius_icon">7dp</dimen>
+
+    <!-- Rows -->
+    <dimen name="ios_row_min_height">44dp</dimen>
+    <dimen name="ios_row_padding_start">16dp</dimen>
+    <dimen name="ios_row_padding_vertical">11dp</dimen>
+    <dimen name="ios_icon_box_size">29dp</dimen>
+    <dimen name="ios_icon_size">20dp</dimen>
+    <dimen name="ios_icon_gap">12dp</dimen>
+
+    <!-- Separator -->
+    <dimen name="ios_separator_height">0.5dp</dimen>
+    <dimen name="ios_separator_inset">16dp</dimen>
+    <dimen name="ios_separator_inset_with_icon">57dp</dimen>
+
+    <!-- Navigation -->
+    <dimen name="ios_nav_height">44dp</dimen>
+    <dimen name="ios_nav_horizontal_padding">8dp</dimen>
+    <dimen name="ios_touch_target">44dp</dimen>
+
+    <!-- Type sizes -->
+    <dimen name="ios_text_large_title">34sp</dimen>
+    <dimen name="ios_text_title">22sp</dimen>
+    <dimen name="ios_text_headline">17sp</dimen>
+    <dimen name="ios_text_body">17sp</dimen>
+    <dimen name="ios_text_subhead">15sp</dimen>
+    <dimen name="ios_text_footnote">13sp</dimen>
+    <dimen name="ios_text_caption">11sp</dimen>
+
+    <!-- Controls -->
+    <dimen name="ios_switch_width">51dp</dimen>
+    <dimen name="ios_switch_height">31dp</dimen>
+    <dimen name="ios_switch_thumb_size">27dp</dimen>
+    <dimen name="ios_segment_height">32dp</dimen>
+    <dimen name="ios_sheet_grabber_width">36dp</dimen>
+    <dimen name="ios_sheet_grabber_height">5dp</dimen>
+    <dimen name="ios_sheet_top_padding">8dp</dimen>
+
+    <!-- Misc -->
+    <dimen name="ios_divider_group_margin">20dp</dimen>
+    <dimen name="ios_page_margin">16dp</dimen>
+</resources>

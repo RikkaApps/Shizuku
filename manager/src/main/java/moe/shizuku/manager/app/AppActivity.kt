@@ -25,6 +25,10 @@ abstract class AppActivity : MaterialActivity() {
         }
 
         theme.applyStyle(ThemeHelper.getThemeStyleRes(this), true)
+
+        // Design system tokens (see DECISIONS.md D4). Applied last so the token
+        // values win over the Material theme / black overlay.
+        theme.applyStyle(R.style.ThemeOverlay_Ios, true)
     }
 
     @RequiresApi(Build.VERSION_CODES.M)

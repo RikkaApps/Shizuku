@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_linear_in">
+    <translate
+        android:duration="280"
+        android:fromXDelta="0"
+        android:toXDelta="24%p" />
+    <alpha
+        android:duration="280"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
+</set>

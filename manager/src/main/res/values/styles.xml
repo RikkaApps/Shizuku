@@ -7,10 +7,10 @@
         <item name="android:duplicateParentState">true</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingTop">20dp</item>
-        <item name="android:paddingBottom">20dp</item>
+        <item name="android:paddingStart">@dimen/ios_space_4</item>
+        <item name="android:paddingEnd">@dimen/ios_space_4</item>
+        <item name="android:paddingTop">@dimen/ios_space_5</item>
+        <item name="android:paddingBottom">@dimen/ios_space_5</item>
     </style>
 
     <style name="Card.Light" />
@@ -22,16 +22,17 @@
     </style>
 
     <style name="CardTitle">
-        <item name="android:textAppearance">?textAppearanceBodyLarge</item>
-        <item name="android:textColor">?android:textColorPrimary</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ios.Headline</item>
+        <item name="android:textColor">@color/ios_label_primary</item>
+        <item name="android:textSize">@dimen/ios_text_headline</item>
+        <item name="android:letterSpacing">-0.014</item>
         <item name="android:lineSpacingExtra">1sp</item>
     </style>
 
     <style name="CardSummary">
-        <item name="android:textAppearance">?textAppearanceBodyMedium</item>
-        <item name="android:textColor">?android:textColorSecondary</item>
-        <item name="android:layout_marginTop">4sp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ios.Footnote</item>
+        <item name="android:textColor">@color/ios_label_secondary</item>
+        <item name="android:layout_marginTop">@dimen/ios_space_1</item>
     </style>
 
     <style name="CardContent">

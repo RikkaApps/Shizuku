@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Text appearances / styles for the iOS-like design system.
+  Tracking values approximate SF Pro when falling back to the platform font
+  (see DECISIONS.md D5).
+-->
+<resources>
+
+    <style name="TextAppearance.Ios.LargeTitle" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">@dimen/ios_text_large_title</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.023</item>
+        <item name="android:textColor">@color/ios_label_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ios.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">@dimen/ios_text_title</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">-0.016</item>
+        <item name="android:textColor">@color/ios_label_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ios.Headline" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">@dimen/ios_text_headline</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.014</item>
+        <item name="android:textColor">@color/ios_label_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ios.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">@dimen/ios_text_body</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">-0.014</item>
+        <item name="android:textColor">@color/ios_label_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ios.Subhead" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">@dimen/ios_text_subhead</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">-0.008</item>
+        <item name="android:textColor">@color/ios_label_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ios.Footnote" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">@dimen/ios_text_footnote</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">-0.006</item>
+        <item name="android:textColor">@color/ios_label_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ios.Caption" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">@dimen/ios_text_caption</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/ios_label_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Generic grouped-list section header (uppercase footnote) -->
+    <style name="Ios.SectionHeader">
+        <item name="android:textAppearance">@style/TextAppearance.Ios.Footnote</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:paddingStart">@dimen/ios_row_padding_start</item>
+        <item name="android:paddingEnd">@dimen/ios_row_padding_start</item>
+        <item name="android:paddingTop">@dimen/ios_space_4</item>
+        <item name="android:paddingBottom">@dimen/ios_space_2</item>
+    </style>
+
+    <style name="Ios.SectionFooter">
+        <item name="android:textAppearance">@style/TextAppearance.Ios.Footnote</item>
+        <item name="android:paddingStart">@dimen/ios_row_padding_start</item>
+        <item name="android:paddingEnd">@dimen/ios_row_padding_start</item>
+        <item name="android:paddingTop">@dimen/ios_space_2</item>
+    </style>
+
+</resources>

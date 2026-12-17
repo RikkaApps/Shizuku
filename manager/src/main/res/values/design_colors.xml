@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Design tokens — iOS-like. Light values.
+  Dark equivalents live in values-night/design_colors.xml.
+  Screens must reference these names, never hardcode colors (see DECISIONS.md D4).
+-->
+<resources>
+    <!-- Backgrounds -->
+    <color name="ios_bg_grouped">#F2F2F7</color>
+    <color name="ios_bg_card">#FFFFFF</color>
+    <color name="ios_bg_nav">#F9F9F9</color>
+    <color name="ios_bg_nav_translucent">#E6F9F9F9</color>
+    <color name="ios_bg_sheet">#FFFFFF</color>
+
+    <!-- Separators / fills -->
+    <color name="ios_separator">#C6C6C8</color>
+    <color name="ios_separator_opaque">#E5E5EA</color>
+    <color name="ios_fill_primary">#33787880</color>
+    <color name="ios_fill_secondary">#2E787880</color>
+    <color name="ios_fill_tertiary">#1F767680</color>
+    <color name="ios_fill_quaternary">#14767680</color>
+
+    <!-- Labels -->
+    <color name="ios_label_primary">#000000</color>
+    <color name="ios_label_secondary">#993C3C43</color>
+    <color name="ios_label_tertiary">#4D3C3C43</color>
+    <color name="ios_label_placeholder">#4D3C3C43</color>
+    <color name="ios_label_on_accent">#FFFFFF</color>
+
+    <!-- Accents (iOS system colors) -->
+    <color name="ios_accent">#0A84FF</color>
+    <color name="ios_accent_pressed">#0060DF</color>
+    <color name="ios_green">#34C759</color>
+    <color name="ios_red">#FF3B30</color>
+    <color name="ios_orange">#FF9500</color>
+    <color name="ios_yellow">#FFCC00</color>
+    <color name="ios_purple">#AF52DE</color>
+    <color name="ios_teal">#30B0C7</color>
+    <color name="ios_indigo">#5856D6</color>
+    <color name="ios_pink">#FF2D55</color>
+    <color name="ios_gray">#8E8E93</color>
+    <color name="ios_gray_light">#AEAEB2</color>
+
+    <!-- Semantic -->
+    <color name="ios_switch_on">@color/ios_green</color>
+    <color name="ios_switch_off">#E9E9EA</color>
+    <color name="ios_switch_thumb">#FFFFFF</color>
+    <color name="ios_destructive">@color/ios_red</color>
+    <color name="ios_scrim">#66000000</color>
+
+    <!-- Component-specific -->
+    <color name="ios_row_ripple">#14000000</color>
+    <color name="ios_chevron">#C7C7CC</color>
+    <color name="ios_banner_info_bg">#1A0A84FF</color>
+    <color name="ios_banner_warning_bg">#1AFF9500</color>
+    <color name="ios_banner_error_bg">#1AFF3B30</color>
+    <color name="ios_banner_success_bg">#1A34C759</color>
+</resources>
