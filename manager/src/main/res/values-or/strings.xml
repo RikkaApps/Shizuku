@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">ସର୍ଭର ଆରମ୍ଭ ହେଲା କିନ୍ତୁ ଉତ୍ତର ଦେଲା ନାହିଁ।</string>
     <string name="notification_adb_pairing_stopped_title">ପେୟାରିଂ ବନ୍ଦ ହେଲା</string>
     <string name="notification_adb_pairing_stopped_text">10 ମିନିଟ ମଧ୍ୟରେ କୌଣସି ପେୟାରିଂ କୋଡ୍ ଦିଆଯାଇନଥିଲା। ପୁଣି ଖୋଜିବାକୁ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ଟାପ୍ କରନ୍ତୁ।</string>
+    <string name="terminal_export_done">ଫାଇଲଗୁଡ଼ିକ ରପ୍ତାନି ହେଲା</string>
+    <string name="terminal_export_failed">ଫାଇଲଗୁଡ଼ିକ ରପ୍ତାନି କରାଯାଇପାରିଲା ନାହିଁ</string>
 </resources>

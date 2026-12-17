@@ -147,4 +147,6 @@
     <string name="notification_boot_start_failed_no_binder">Der Server wurde gestartet, hat aber nicht geantwortet.</string>
     <string name="notification_adb_pairing_stopped_title">Kopplung beendet</string>
     <string name="notification_adb_pairing_stopped_text">Innerhalb von 10 Minuten wurde kein Kopplungscode eingegeben. Tippe auf Wiederholen, um erneut zu suchen.</string>
+    <string name="terminal_export_done">Dateien exportiert</string>
+    <string name="terminal_export_failed">Die Dateien konnten nicht exportiert werden</string>
 </resources>

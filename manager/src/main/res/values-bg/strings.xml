@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Сървърът беше стартиран, но не отговори.</string>
     <string name="notification_adb_pairing_stopped_title">Сдвояването е спряно</string>
     <string name="notification_adb_pairing_stopped_text">Не беше въведен код за сдвояване в рамките на 10 минути. Докоснете „Опитай отново“, за да търсите отново.</string>
+    <string name="terminal_export_done">Файловете са експортирани</string>
+    <string name="terminal_export_failed">Файловете не можаха да бъдат експортирани</string>
 </resources>

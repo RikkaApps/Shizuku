@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">സെർവർ ആരംഭിച്ചെങ്കിലും പ്രതികരിച്ചില്ല.</string>
     <string name="notification_adb_pairing_stopped_title">ജോടിയാക്കൽ നിർത്തി</string>
     <string name="notification_adb_pairing_stopped_text">10 മിനിറ്റിനുള്ളിൽ ജോടിയാക്കൽ കോഡ് നൽകിയില്ല. വീണ്ടും തിരയാൻ വീണ്ടും ശ്രമിക്കുക ടാപ്പ് ചെയ്യുക.</string>
+    <string name="terminal_export_done">ഫയലുകൾ എക്സ്പോർട്ട് ചെയ്തു</string>
+    <string name="terminal_export_failed">ഫയലുകൾ എക്സ്പോർട്ട് ചെയ്യാനായില്ല</string>
 </resources>

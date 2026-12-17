@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">ဆာဗာ စတင်ခဲ့သော်လည်း မတုံ့ပြန်ပါ။</string>
     <string name="notification_adb_pairing_stopped_title">တွဲချိတ်ခြင်း ရပ်သွားသည်</string>
     <string name="notification_adb_pairing_stopped_text">၁၀ မိနစ်အတွင်း တွဲချိတ်ကုဒ် မထည့်ခဲ့ပါ။ ထပ်ရှာရန် ထပ်စမ်းကြည့်ရန် ကို တို့ပါ။</string>
+    <string name="terminal_export_done">ဖိုင်များ ထုတ်ယူပြီးပါပြီ</string>
+    <string name="terminal_export_failed">ဖိုင်များ ထုတ်ယူ၍ မရပါ</string>
 </resources>

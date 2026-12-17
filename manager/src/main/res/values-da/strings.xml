@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Serveren blev startet, men svarede ikke.</string>
     <string name="notification_adb_pairing_stopped_title">Parring stoppet</string>
     <string name="notification_adb_pairing_stopped_text">Der blev ikke indtastet nogen parringskode inden for 10 minutter. Tryk på Prøv igen for at søge igen.</string>
+    <string name="terminal_export_done">Filer eksporteret</string>
+    <string name="terminal_export_failed">Filerne kunne ikke eksporteres</string>
 </resources>

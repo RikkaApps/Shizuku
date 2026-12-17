@@ -140,4 +140,6 @@
     <string name="notification_boot_start_failed_no_binder">Máy chủ đã khởi động nhưng không phản hồi.</string>
     <string name="notification_adb_pairing_stopped_title">Đã dừng ghép nối</string>
     <string name="notification_adb_pairing_stopped_text">Không có mã ghép nối nào được nhập trong 10 phút. Nhấn Thử lại để tìm kiếm lại.</string>
+    <string name="terminal_export_done">Đã xuất tệp</string>
+    <string name="terminal_export_failed">Không thể xuất tệp</string>
 </resources>

@@ -53,4 +53,6 @@
     <string name="notification_boot_start_failed_no_binder">Сервер је покренут, али није одговорио.</string>
     <string name="notification_adb_pairing_stopped_title">Упаривање је заустављено</string>
     <string name="notification_adb_pairing_stopped_text">Кôд за упаривање није унет у року од 10 минута. Додирните Покушај поново да бисте поново тражили.</string>
+    <string name="terminal_export_done">Датотеке су извезене</string>
+    <string name="terminal_export_failed">Датотеке није могуће извести</string>
 </resources>

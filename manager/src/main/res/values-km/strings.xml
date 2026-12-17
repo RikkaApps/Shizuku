@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">ម៉ាស៊ីនមេត្រូវបានចាប់ផ្ដើម ប៉ុន្តែមិនបានឆ្លើយតបទេ។</string>
     <string name="notification_adb_pairing_stopped_title">ការផ្គូផ្គងបានឈប់</string>
     <string name="notification_adb_pairing_stopped_text">គ្មានលេខកូដផ្គូផ្គងត្រូវបានបញ្ចូលក្នុងរយៈពេល 10 នាទីទេ។ សូមចុចព្យាយាមម្ដងទៀតដើម្បីស្វែងរកម្ដងទៀត។</string>
+    <string name="terminal_export_done">បាននាំចេញឯកសារ</string>
+    <string name="terminal_export_failed">មិនអាចនាំចេញឯកសារបានទេ</string>
 </resources>

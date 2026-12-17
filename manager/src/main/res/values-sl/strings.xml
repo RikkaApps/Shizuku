@@ -65,4 +65,6 @@
     <string name="notification_boot_start_failed_no_binder">Strežnik je bil zagnan, vendar se ni odzval.</string>
     <string name="notification_adb_pairing_stopped_title">Seznanjanje ustavljeno</string>
     <string name="notification_adb_pairing_stopped_text">V 10 minutah ni bila vnesena nobena koda za seznanjanje. Dotaknite se Poskusi znova za vnovično iskanje.</string>
+    <string name="terminal_export_done">Datoteke izvožene</string>
+    <string name="terminal_export_failed">Datotek ni bilo mogoče izvoziti</string>
 </resources>

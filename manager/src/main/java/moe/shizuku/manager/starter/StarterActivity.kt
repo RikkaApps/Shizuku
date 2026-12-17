@@ -158,8 +158,21 @@ private class ViewModel(
     @Volatile
     private var cleared = false
 
+    /** The connection of the start under way, and whether the starter has said anything yet. */
+    @Volatile
+    private var activeClient: AdbClient? = null
+
+    @Volatile
+    private var starterSpoke = false
+
     override fun onCleared() {
         cleared = true
+        // A port that took the connection and says nothing is not adbd: it is let go with the
+        // screen, rather than holding its socket for minutes. Once the starter speaks, the start
+        // is a real one, and it finishes, as stopping it halfway could leave no server at all.
+        if (!starterSpoke) {
+            activeClient?.abort()
+        }
         Shizuku.removeBinderReceivedListener(binderListener)
     }
 
@@ -224,6 +237,8 @@ private class ViewModel(
     }
 
     private fun startAdb(host: String, firstPort: Int) {
+        // Not the screen's scope: a start that has begun finishes after the screen is gone, or
+        // there may be no server at all. What can be ended with it is, in onCleared.
         GlobalScope.launch(Dispatchers.IO) {
             val key = try {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
@@ -267,14 +282,19 @@ private class ViewModel(
     /** Runs the starter over [port]; returns what failed, or null. */
     private fun runStarter(host: String, port: Int, key: AdbKey): Throwable? {
         val client = AdbClient(host, port, key, requireTls)
+        starterSpoke = false
+        activeClient = client
+        if (cleared) client.abort()
         return client.runCatching {
             try {
                 connect()
                 shellCommand(Starter.internalCommand) {
+                    starterSpoke = true
                     synchronized(sb) { sb.append(String(it)) }
                     postResult()
                 }
             } finally {
+                activeClient = null
                 // Also when it fails, or its socket stays open.
                 close()
             }

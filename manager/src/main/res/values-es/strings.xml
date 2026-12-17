@@ -147,4 +147,6 @@
     <string name="notification_boot_start_failed_no_binder">El servidor se inició, pero no respondió.</string>
     <string name="notification_adb_pairing_stopped_title">Vinculación detenida</string>
     <string name="notification_adb_pairing_stopped_text">No se introdujo ningún código de vinculación en 10 minutos. Toca Reintentar para buscar de nuevo.</string>
+    <string name="terminal_export_done">Archivos exportados</string>
+    <string name="terminal_export_failed">No se pudieron exportar los archivos</string>
 </resources>

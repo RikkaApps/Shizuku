@@ -82,6 +82,10 @@ class AdbPairingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var pairing: Job? = null
 
+    /** The pairing under way, to end it with the service: it may be waiting on its socket. */
+    @Volatile
+    private var activeClient: AdbPairingClient? = null
+
     override fun onCreate() {
         super.onCreate()
 
@@ -154,6 +158,8 @@ class AdbPairingService : Service() {
         super.onDestroy()
         handler.removeCallbacks(limit)
         stopSearch()
+        // Cancelling does not reach a pairing blocked on its socket.
+        activeClient?.abort()
         scope.cancel()
     }
 
@@ -162,17 +168,23 @@ class AdbPairingService : Service() {
      * in use has no such limit; this is so that one never turns into "not responding" again.
      */
     override fun onTimeout(startId: Int) {
-        stopForLimit()
+        stopForLimit(fromSystem = true)
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
-        stopForLimit()
+        stopForLimit(fromSystem = true)
     }
 
-    /** Stops searching and waiting, and says so, with a way to start again. */
-    private fun stopForLimit() {
-        // A code being checked right now is given its few seconds.
-        if (pairing?.isActive == true) {
+    /**
+     * Stops searching and waiting, and says so, with a way to start again. When the system says
+     * the time is up, at once: it ends a service that is still there seconds later.
+     */
+    private fun stopForLimit(fromSystem: Boolean = false) {
+        if (fromSystem) {
+            handler.removeCallbacks(limit)
+            activeClient?.abort()
+        } else if (pairing?.isActive == true) {
+            // A code being checked right now is given its few seconds.
             handler.postDelayed(limit, 30_000L)
             return
         }
@@ -208,7 +220,14 @@ class AdbPairingService : Service() {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
-                    AdbPairingClient(host, port, code, key).use { it.start() }
+                    AdbPairingClient(host, port, code, key).use {
+                        activeClient = it
+                        try {
+                            it.start()
+                        } finally {
+                            activeClient = null
+                        }
+                    }
                 }
             }
             result.exceptionOrNull()?.printStackTrace()

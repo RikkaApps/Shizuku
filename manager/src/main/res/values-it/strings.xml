@@ -148,4 +148,6 @@
     <string name="notification_boot_start_failed_no_binder">Il server è stato avviato ma non ha risposto.</string>
     <string name="notification_adb_pairing_stopped_title">Accoppiamento interrotto</string>
     <string name="notification_adb_pairing_stopped_text">Nessun codice di accoppiamento inserito entro 10 minuti. Tocca Riprova per cercare di nuovo.</string>
+    <string name="terminal_export_done">File esportati</string>
+    <string name="terminal_export_failed">Impossibile esportare i file</string>
 </resources>

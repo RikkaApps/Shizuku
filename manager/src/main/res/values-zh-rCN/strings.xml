@@ -141,4 +141,6 @@
     <string name="notification_boot_start_failed_no_binder">服务已启动，但没有响应。</string>
     <string name="notification_adb_pairing_stopped_title">配对已停止</string>
     <string name="notification_adb_pairing_stopped_text">10 分钟内未输入配对码。点按“重试”以重新搜索。</string>
+    <string name="terminal_export_done">文件已导出</string>
+    <string name="terminal_export_failed">无法导出文件</string>
 </resources>

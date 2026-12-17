@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Server sa spustil, ale neodpovedal.</string>
     <string name="notification_adb_pairing_stopped_title">Párovanie zastavené</string>
     <string name="notification_adb_pairing_stopped_text">Do 10 minút nebol zadaný žiadny párovací kód. Klepnutím na Skúsiť znova vyhľadáte znova.</string>
+    <string name="terminal_export_done">Súbory exportované</string>
+    <string name="terminal_export_failed">Súbory sa nepodarilo exportovať</string>
 </resources>

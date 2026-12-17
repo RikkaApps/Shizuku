@@ -148,4 +148,6 @@
     <string name="notification_boot_start_failed_no_binder">O servidor foi iniciado, mas não respondeu.</string>
     <string name="notification_adb_pairing_stopped_title">Sincronização parada</string>
     <string name="notification_adb_pairing_stopped_text">Não foi introduzido nenhum código de sincronização em 10 minutos. Toque em Tentar novamente para procurar outra vez.</string>
+    <string name="terminal_export_done">Ficheiros exportados</string>
+    <string name="terminal_export_failed">Não foi possível exportar os ficheiros</string>
 </resources>

@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">సర్వర్ ప్రారంభమైంది కానీ స్పందించలేదు.</string>
     <string name="notification_adb_pairing_stopped_title">పెయిరింగ్ ఆపివేయబడింది</string>
     <string name="notification_adb_pairing_stopped_text">10 నిమిషాలలో పెయిరింగ్ కోడ్ ఏదీ నమోదు చేయలేదు. మళ్లీ వెతకడానికి మళ్లీ ప్రయత్నించు నొక్కండి.</string>
+    <string name="terminal_export_done">ఫైల్‌లు ఎగుమతి అయ్యాయి</string>
+    <string name="terminal_export_failed">ఫైల్‌లను ఎగుమతి చేయలేకపోయాము</string>
 </resources>

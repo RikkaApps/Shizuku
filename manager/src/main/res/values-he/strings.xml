@@ -28,4 +28,6 @@
     <string name="notification_boot_start_failed_no_binder">השרת הופעל אך לא הגיב.</string>
     <string name="notification_adb_pairing_stopped_title">ההתאמה הופסקה</string>
     <string name="notification_adb_pairing_stopped_text">לא הוזן קוד התאמה בתוך 10 דקות. יש להקיש על ניסיון חוזר כדי לחפש שוב.</string>
+    <string name="terminal_export_done">הקבצים יוצאו</string>
+    <string name="terminal_export_failed">לא ניתן לייצא את הקבצים</string>
 </resources>

@@ -146,4 +146,6 @@
     <string name="notification_boot_start_failed_no_binder">서버가 시작되었지만 응답하지 않았습니다.</string>
     <string name="notification_adb_pairing_stopped_title">페어링이 중지됨</string>
     <string name="notification_adb_pairing_stopped_text">10분 안에 페어링 코드가 입력되지 않았습니다. 다시 검색하려면 재시도를 탭하세요.</string>
+    <string name="terminal_export_done">파일을 내보냈습니다</string>
+    <string name="terminal_export_failed">파일을 내보낼 수 없습니다</string>
 </resources>

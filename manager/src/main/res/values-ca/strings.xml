@@ -35,4 +35,6 @@
     <string name="notification_boot_start_failed_no_binder">El servidor s\'ha iniciat però no ha respost.</string>
     <string name="notification_adb_pairing_stopped_title">S\'ha aturat la vinculació</string>
     <string name="notification_adb_pairing_stopped_text">No s\'ha introduït cap codi de vinculació en 10 minuts. Toca Torna-ho a provar per cercar de nou.</string>
+    <string name="terminal_export_done">Fitxers exportats</string>
+    <string name="terminal_export_failed">No s\'han pogut exportar els fitxers</string>
 </resources>

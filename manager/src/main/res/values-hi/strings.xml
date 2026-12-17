@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">सर्वर शुरू हुआ लेकिन उसने जवाब नहीं दिया।</string>
     <string name="notification_adb_pairing_stopped_title">पेयरिंग रुक गई</string>
     <string name="notification_adb_pairing_stopped_text">10 मिनट में कोई पेयरिंग कोड नहीं डाला गया। फिर से खोजने के लिए फिर से कोशिश करें पर टैप करें।</string>
+    <string name="terminal_export_done">फ़ाइलें निर्यात हो गईं</string>
+    <string name="terminal_export_failed">फ़ाइलें निर्यात नहीं हो सकीं</string>
 </resources>

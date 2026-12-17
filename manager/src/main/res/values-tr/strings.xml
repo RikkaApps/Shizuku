@@ -149,4 +149,6 @@
     <string name="notification_boot_start_failed_no_binder">Sunucu başlatıldı ancak yanıt vermedi.</string>
     <string name="notification_adb_pairing_stopped_title">Eşleme durduruldu</string>
     <string name="notification_adb_pairing_stopped_text">10 dakika içinde eşleme kodu girilmedi. Yeniden aramak için Tekrar dene\'ye dokunun.</string>
+    <string name="terminal_export_done">Dosyalar dışa aktarıldı</string>
+    <string name="terminal_export_failed">Dosyalar dışa aktarılamadı</string>
 </resources>

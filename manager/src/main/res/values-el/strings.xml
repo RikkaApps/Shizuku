@@ -34,4 +34,6 @@
     <string name="notification_boot_start_failed_no_binder">Ο διακομιστής ξεκίνησε αλλά δεν απάντησε.</string>
     <string name="notification_adb_pairing_stopped_title">Η σύζευξη σταμάτησε</string>
     <string name="notification_adb_pairing_stopped_text">Δεν εισήχθη κωδικός σύζευξης μέσα σε 10 λεπτά. Πατήστε Επανάληψη για νέα αναζήτηση.</string>
+    <string name="terminal_export_done">Τα αρχεία εξήχθησαν</string>
+    <string name="terminal_export_failed">Δεν ήταν δυνατή η εξαγωγή των αρχείων</string>
 </resources>

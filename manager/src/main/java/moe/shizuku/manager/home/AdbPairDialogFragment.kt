@@ -22,6 +22,7 @@ import androidx.lifecycle.MutableLiveData
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
@@ -186,12 +187,18 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
         adbMdns.start()
     }
 
-    /** The pairing under way, closed with the dialog: it may be waiting on whatever answered. */
+    /** The pairing under way, ended with the dialog: it may be waiting on whatever answered. */
     @Volatile
     private var activeClient: AdbPairingClient? = null
 
+    /** On the main thread only. */
+    private var pairing: Job? = null
+
     fun run(port: Int, password: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        // One at a time: a second tap on OK started a second pairing with the same code, which
+        // can be used once, and the first was no longer ended with the dialog.
+        if (pairing?.isActive == true) return
+        pairing = viewModelScope.launch(Dispatchers.IO) {
             val host = "127.0.0.1"
 
             val key = try {
@@ -225,6 +232,7 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
     override fun onCleared() {
         super.onCleared()
         adbMdns.stop()
-        activeClient?.let { runCatching { it.close() } }
+        // Aborted, not closed: closing frees what the pairing thread may be using right then.
+        activeClient?.abort()
     }
 }

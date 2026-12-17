@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">ڕاژەکار دەستیپێکرد بەڵام وەڵامی نەدایەوە.</string>
     <string name="notification_adb_pairing_stopped_title">جووتکردن وەستێنرا</string>
     <string name="notification_adb_pairing_stopped_text">لە ماوەی 10 خولەکدا هیچ کۆدێکی جووتکردن نەنووسرا. بۆ گەڕانەوە دووبارە هەوڵبدەرەوە دابگرە.</string>
+    <string name="terminal_export_done">فایلەکان هەناردە کران</string>
+    <string name="terminal_export_failed">نەتوانرا فایلەکان هەناردە بکرێن</string>
 </resources>

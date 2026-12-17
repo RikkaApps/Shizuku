@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Palvelin käynnistettiin, mutta se ei vastannut.</string>
     <string name="notification_adb_pairing_stopped_title">Laiteparin muodostus pysäytetty</string>
     <string name="notification_adb_pairing_stopped_text">Laiteparikoodia ei syötetty 10 minuutin kuluessa. Napauta Yritä uudelleen etsiäksesi uudelleen.</string>
+    <string name="terminal_export_done">Tiedostot viety</string>
+    <string name="terminal_export_failed">Tiedostoja ei voitu viedä</string>
 </resources>

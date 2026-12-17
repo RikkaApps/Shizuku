@@ -146,4 +146,6 @@
     <string name="notification_boot_start_failed_no_binder">伺服器已啟動，但沒有回應。</string>
     <string name="notification_adb_pairing_stopped_title">配對已停止</string>
     <string name="notification_adb_pairing_stopped_text">10 分鐘內未輸入配對碼。輕觸「重試」即可重新搜尋。</string>
+    <string name="terminal_export_done">檔案已匯出</string>
+    <string name="terminal_export_failed">無法匯出檔案</string>
 </resources>

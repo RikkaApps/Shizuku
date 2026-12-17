@@ -160,4 +160,6 @@ A %1$s segítségével bármely terminálalkalmazásban csatlakozhat a Shizuku �
     <string name="notification_boot_start_failed_no_binder">A szerver elindult, de nem válaszolt.</string>
     <string name="notification_adb_pairing_stopped_title">Párosítás leállítva</string>
     <string name="notification_adb_pairing_stopped_text">10 percen belül nem adtál meg párosítókódot. Koppints az Újra gombra az újbóli kereséshez.</string>
+    <string name="terminal_export_done">Fájlok exportálva</string>
+    <string name="terminal_export_failed">Nem sikerült exportálni a fájlokat</string>
 </resources>

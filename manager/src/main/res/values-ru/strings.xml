@@ -149,4 +149,6 @@
     <string name="notification_boot_start_failed_no_binder">Сервер был запущен, но не ответил.</string>
     <string name="notification_adb_pairing_stopped_title">Сопряжение остановлено</string>
     <string name="notification_adb_pairing_stopped_text">Код сопряжения не был введён в течение 10 минут. Нажмите «Повторить», чтобы искать снова.</string>
+    <string name="terminal_export_done">Файлы экспортированы</string>
+    <string name="terminal_export_failed">Не удалось экспортировать файлы</string>
 </resources>

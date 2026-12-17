@@ -139,4 +139,6 @@
     <string name="notification_boot_start_failed_no_binder">Server başladıldı, amma cavab vermədi.</string>
     <string name="notification_adb_pairing_stopped_title">Cütləşmə dayandırıldı</string>
     <string name="notification_adb_pairing_stopped_text">10 dəqiqə ərzində cütləşmə kodu daxil edilmədi. Yenidən axtarmaq üçün Yenidən cəhd et-ə toxunun.</string>
+    <string name="terminal_export_done">Fayllar ixrac edildi</string>
+    <string name="terminal_export_failed">Faylları ixrac etmək mümkün olmadı</string>
 </resources>

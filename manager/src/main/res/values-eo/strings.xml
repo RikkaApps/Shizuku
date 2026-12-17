@@ -35,4 +35,6 @@
     <string name="notification_boot_start_failed_no_binder">La servilo estis lanĉita sed ne respondis.</string>
     <string name="notification_adb_pairing_stopped_title">Parigo ĉesis</string>
     <string name="notification_adb_pairing_stopped_text">Neniu pariga kodo estis enigita dum 10 minutoj. Tuŝu Reprovi por serĉi denove.</string>
+    <string name="terminal_export_done">Dosieroj eksportitaj</string>
+    <string name="terminal_export_failed">Ne eblis eksporti la dosierojn</string>
 </resources>

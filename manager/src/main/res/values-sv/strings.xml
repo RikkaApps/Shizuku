@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Servern startades men svarade inte.</string>
     <string name="notification_adb_pairing_stopped_title">Parkopplingen stoppades</string>
     <string name="notification_adb_pairing_stopped_text">Ingen parkopplingskod angavs inom 10 minuter. Tryck på Försök igen för att söka igen.</string>
+    <string name="terminal_export_done">Filer exporterade</string>
+    <string name="terminal_export_failed">Det gick inte att exportera filerna</string>
 </resources>

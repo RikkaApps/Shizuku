@@ -146,4 +146,6 @@
     <string name="notification_boot_start_failed_no_binder">เริ่มเซิร์ฟเวอร์แล้วแต่ไม่ตอบสนอง</string>
     <string name="notification_adb_pairing_stopped_title">หยุดการจับคู่แล้ว</string>
     <string name="notification_adb_pairing_stopped_text">ไม่มีการป้อนรหัสจับคู่ภายใน 10 นาที แตะลองอีกครั้งเพื่อค้นหาอีกครั้ง</string>
+    <string name="terminal_export_done">ส่งออกไฟล์แล้ว</string>
+    <string name="terminal_export_failed">ส่งออกไฟล์ไม่ได้</string>
 </resources>

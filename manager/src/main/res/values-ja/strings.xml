@@ -146,4 +146,6 @@
     <string name="notification_boot_start_failed_no_binder">サーバーは開始されましたが、応答がありませんでした。</string>
     <string name="notification_adb_pairing_stopped_title">ペア設定を停止しました</string>
     <string name="notification_adb_pairing_stopped_text">10 分以内にペア設定コードが入力されませんでした。[再試行] をタップすると再度検索します。</string>
+    <string name="terminal_export_done">ファイルをエクスポートしました</string>
+    <string name="terminal_export_failed">ファイルをエクスポートできませんでした</string>
 </resources>

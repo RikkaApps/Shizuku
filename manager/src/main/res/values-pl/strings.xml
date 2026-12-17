@@ -149,4 +149,6 @@
     <string name="notification_boot_start_failed_no_binder">Serwer został uruchomiony, ale nie odpowiedział.</string>
     <string name="notification_adb_pairing_stopped_title">Parowanie zatrzymane</string>
     <string name="notification_adb_pairing_stopped_text">W ciągu 10 minut nie wpisano kodu parowania. Kliknij Ponów, aby wyszukać ponownie.</string>
+    <string name="terminal_export_done">Pliki wyeksportowane</string>
+    <string name="terminal_export_failed">Nie udało się wyeksportować plików</string>
 </resources>

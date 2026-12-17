@@ -3,7 +3,13 @@ package moe.shizuku.manager.shell
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.util.Log
 import android.view.View
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.result.contract.ActivityResultContracts
 import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
@@ -26,37 +32,53 @@ class ShellTutorialActivity : AppBarActivity() {
     private val openDocumentsTree =
         registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree: Uri? ->
             if (tree == null) return@registerForActivityResult
-
-            val cr = contentResolver
-            val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val child =
-                DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-
-            cr.query(
-                child,
-                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
-                null,
-                null,
-                null
-            )?.use {
-                while (it.moveToNext()) {
-                    val id = it.getString(0)
-                    val name = it.getString(1)
-                    if (name == SH_NAME || name == DEX_NAME) {
-                        DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, id))
-                    }
-                }
+            // Off the main thread: a storage provider may be slow, or a cloud one. The result is
+            // said either way; a failure was silent, which left the user with missing files.
+            lifecycleScope.launch {
+                val result = withContext(Dispatchers.IO) { runCatching { exportTo(tree) } }
+                result.exceptionOrNull()?.let { Log.w("ShellTutorial", "export", it) }
+                Toast.makeText(
+                    this@ShellTutorialActivity,
+                    if (result.isSuccess) R.string.terminal_export_done else R.string.terminal_export_failed,
+                    Toast.LENGTH_LONG
+                ).show()
             }
-
-            fun writeToDocument(name: String) {
-                DocumentsContract.createDocument(contentResolver, doc, "application/octet-stream", name)?.runCatching {
-                    cr.openOutputStream(this)?.let { assets.open(name).copyTo(it) }
-                }
-            }
-
-            writeToDocument(SH_NAME)
-            writeToDocument(DEX_NAME)
         }
+
+    /** Writes rish and its dex to [tree], in place of files of the same names. */
+    private fun exportTo(tree: Uri) {
+        val cr = contentResolver
+        val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val child =
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+
+        cr.query(
+            child,
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+            null,
+            null,
+            null
+        )?.use {
+            while (it.moveToNext()) {
+                val id = it.getString(0)
+                val name = it.getString(1)
+                if (name == SH_NAME || name == DEX_NAME) {
+                    DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+                }
+            }
+        }
+
+        fun writeToDocument(name: String) {
+            val uri = DocumentsContract.createDocument(cr, doc, "application/octet-stream", name)
+                ?: throw java.io.IOException("could not create $name")
+            // Both closed: a provider may write the file only once its stream is closed.
+            val out = cr.openOutputStream(uri) ?: throw java.io.IOException("could not write $name")
+            out.use { output -> assets.open(name).use { input -> input.copyTo(output) } }
+        }
+
+        writeToDocument(SH_NAME)
+        writeToDocument(DEX_NAME)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

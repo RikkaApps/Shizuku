@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">The servour was bigonne but answerde nat.</string>
     <string name="notification_adb_pairing_stopped_title">Peiryng stynted</string>
     <string name="notification_adb_pairing_stopped_text">No peiryng code was entred withinne 10 minutes. Touche Retry to seke agayn.</string>
+    <string name="terminal_export_done">Filis sent out</string>
+    <string name="terminal_export_failed">Coude nat sende out the filis</string>
 </resources>

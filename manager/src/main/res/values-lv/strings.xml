@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Serveris tika palaists, bet neatbildēja.</string>
     <string name="notification_adb_pairing_stopped_title">Savienošana pārī apturēta</string>
     <string name="notification_adb_pairing_stopped_text">10 minūšu laikā netika ievadīts savienošanas pārī kods. Pieskarieties Mēģināt vēlreiz, lai meklētu vēlreiz.</string>
+    <string name="terminal_export_done">Faili eksportēti</string>
+    <string name="terminal_export_failed">Failus neizdevās eksportēt</string>
 </resources>

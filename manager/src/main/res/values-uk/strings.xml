@@ -149,4 +149,6 @@
     <string name="notification_boot_start_failed_no_binder">Сервер запущено, але він не відповів.</string>
     <string name="notification_adb_pairing_stopped_title">Створення пари зупинено</string>
     <string name="notification_adb_pairing_stopped_text">Протягом 10 хвилин не введено код створення пари. Натисніть «Повторити», щоб шукати знову.</string>
+    <string name="terminal_export_done">Файли експортовано</string>
+    <string name="terminal_export_failed">Не вдалося експортувати файли</string>
 </resources>

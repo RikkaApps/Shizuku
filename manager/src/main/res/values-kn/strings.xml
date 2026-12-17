@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">ಸರ್ವರ್ ಪ್ರಾರಂಭವಾಯಿತು ಆದರೆ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ.</string>
     <string name="notification_adb_pairing_stopped_title">ಜೋಡಣೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ</string>
     <string name="notification_adb_pairing_stopped_text">10 ನಿಮಿಷಗಳಲ್ಲಿ ಯಾವುದೇ ಜೋಡಣೆ ಕೋಡ್ ನಮೂದಿಸಲಾಗಿಲ್ಲ. ಮತ್ತೆ ಹುಡುಕಲು ಮರುಪ್ರಯತ್ನಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="terminal_export_done">ಫೈಲ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಲಾಗಿದೆ</string>
+    <string name="terminal_export_failed">ಫೈಲ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಲಾಗಲಿಲ್ಲ</string>
 </resources>

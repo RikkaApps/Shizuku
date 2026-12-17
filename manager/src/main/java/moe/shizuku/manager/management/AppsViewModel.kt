@@ -17,6 +17,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import moe.shizuku.manager.authorization.AuthorizationManager
 import rikka.lifecycle.Resource
 import rikka.lifecycle.activityViewModels
@@ -42,30 +45,74 @@ class AppsViewModel(context: Context) : ViewModel() {
      */
     val granted: MutableMap<Int, Boolean> = ConcurrentHashMap()
 
-    fun load(onlyCount: Boolean = false) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val list: MutableList<PackageInfo> = ArrayList()
-                var count = 0
-                val applications = AuthorizationManager.getPackagesWithFlags()
-                applications.packages.forEachIndexed { i, pi ->
-                    list.add(pi)
-                    val uid = pi.applicationInfo!!.uid
-                    // Sent with the list by a current server; asked one by one of an older one.
-                    val allowed = applications.flags?.let { AuthorizationManager.isAllowed(it[i]) }
-                        ?: AuthorizationManager.granted(pi.packageName, uid)
-                    granted[uid] = allowed
-                    if (allowed) count++
-                }
-                if (!onlyCount) _packages.postValue(Resource.success(list))
-                _grantedCount.postValue(Resource.success(count))
-            } catch (e: CancellationException) {
+    /** Changes asked for and not done yet: the list is not read again until there are none. */
+    private val pendingChanges = AtomicInteger()
 
-            } catch (e: Throwable) {
-                _packages.postValue(Resource.error(e, null))
-                // The last count stays: a failed read says nothing of how many apps are allowed.
-                _grantedCount.postValue(Resource.error(e, _grantedCount.value?.data ?: 0))
+    /** Bumped by each change done: a read begun before one is out of date. */
+    private val generation = AtomicInteger()
+
+    /** The read under way, on the main thread: what it reads, and as of which change. */
+    private var loading: Job? = null
+    private var loadingAll = false
+    private var loadingGeneration = -1
+
+    /**
+     * Reads the list again, or only who is allowed when [onlyCount]. One read at a time: a read
+     * under way that answers the same, begun after the last change, is not made twice, as on
+     * start, when the screen asks once for the binder and once for showing.
+     */
+    @MainThread
+    fun load(onlyCount: Boolean = false) {
+        val gen = generation.get()
+        if (loading?.isActive == true && loadingGeneration == gen && (loadingAll || onlyCount)) {
+            return
+        }
+        // A whole read asked for stays one, if a count is asked for while it is under way.
+        val all = !onlyCount || (loading?.isActive == true && loadingAll)
+        loading?.cancel()
+        loadingAll = all
+        loadingGeneration = gen
+        loading = viewModelScope.launch(Dispatchers.IO) {
+            read(onlyCount = !all, gen = gen) { isActive }
+        }
+    }
+
+    /**
+     * Reads who is allowed, and the list unless [onlyCount]. What it read is kept only if no
+     * change was made or asked for meanwhile, and [current] still says so: otherwise it is out
+     * of date, and the read after the last change says what is true.
+     */
+    private fun read(onlyCount: Boolean, gen: Int, current: () -> Boolean) {
+        fun upToDate() = current() && generation.get() == gen && pendingChanges.get() == 0
+        try {
+            val list: MutableList<PackageInfo> = ArrayList()
+            val allowedByUid = HashMap<Int, Boolean>()
+            var count = 0
+            val applications = AuthorizationManager.getPackagesWithFlags()
+            applications.packages.forEachIndexed { i, pi ->
+                list.add(pi)
+                val uid = pi.applicationInfo!!.uid
+                // Sent with the list by a current server; asked one by one of an older one.
+                val allowed = applications.flags?.let { AuthorizationManager.isAllowed(it[i]) }
+                    ?: AuthorizationManager.granted(pi.packageName, uid)
+                allowedByUid[uid] = allowed
+                if (allowed) count++
             }
+            if (!current()) return
+            // The switches only: the apps listed are the same whatever was changed since.
+            val switchesUpToDate = upToDate()
+            if (switchesUpToDate) granted.putAll(allowedByUid)
+            if (!onlyCount) _packages.postValue(Resource.success(list))
+            if (switchesUpToDate) _grantedCount.postValue(Resource.success(count))
+        } catch (e: CancellationException) {
+
+        } catch (e: Throwable) {
+            if (!current()) return
+            // Only for a read of the list: the list screen closes on it, and a count read again
+            // after a switch, which failed for a moment, closed it under the user.
+            if (!onlyCount) _packages.postValue(Resource.error(e, null))
+            // The last count stays: a failed read says nothing of how many apps are allowed.
+            _grantedCount.postValue(Resource.error(e, _grantedCount.value?.data ?: 0))
         }
     }
 
@@ -80,6 +127,7 @@ class AppsViewModel(context: Context) : ViewModel() {
      */
     fun setAllowed(packageName: String, uid: Int, allowed: Boolean, onAdbLimited: () -> Unit) {
         granted[uid] = allowed
+        pendingChanges.incrementAndGet()
         viewModelScope.launch {
             val limited = changes.withLock {
                 withContext(Dispatchers.IO) {
@@ -98,8 +146,11 @@ class AppsViewModel(context: Context) : ViewModel() {
                     }
                 }
             }
+            generation.incrementAndGet()
             if (limited) onAdbLimited()
-            load(true)
+            // Once the last change asked for is done: read before, the switches tapped since
+            // were set back to what the server had before them.
+            if (pendingChanges.decrementAndGet() == 0) load(true)
         }
     }
 }

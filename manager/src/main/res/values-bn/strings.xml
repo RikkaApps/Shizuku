@@ -24,4 +24,6 @@
     <string name="notification_boot_start_failed_no_binder">সার্ভার চালু হয়েছিল কিন্তু সাড়া দেয়নি।</string>
     <string name="notification_adb_pairing_stopped_title">পেয়ারিং বন্ধ হয়েছে</string>
     <string name="notification_adb_pairing_stopped_text">১০ মিনিটের মধ্যে কোনো পেয়ারিং কোড দেওয়া হয়নি। আবার খুঁজতে আবার চেষ্টা করুন-এ ট্যাপ করুন।</string>
+    <string name="terminal_export_done">ফাইল রপ্তানি হয়েছে</string>
+    <string name="terminal_export_failed">ফাইল রপ্তানি করা যায়নি</string>
 </resources>

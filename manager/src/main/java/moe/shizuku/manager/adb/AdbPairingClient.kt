@@ -200,7 +200,15 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
         Stopped
     }
 
-    private lateinit var socket: Socket
+    /** Guards [socket] and [aborted] between the pairing thread and [abort]. */
+    private val lock = Any()
+
+    @Volatile
+    private var socket: Socket? = null
+
+    @Volatile
+    private var aborted = false
+
     private lateinit var inputStream: DataInputStream
     private lateinit var outputStream: DataOutputStream
 
@@ -229,8 +237,28 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
         return true
     }
 
+    /**
+     * Ends a pairing under way, from another thread: the socket it waits on is closed, and one not
+     * made yet is not connected. The pairing then fails on its own thread, which [close]s it; the
+     * pairing context is not touched here, as that thread may be using it.
+     */
+    fun abort() {
+        val s = synchronized(lock) {
+            aborted = true
+            socket
+        }
+        runCatching { s?.close() }
+    }
+
     private fun setupTlsConnection() {
-        socket = Socket()
+        val socket = Socket()
+        synchronized(lock) {
+            if (aborted) {
+                runCatching { socket.close() }
+                throw java.io.InterruptedIOException("Pairing aborted")
+            }
+            this.socket = socket
+        }
         socket.connect(java.net.InetSocketAddress(host, port), 5000)
         socket.soTimeout = 15000
         socket.tcpNoDelay = true
@@ -325,6 +353,7 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
         return true
     }
 
+    /** Only on the thread that ran [start], once it is done: for another thread, see [abort]. */
     override fun close() {
         if (::inputStream.isInitialized) {
             try { inputStream.close() } catch (_: Throwable) {}
@@ -332,9 +361,7 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
         if (::outputStream.isInitialized) {
             try { outputStream.close() } catch (_: Throwable) {}
         }
-        if (::socket.isInitialized) {
-            try { socket.close() } catch (_: Exception) {}
-        }
+        socket?.let { try { it.close() } catch (_: Exception) {} }
 
         if (::pairingContext.isInitialized) {
             pairingContext.destroy()

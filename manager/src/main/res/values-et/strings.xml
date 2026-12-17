@@ -18,4 +18,6 @@
     <string name="notification_boot_start_failed_no_binder">Server käivitati, kuid see ei vastanud.</string>
     <string name="notification_adb_pairing_stopped_title">Sidumine peatati</string>
     <string name="notification_adb_pairing_stopped_text">10 minuti jooksul ei sisestatud sidumiskoodi. Uuesti otsimiseks puuduta Proovi uuesti.</string>
+    <string name="terminal_export_done">Failid eksporditud</string>
+    <string name="terminal_export_failed">Faile ei õnnestunud eksportida</string>
 </resources>

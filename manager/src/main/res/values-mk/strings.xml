@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Серверот беше стартуван, но не одговори.</string>
     <string name="notification_adb_pairing_stopped_title">Спарувањето е запрено</string>
     <string name="notification_adb_pairing_stopped_text">Не беше внесен код за спарување во рок од 10 минути. Допрете Обиди се повторно за ново пребарување.</string>
+    <string name="terminal_export_done">Датотеките се извезени</string>
+    <string name="terminal_export_failed">Датотеките не можеа да се извезат</string>
 </resources>

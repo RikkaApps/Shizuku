@@ -23,4 +23,6 @@
     <string name="notification_boot_start_failed_no_binder">சர்வர் தொடங்கியது, ஆனால் பதிலளிக்கவில்லை.</string>
     <string name="notification_adb_pairing_stopped_title">இணைத்தல் நிறுத்தப்பட்டது</string>
     <string name="notification_adb_pairing_stopped_text">10 நிமிடங்களுக்குள் இணைத்தல் குறியீடு எதுவும் உள்ளிடப்படவில்லை. மீண்டும் தேட மீண்டும் முயல் என்பதைத் தட்டவும்.</string>
+    <string name="terminal_export_done">கோப்புகள் ஏற்றுமதி செய்யப்பட்டன</string>
+    <string name="terminal_export_failed">கோப்புகளை ஏற்றுமதி செய்ய முடியவில்லை</string>
 </resources>

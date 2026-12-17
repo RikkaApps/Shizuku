@@ -146,4 +146,6 @@
     <string name="notification_boot_start_failed_no_binder">Server telah dimulai tetapi tidak merespons.</string>
     <string name="notification_adb_pairing_stopped_title">Penyambungan dihentikan</string>
     <string name="notification_adb_pairing_stopped_text">Tidak ada kode penyambungan yang dimasukkan dalam 10 menit. Ketuk Coba lagi untuk mencari lagi.</string>
+    <string name="terminal_export_done">File diekspor</string>
+    <string name="terminal_export_failed">Tidak dapat mengekspor file</string>
 </resources>

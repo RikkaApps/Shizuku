@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">مۇلازىمېتىر باشلاندى، ئەمما جاۋاب قايتۇرمىدى.</string>
     <string name="notification_adb_pairing_stopped_title">جۈپلەش توختىدى</string>
     <string name="notification_adb_pairing_stopped_text">10 مىنۇت ئىچىدە جۈپلەش كودى كىرگۈزۈلمىدى. قايتا ئىزدەش ئۈچۈن قايتا سىناشنى چېكىڭ.</string>
+    <string name="terminal_export_done">ھۆججەتلەر چىقىرىلدى</string>
+    <string name="terminal_export_failed">ھۆججەتلەرنى چىقارغىلى بولمىدى</string>
 </resources>

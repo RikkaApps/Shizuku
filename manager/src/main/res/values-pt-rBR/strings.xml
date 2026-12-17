@@ -147,4 +147,6 @@
     <string name="notification_boot_start_failed_no_binder">O servidor foi iniciado, mas não respondeu.</string>
     <string name="notification_adb_pairing_stopped_title">Pareamento interrompido</string>
     <string name="notification_adb_pairing_stopped_text">Nenhum código de pareamento foi inserido em 10 minutos. Toque em Tentar novamente para procurar de novo.</string>
+    <string name="terminal_export_done">Arquivos exportados</string>
+    <string name="terminal_export_failed">Não foi possível exportar os arquivos</string>
 </resources>

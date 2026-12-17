@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Сервер басталды, бірақ жауап бермеді.</string>
     <string name="notification_adb_pairing_stopped_title">Жұптау тоқтатылды</string>
     <string name="notification_adb_pairing_stopped_text">10 минут ішінде жұптау коды енгізілмеді. Қайта іздеу үшін Қайталау түймесін түртіңіз.</string>
+    <string name="terminal_export_done">Файлдар экспортталды</string>
+    <string name="terminal_export_failed">Файлдарды экспорттау мүмкін болмады</string>
 </resources>

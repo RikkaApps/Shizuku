@@ -100,4 +100,6 @@
     <string name="notification_boot_start_failed_no_binder">Սերվերը գործարկվեց, բայց չպատասխանեց։</string>
     <string name="notification_adb_pairing_stopped_title">Զուգակցումը դադարեցվեց</string>
     <string name="notification_adb_pairing_stopped_text">10 րոպեի ընթացքում զուգակցման կոդ չմուտքագրվեց։ Կրկին որոնելու համար հպեք Կրկնել։</string>
+    <string name="terminal_export_done">Ֆայլերն արտահանվեցին</string>
+    <string name="terminal_export_failed">Չհաջողվեց արտահանել ֆայլերը</string>
 </resources>

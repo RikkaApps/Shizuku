@@ -148,4 +148,6 @@
     <string name="notification_boot_start_failed_no_binder">Serverul a fost pornit, dar nu a răspuns.</string>
     <string name="notification_adb_pairing_stopped_title">Asocierea s-a oprit</string>
     <string name="notification_adb_pairing_stopped_text">Nu s-a introdus niciun cod de asociere în 10 minute. Atinge Reîncearcă pentru a căuta din nou.</string>
+    <string name="terminal_export_done">Fișiere exportate</string>
+    <string name="terminal_export_failed">Fișierele nu au putut fi exportate</string>
 </resources>

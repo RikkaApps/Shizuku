@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">De Server gouf gestart, huet awer net geäntwert.</string>
     <string name="notification_adb_pairing_stopped_title">Koppelen gestoppt</string>
     <string name="notification_adb_pairing_stopped_text">Bannent 10 Minutten gouf kee Koppelcode aginn. Tipp op Nach eng Kéier fir nei ze sichen.</string>
+    <string name="terminal_export_done">Fichieren exportéiert</string>
+    <string name="terminal_export_failed">D\'Fichiere konnten net exportéiert ginn</string>
 </resources>

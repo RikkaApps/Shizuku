@@ -15,4 +15,6 @@
     <string name="notification_boot_start_failed_no_binder">Poslužitelj je pokrenut, ali nije odgovorio.</string>
     <string name="notification_adb_pairing_stopped_title">Uparivanje zaustavljeno</string>
     <string name="notification_adb_pairing_stopped_text">Kod za uparivanje nije unesen unutar 10 minuta. Dodirnite Pokušaj ponovno za novo traženje.</string>
+    <string name="terminal_export_done">Datoteke izvezene</string>
+    <string name="terminal_export_failed">Datoteke nije bilo moguće izvesti</string>
 </resources>
