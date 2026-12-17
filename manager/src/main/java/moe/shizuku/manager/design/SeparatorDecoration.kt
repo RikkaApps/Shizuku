@@ -36,12 +36,12 @@ class SeparatorDecoration(
                 continue
             }
             val params = child.layoutParams as? RecyclerView.LayoutParams
-            val bottom = child.bottom + (params?.bottomMargin ?: 0)
+            val bottom = (child.bottom + (params?.bottomMargin ?: 0)).toFloat()
             parent.getDecoratedBoundsWithMargins(child, bounds)
             canvas.drawRect(
                 insetStart,
                 bottom - thickness,
-                parent.width - insetEnd,
+                parent.width.toFloat() - insetEnd,
                 bottom,
                 currentPaint
             )

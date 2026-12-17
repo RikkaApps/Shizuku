@@ -158,7 +158,7 @@ class AppManagerRepository(private val context: Context) {
 
     // ------------------------------------------------------------ actions
 
-    private fun userId(): Int = android.os.Process.myUserId()
+    private fun userId(): Int = android.os.UserHandle.myUserId()
 
     fun forceStop(entry: AppEntry): Outcome {
         val result = ShizukuShell.execute("am force-stop ${entry.packageName}")
@@ -257,7 +257,7 @@ class AppManagerRepository(private val context: Context) {
             .map { it.trim() }
             .firstOrNull { it.startsWith("package:") }
             ?.removePrefix("package:")
-            : return Outcome.fail(
+            ?: return Outcome.fail(
                 context.getString(
                     R.string.appmgr_backup_failed,
                     context.getString(R.string.ios_error_generic)

@@ -3,6 +3,7 @@ package moe.shizuku.manager.design
 import android.content.Context
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -18,7 +19,7 @@ import moe.shizuku.manager.R
  * content height and can be dragged to a peek height, skipping the collapsed state
  * (a sheet is never dismissed by a small drag, matching iOS).
  */
-class IosBottomSheet(context: Context) : BottomSheetDialog(context, R.style.Ios_BottomSheetDialog) {
+open class IosBottomSheet(context: Context) : BottomSheetDialog(context, R.style.Ios_BottomSheetDialog) {
 
     private val scrollView = ScrollView(context)
     private val column = LinearLayout(context)
@@ -91,9 +92,9 @@ class IosBottomSheet(context: Context) : BottomSheetDialog(context, R.style.Ios_
             topMargin = Tokens.dimen(context, R.dimen.ios_space_2)
         })
 
-        scrollView.addView(column, ScrollView.LayoutParams(
-            ScrollView.LayoutParams.MATCH_PARENT,
-            ScrollView.LayoutParams.WRAP_CONTENT
+        scrollView.addView(column, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
         ))
         setContentView(scrollView)
     }
