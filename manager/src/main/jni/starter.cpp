@@ -209,6 +209,54 @@ static int switch_cgroup() {
     return -1;
 }
 
+/** The package manager's path of the manager's base apk, or an empty string. */
+static std::string pm_apk_path() {
+    std::string path;
+    auto f = popen("pm path " PACKAGE_NAME, "r");
+    if (f) {
+        char line[PATH_MAX]{0};
+        if (fgets(line, PATH_MAX, f)) {
+            trim(line);
+            if (strstr(line, "package:") == line) {
+                path = line + strlen("package:");
+            }
+        }
+        pclose(f);
+    }
+    return path;
+}
+
+/**
+ * Whether [path] is where the package manager installs the manager:
+ * /data/app/[~~<random>/]moe.shizuku.privileged.api-<random>/base.apk, owned by system. For when
+ * the package manager cannot be asked yet (a root start early in boot).
+ */
+static bool is_installed_manager_apk(const char *path) {
+    char real[PATH_MAX];
+    if (!realpath(path, real)) return false;
+    std::string r(real);
+
+    static const std::string data_app = "/data/app/";
+    static const std::string base_apk = "/base.apk";
+    if (r.compare(0, data_app.size(), data_app) != 0) return false;
+    if (r.size() <= data_app.size() + base_apk.size()
+        || r.compare(r.size() - base_apk.size(), base_apk.size(), base_apk) != 0) {
+        return false;
+    }
+    auto dir = r.substr(0, r.size() - base_apk.size());
+    auto name = dir.substr(dir.rfind('/') + 1);
+    if (name.rfind(PACKAGE_NAME "-", 0) != 0) return false;
+
+    struct stat st{};
+    return stat(real, &st) == 0 && S_ISREG(st.st_mode) && st.st_uid == 1000 /* AID_SYSTEM */;
+}
+
+/** Whether [a] and [b] are the same file. */
+static bool same_file(const char *a, const char *b) {
+    struct stat sa{}, sb{};
+    return stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino;
+}
+
 int main(int argc, char *argv[]) {
     // Run from a session the server itself hosts (rish, or a process an app started), this
     // process's output goes through the server it is about to kill. Writing after that raises
@@ -294,22 +342,25 @@ int main(int argc, char *argv[]) {
         }
     });
 
-    if (access(apk_path.c_str(), R_OK) == 0) {
-        printf("info: use apk path from argv\n");
+    // The server is loaded from this apk and runs as root or shell, so it must be the installed
+    // manager's: anything that can run this starter could name its own apk otherwise. The
+    // package manager says which; a path from argv is taken when it agrees, or, when it cannot
+    // be asked, when it is where the manager is installed.
+    auto pm_path = pm_apk_path();
+    if (!apk_path.empty()) {
+        bool trusted = pm_path.empty()
+                       ? is_installed_manager_apk(apk_path.c_str())
+                       : same_file(apk_path.c_str(), pm_path.c_str());
+        if (trusted) {
+            printf("info: use apk path from argv\n");
+        } else {
+            printf("warn: apk path from argv is not the installed manager, ignored: %s\n", apk_path.c_str());
+            apk_path.clear();
+        }
         fflush(stdout);
     }
-
     if (apk_path.empty()) {
-        auto f = popen("pm path " PACKAGE_NAME, "r");
-        if (f) {
-            char line[PATH_MAX]{0};
-            fgets(line, PATH_MAX, f);
-            trim(line);
-            if (strstr(line, "package:") == line) {
-                apk_path = line + strlen("package:");
-            }
-            pclose(f);
-        }
+        apk_path = pm_path;
     }
 
     if (apk_path.empty()) {

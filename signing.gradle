@@ -15,3 +15,17 @@ if (ksFile.canRead()) {
     android.signingConfigs.sign.keyAlias = android.signingConfigs.debug.keyAlias
     android.signingConfigs.sign.keyPassword = android.signingConfigs.debug.keyPassword
 }
+
+// Without a key of its own, the release is signed with the debug key: anyone has that one, and
+// could ship an update the installed app would take. A release must be signed with a real key.
+gradle.taskGraph.whenReady { graph ->
+    def releaseTasks = graph.allTasks.findAll {
+        it.project == project && it.name ==~ /(package|sign)\w*Release\w*/
+    }
+    if (releaseTasks.isEmpty()) return
+    def sign = android.signingConfigs.sign
+    def debug = android.signingConfigs.debug
+    if (sign.storeFile == null || (debug.storeFile != null && sign.storeFile.canonicalPath == debug.storeFile.canonicalPath)) {
+        throw new GradleException("A release build needs a signing key: set signing.properties (KEYSTORE_FILE, KEYSTORE_PASSWORD, KEYSTORE_ALIAS, KEYSTORE_ALIAS_PASSWORD).")
+    }
+}
