@@ -25,8 +25,8 @@ public class ShizukuUserServiceManager extends UserServiceManager {
     }
 
     @Override
-    public String getUserServiceStartCmd(
-            UserServiceRecord record, String key, String token, String packageName,
+    public ProcessBuilder newUserServiceProcess(
+            UserServiceRecord record, String key, String packageName,
             String classname, String processNameSuffix, int callingUid, boolean use32Bits, boolean debug) {
 
         String appProcess = "/system/bin/app_process";
@@ -37,11 +37,11 @@ public class ShizukuUserServiceManager extends UserServiceManager {
         if (manager == null || manager.sourceDir == null) {
             throw new IllegalStateException("the manager's APK cannot be found");
         }
-        return ServiceStarter.commandForUserService(
+        return ServiceStarter.processForUserService(
                 appProcess,
                 manager.sourceDir,
                 manager.uid,
-                token, packageName, classname, processNameSuffix, callingUid, debug);
+                packageName, classname, processNameSuffix, callingUid, debug);
     }
 
     @Override

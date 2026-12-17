@@ -9,7 +9,12 @@ import android.os.Looper;
 import android.util.Log;
 import android.util.Pair;
 
-import java.util.Locale;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import moe.shizuku.api.BinderContainer;
 import moe.shizuku.starter.util.IContentProviderCompat;
@@ -45,10 +50,6 @@ public class ServiceStarter {
     /** The uid of the manager the server started with, which alone may be given the binder. */
     private static final String ENV_MANAGER_UID = "SHIZUKU_MANAGER_UID";
 
-    private static final String USER_SERVICE_CMD_FORMAT = "(" + ENV_MANAGER_UID + "=%d CLASSPATH='%s' %s%s /system/bin " +
-            "--nice-name='%s' moe.shizuku.starter.ServiceStarter " +
-            "--token='%s' --package='%s' --class='%s' --uid=%d%s)&";
-
     /**
      * The server's binder. The platform unlinks a binder's death recipients once nothing holds the
      * binder, and this field is what holds it: R8 removed it while it was only written, and after
@@ -67,34 +68,46 @@ public class ServiceStarter {
     };
 
     /**
-     * Makes a value safe inside single quotes in the shell command below. The class name and the
-     * process name suffix come from the client app, and a quote in either ended the quoting and
-     * ran the rest as a command with the server's privileges.
+     * The process of a user service: app_process run as it is, with no shell in between, so what
+     * the app named (its class, its process name) is never parsed as a command. Without the
+     * token, which the server writes to the process's input: see [readToken].
      */
-    private static String escapeSingleQuotes(String value) {
-        if (value == null) return "";
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c == '\0' || c == '\n' || c == '\r') {
-                throw new IllegalArgumentException("Control character in UserService argument");
-            }
+    public static ProcessBuilder processForUserService(String appProcess, String managerApkPath, int managerUid, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
+        String processName = String.format("%s:%s", packageName, processNameSuffix);
+        List<String> command = new ArrayList<>();
+        command.add(appProcess);
+        if (debug) {
+            command.addAll(Arrays.asList(DEBUG_ARGS.trim().split(" +")));
         }
-        return value.replace("'", "'\\''");
+        command.add("/system/bin");
+        command.add("--nice-name=" + processName);
+        command.add("moe.shizuku.starter.ServiceStarter");
+        command.add("--package=" + packageName);
+        command.add("--class=" + classname);
+        command.add("--uid=" + callingUid);
+        if (debug) {
+            command.add("--debug-name=" + processName);
+        }
+        ProcessBuilder builder = new ProcessBuilder(command);
+        builder.environment().put("CLASSPATH", managerApkPath);
+        builder.environment().put(ENV_MANAGER_UID, String.valueOf(managerUid));
+        return builder;
     }
 
-    public static String commandForUserService(String appProcess, String managerApkPath, int managerUid, String token, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
-        String processName = String.format("%s:%s", packageName, processNameSuffix);
-        return String.format(Locale.ENGLISH, USER_SERVICE_CMD_FORMAT,
-                managerUid,
-                escapeSingleQuotes(managerApkPath),
-                appProcess,
-                debug ? (" " + DEBUG_ARGS) : "",
-                escapeSingleQuotes(processName),
-                escapeSingleQuotes(token),
-                escapeSingleQuotes(packageName),
-                escapeSingleQuotes(classname),
-                callingUid,
-                debug ? (" --debug-name='" + escapeSingleQuotes(processName) + "'") : "");
+    /**
+     * The token, read from this process's input, which is then closed. Not an argument: those
+     * are on the command line, which any process may read while this one starts.
+     */
+    private static String readToken() {
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            String token = reader.readLine();
+            System.in.close();
+            return token == null || token.isEmpty() ? null : token;
+        } catch (IOException e) {
+            Log.e(TAG, "can't read the token", e);
+            return null;
+        }
     }
 
     public static void main(String[] args) {
@@ -106,7 +119,15 @@ public class ServiceStarter {
         String token;
 
         UserService.setTag(TAG);
-        Pair<IBinder, String> result = UserService.create(args);
+        String inputToken = readToken();
+        if (inputToken == null) {
+            Log.e(TAG, "no token");
+            System.exit(1);
+            return;
+        }
+        String[] fullArgs = Arrays.copyOf(args, args.length + 1);
+        fullArgs[args.length] = "--token=" + inputToken;
+        Pair<IBinder, String> result = UserService.create(fullArgs);
 
         if (result == null) {
             System.exit(1);
