@@ -9,7 +9,12 @@ import android.os.Looper;
 import android.util.Log;
 import android.util.Pair;
 
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+
 import java.io.BufferedReader;
+import java.io.FileDescriptor;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -102,9 +107,17 @@ public class ServiceStarter {
         try {
             BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
             String token = reader.readLine();
-            System.in.close();
+            // The pipe is replaced with /dev/null, not just closed: a closed input is a free
+            // number the next file or socket opened would be given, and code that reads its input
+            // would then read that.
+            FileDescriptor devNull = Os.open("/dev/null", OsConstants.O_RDONLY | OsConstants.O_CLOEXEC, 0);
+            try {
+                Os.dup2(devNull, 0);
+            } finally {
+                Os.close(devNull);
+            }
             return token == null || token.isEmpty() ? null : token;
-        } catch (IOException e) {
+        } catch (IOException | ErrnoException e) {
             Log.e(TAG, "can't read the token", e);
             return null;
         }
