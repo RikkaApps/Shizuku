@@ -67,7 +67,9 @@ class ApplicationManagementActivity : AppBarActivity() {
         adapter.viewModel = viewModel
         // Each fresh read of who is allowed, after a change here or on coming back.
         viewModel.grantedCount.observe(this) {
-            adapter.notifyDataSetChanged()
+            // The switches only: binding the rows anew read every label and user again, on
+            // the main thread, for each toggle.
+            adapter.notifyItemRangeChanged(0, adapter.itemCount, PAYLOAD_GRANTED)
         }
 
         val recyclerView = binding.list
@@ -92,5 +94,10 @@ class ApplicationManagementActivity : AppBarActivity() {
         // Read again, off the main thread: it may have changed elsewhere, from a request dialog.
         if (resumedOnce) viewModel.load(true)
         resumedOnce = true
+    }
+
+    private companion object {
+        /** The rows' switches changed, and nothing else. */
+        const val PAYLOAD_GRANTED = "granted"
     }
 }

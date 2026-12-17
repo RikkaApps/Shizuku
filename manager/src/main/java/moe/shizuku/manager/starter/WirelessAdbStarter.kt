@@ -223,7 +223,7 @@ object WirelessAdbStarter {
     }
 
     /** The port the local adbd announces for TLS connections, or null after [timeoutMs]. */
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @RequiresApi(Build.VERSION_CODES.R)
     internal suspend fun discoverPort(context: Context, timeoutMs: Long, exclude: Set<Int>): Int? {
         if (timeoutMs <= 0) return null
         return withContext(Dispatchers.Main) {

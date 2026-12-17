@@ -154,7 +154,12 @@ private class ViewModel(
         Shizuku.addBinderReceivedListener(binderListener)
     }
 
+    /** Set once the screen is gone for good. */
+    @Volatile
+    private var cleared = false
+
     override fun onCleared() {
+        cleared = true
         Shizuku.removeBinderReceivedListener(binderListener)
     }
 
@@ -242,7 +247,10 @@ private class ViewModel(
                 postResult()
 
                 lastError = runStarter(host, port, key)
-                if (!discovered || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) break
+                // Announced ports, and the search for more, are what wireless debugging has from
+                // Android 11 on. None tried once the screen is gone: the start under way finishes
+                // (stopping it halfway could leave no server at all), but no other port is tried.
+                if (!discovered || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || cleared) break
                 if (lastError == null) {
                     if (withTimeoutOrNull(BINDER_TIMEOUT_MS) { startedSignal.await() } != null) break
                     lastError = IllegalStateException("the server did not come after a start over port $port")

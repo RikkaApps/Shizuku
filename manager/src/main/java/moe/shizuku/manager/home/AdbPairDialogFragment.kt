@@ -21,7 +21,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
@@ -97,8 +97,9 @@ class AdbPairDialogFragment : DialogFragment() {
         viewModel.port.observe(this) {
             // A port the user typed is not replaced by one announced later: any app can announce
             // one, and the one Settings shows next to the code is the one to use.
+            // Lost included: a port the user set stays, and the code with it, whatever comes after.
             val shown = binding.port.editText!!.text.toString()
-            if (it != -1 && lastAnnouncedPort != -1 && shown != lastAnnouncedPort.toString()) {
+            if (lastAnnouncedPort != -1 && shown != lastAnnouncedPort.toString()) {
                 return@observe
             }
             lastAnnouncedPort = it
@@ -185,8 +186,12 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
         adbMdns.start()
     }
 
+    /** The pairing under way, closed with the dialog: it may be waiting on whatever answered. */
+    @Volatile
+    private var activeClient: AdbPairingClient? = null
+
     fun run(port: Int, password: String) {
-        GlobalScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
             val host = "127.0.0.1"
 
             val key = try {
@@ -198,7 +203,14 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
             }
 
             runCatching {
-                AdbPairingClient(host, port, password, key).use { it.start() }
+                AdbPairingClient(host, port, password, key).use {
+                    activeClient = it
+                    try {
+                        it.start()
+                    } finally {
+                        activeClient = null
+                    }
+                }
             }.onFailure {
                 _result.postValue(it)
                 it.printStackTrace()
@@ -213,5 +225,6 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
     override fun onCleared() {
         super.onCleared()
         adbMdns.stop()
+        activeClient?.let { runCatching { it.close() } }
     }
 }

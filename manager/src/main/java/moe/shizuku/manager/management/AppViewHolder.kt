@@ -73,6 +73,9 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
     }
 
     override fun onBind() {
+        // A row bound again without being recycled still had the last load going, which could
+        // set the icon of the app it showed before.
+        loadIconJob?.cancel()
         val pm = itemView.context.packageManager
         val userId = UserHandleCompat.getUserId(uid)
         // Until the cached icon comes: loading the app's own here, on the main thread, for

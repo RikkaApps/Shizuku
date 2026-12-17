@@ -25,13 +25,15 @@ object AppIconCache : CoroutineScope {
         }
     }
 
-    override val coroutineContext: CoroutineContext get() = Dispatchers.Main
+    // One load that fails does not cancel the others.
+    override val coroutineContext: CoroutineContext = SupervisorJob() + Dispatchers.Main
 
     private val lruCache: LruCache<Triple<String, Int, Int>, Bitmap>
 
     private val dispatcher: CoroutineDispatcher
 
-    private var appIconLoaders = mutableMapOf<Int, AppIconLoader>()
+    /** Per icon size. Used from the loading threads and the main thread at once. */
+    private val appIconLoaders = java.util.concurrent.ConcurrentHashMap<Int, AppIconLoader>()
 
     init {
         // Initialize app icon lru cache
@@ -74,11 +76,12 @@ object AppIconCache : CoroutineScope {
         if (cachedBitmap != null) {
             return cachedBitmap
         }
-        var loader = appIconLoaders[size]
-        if (loader == null) {
-            val shrinkNonAdaptiveIcons = BuildUtils.atLeast30 && context.applicationInfo.loadIcon(context.packageManager) is AdaptiveIconDrawable
-            loader = AppIconLoader(size, shrinkNonAdaptiveIcons, context)
-            appIconLoaders[size] = loader
+        // The application's context: the loader is kept for as long as the app runs, and an
+        // activity's would keep that activity and all its views with it.
+        val appContext = context.applicationContext
+        val loader = appIconLoaders.getOrPut(size) {
+            val shrinkNonAdaptiveIcons = BuildUtils.atLeast30 && appContext.applicationInfo.loadIcon(appContext.packageManager) is AdaptiveIconDrawable
+            AppIconLoader(size, shrinkNonAdaptiveIcons, appContext)
         }
         val bitmap = loader.loadIcon(info, false)
         put(info.packageName, userId, size, bitmap)

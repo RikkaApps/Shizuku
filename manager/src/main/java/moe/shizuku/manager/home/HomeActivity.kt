@@ -80,7 +80,12 @@ abstract class HomeActivity : AppBarActivity() {
             if (it.status == Status.SUCCESS) {
                 val status = homeModel.serviceStatus.value?.data ?: return@observe
                 adapter.updateData()
-                ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+                // Only from a server that runs: a stopped one has no uid, and opening the app then
+                // turned a root setup into an ADB one, which broke the start on boot and the
+                // watchdog, which start the way it says.
+                if (status.uid != -1) {
+                    ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+                }
             }
         }
         appsModel.grantedCount.observe(this) {
