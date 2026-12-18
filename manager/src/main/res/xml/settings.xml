@@ -10,6 +10,11 @@
             android:summary="@string/settings_start_on_boot_summary"
             android:title="@string/settings_start_on_boot" />
 
+        <rikka.material.preference.MaterialSwitchPreference
+            android:key="auto_resume"
+            android:summary="@string/settings_auto_resume_summary"
+            android:title="@string/settings_auto_resume" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_language">

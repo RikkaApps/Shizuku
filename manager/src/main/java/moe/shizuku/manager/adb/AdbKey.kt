@@ -276,6 +276,8 @@ class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyS
         if (!preference.contains(preferenceKey)) return null
         return Base64.decode(preference.getString(preferenceKey, null), Base64.NO_WRAP)
     }
+
+    fun hasKey(): Boolean = preference.contains(preferenceKey)
 }
 
 const val ANDROID_PUBKEY_MODULUS_SIZE = 2048 / 8
