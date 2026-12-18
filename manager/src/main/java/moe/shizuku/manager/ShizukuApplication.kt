@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.topjohnwu.superuser.Shell
+import moe.shizuku.manager.adb.AdbLoopbackManager
 import moe.shizuku.manager.ktx.logd
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.core.util.BuildUtils.atLeast30
@@ -33,6 +34,7 @@ class ShizukuApplication : Application() {
         ShizukuSettings.initialize(context)
         LocaleDelegate.defaultLocale = ShizukuSettings.getLocale()
         AppCompatDelegate.setDefaultNightMode(ShizukuSettings.getNightMode())
+        context?.let { AdbLoopbackManager.initialize(it) }
     }
 
     override fun onCreate() {

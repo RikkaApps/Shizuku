@@ -128,4 +128,33 @@
     <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+
+    <string name="home_loopback_title">本地回环直连（TCP/IP）</string>
+    <string name="loopback_description">直连本机 127.0.0.1 ADB 回环触发 RSA 授权，支持开机自动连接与锁屏自动深度休眠。</string>
+    <string name="loopback_button_connect">连接 / 授权</string>
+    <string name="loopback_button_settings">参数设置</string>
+    <string name="loopback_button_battery">电池优化</string>
+    <string name="loopback_action_reconnect">重连</string>
+    <string name="loopback_action_disconnect">断开</string>
+    <string name="loopback_notification_channel">本地回环 ADB 连接</string>
+    <string name="loopback_status_idle">未连接（就绪）</string>
+    <string name="loopback_status_connecting">正在连接 127.0.0.1:%1$d…</string>
+    <string name="loopback_status_waiting_auth">等待「允许 USB 调试？」授权确认…</string>
+    <string name="loopback_status_connected">已连接（端口 %1$d）</string>
+    <string name="loopback_status_deep_sleep">深度休眠中（锁屏省电）</string>
+    <string name="loopback_status_reconnecting">正在自动重连（第 %1$d 次）…</string>
+    <string name="loopback_status_port_closed">端口 %1$d 未监听（请先开启网络或无线 ADB 调试）</string>
+    <string name="loopback_status_auth_denied">已拒绝授权（已暂停自动弹窗重试）</string>
+    <string name="loopback_status_auth_timeout">授权超时（已暂停自动弹窗重试）</string>
+    <string name="loopback_status_stopped">已手动断开</string>
+    <string name="loopback_fingerprint_label">RSA 指纹：%1$s</string>
+    <string name="loopback_port_label">回环 TCP 端口（默认 5555）</string>
+    <string name="loopback_mode_label">省电模式</string>
+    <string name="loopback_mode_ultra_save">极致省电（按需连接）</string>
+    <string name="loopback_mode_balanced">均衡常驻（阻塞读零轮询）</string>
+    <string name="loopback_mode_keep_alive">强保活（亮屏即检）</string>
+    <string name="loopback_deep_sleep_tag">锁屏自动休眠</string>
+    <string name="loopback_option_auto_boot">每次开机自动连接</string>
+    <string name="loopback_option_deep_sleep">锁屏后自动进入深度休眠</string>
+    <string name="loopback_option_auto_wss">授权后自动授予 WRITE_SECURE_SETTINGS</string>
 </resources>

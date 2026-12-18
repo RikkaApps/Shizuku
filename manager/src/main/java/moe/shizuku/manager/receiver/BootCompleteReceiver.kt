@@ -18,6 +18,7 @@ import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.LaunchMethod
 import moe.shizuku.manager.adb.AdbClient
 import moe.shizuku.manager.adb.AdbKey
+import moe.shizuku.manager.adb.AdbLoopbackManager
 import moe.shizuku.manager.adb.AdbMdns
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.starter.Starter
@@ -36,6 +37,24 @@ class BootCompleteReceiver : BroadcastReceiver() {
 
         if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
 
+        // Defer loopback auto-connect until after user unlock (ACTION_BOOT_COMPLETED)
+        // so AndroidKeyStore and optional auth dialogs are safely available.
+        if (ShizukuSettings.isLoopbackEnabled() && ShizukuSettings.isLoopbackAutoBoot()) {
+            if (Intent.ACTION_BOOT_COMPLETED == intent.action) {
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        AdbLoopbackManager.handleBootCompleted(context)
+                    } catch (e: Throwable) {
+                        Log.w(AppConstants.TAG, "Loopback boot auto-connect failed: ${e.message}")
+                    } finally {
+                        pending.finish()
+                    }
+                }
+            }
+            return
+        }
+
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
             rootStart(context)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
@@ -49,7 +68,6 @@ class BootCompleteReceiver : BroadcastReceiver() {
 
     private fun rootStart(context: Context) {
         if (!Shell.getShell().isRoot) {
-            //NotificationHelper.notify(context, AppConstants.NOTIFICATION_ID_STATUS, AppConstants.NOTIFICATION_CHANNEL_STATUS, R.string.notification_service_start_no_root)
             Shell.getCachedShell()?.close()
             return
         }

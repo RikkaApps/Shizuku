@@ -166,4 +166,33 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern Shizuku support, but it\'s requesting legacy Shizuku. This could because Shizuku is not running, please check in Shizuku app.<p>Legacy Shizuku has been deprecated since March 2019.]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">Open Shizuku</string>
 
+
+    <string name="home_loopback_title">Local Loopback (TCP/IP)</string>
+    <string name="loopback_description">Connects directly to 127.0.0.1 ADB loopback with automatic RSA authorization, boot auto-start, and deep sleep on screen lock.</string>
+    <string name="loopback_button_connect">Connect / Authorize</string>
+    <string name="loopback_button_settings">Settings</string>
+    <string name="loopback_button_battery">Battery</string>
+    <string name="loopback_action_reconnect">Reconnect</string>
+    <string name="loopback_action_disconnect">Disconnect</string>
+    <string name="loopback_notification_channel">Local Loopback ADB</string>
+    <string name="loopback_status_idle">Idle (ready to connect)</string>
+    <string name="loopback_status_connecting">Connecting to 127.0.0.1:%1$d…</string>
+    <string name="loopback_status_waiting_auth">Waiting for "Allow USB debugging?" authorization…</string>
+    <string name="loopback_status_connected">Connected (port %1$d)</string>
+    <string name="loopback_status_deep_sleep">Deep sleep (screen locked)</string>
+    <string name="loopback_status_reconnecting">Reconnecting (attempt %1$d)…</string>
+    <string name="loopback_status_port_closed">Port %1$d is closed (enable network/wireless ADB first)</string>
+    <string name="loopback_status_auth_denied">Authorization denied (auto-retry paused)</string>
+    <string name="loopback_status_auth_timeout">Authorization timed out (auto-retry paused)</string>
+    <string name="loopback_status_stopped">Disconnected</string>
+    <string name="loopback_fingerprint_label">RSA MD5: %1$s</string>
+    <string name="loopback_port_label">Loopback TCP port (default 5555)</string>
+    <string name="loopback_mode_label">Power mode</string>
+    <string name="loopback_mode_ultra_save">Ultra power save (on-demand)</string>
+    <string name="loopback_mode_balanced">Balanced (event-driven socket)</string>
+    <string name="loopback_mode_keep_alive">Keep-alive (aggressive wake)</string>
+    <string name="loopback_deep_sleep_tag">Deep sleep on lock</string>
+    <string name="loopback_option_auto_boot">Auto-connect after boot</string>
+    <string name="loopback_option_deep_sleep">Auto deep sleep when locked</string>
+    <string name="loopback_option_auto_wss">Auto-grant WRITE_SECURE_SETTINGS</string>
 </resources>

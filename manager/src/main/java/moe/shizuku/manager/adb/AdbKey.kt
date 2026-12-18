@@ -102,6 +102,18 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         publicKey.adbEncoded(name)
     }
 
+    /**
+     * MD5 fingerprint formatted as uppercase colon-separated hex bytes matching
+     * Android's "Allow USB debugging?" system dialog (computed over the Base64
+     * public key portion before the trailing " <name>\0").
+     */
+    val fingerprint: String by unsafeLazy {
+        val spaceIndex = adbPublicKey.indexOf(' '.code.toByte())
+        val base64Part = if (spaceIndex > 0) adbPublicKey.copyOfRange(0, spaceIndex) else adbPublicKey
+        val digest = MessageDigest.getInstance("MD5").digest(base64Part)
+        digest.joinToString(":") { "%02X".format(it) }
+    }
+
     private fun getOrCreateEncryptionKey(): Key? {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE)
         keyStore.load(null)
