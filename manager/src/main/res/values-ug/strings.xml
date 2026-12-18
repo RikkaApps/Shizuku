@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">قوزغالغاندا باشلاش</string>
+    <string name="settings_start_on_boot_summary">قايتا قوزغىتىلغاندىن كېيىن Shizuku نى ئاپتوماتىك باشلاش، root ئارقىلىق ياكى root سىز سىمسىز سازلاش ئارقىلىق (Android 13 ياكى يېڭىراق، Wi-Fi زۆرۈر)</string>
+    <string name="settings_start_on_boot_summary_no_root">قايتا قوزغىتىلغاندىن كېيىن Shizuku نى سىمسىز سازلاش ئارقىلىق ئاپتوماتىك باشلاش (Android 13 ياكى يېڭىراق، Wi-Fi زۆرۈر)</string>
+    <string name="settings_start_on_boot_needs_wireless">root بولمىسا، Shizuku نى بىر قېتىم سىمسىز سازلاش ئارقىلىق باشلاڭ (Android 13 ياكى يېڭىراق)، شۇنداق بولغاندا ئۇ قوزغالغاندا ئۆزى باشلىنالايدۇ.</string>
+    <string name="notification_channel_boot_start">قوزغالغاندا باشلاش</string>
+    <string name="notification_boot_start_title">Shizuku باشلىنىۋاتىدۇ</string>
+    <string name="notification_boot_start_working">سىمسىز سازلاش ئارقىلىق باشلىنىۋاتىدۇ</string>
+    <string name="notification_boot_start_failed_title">Shizuku قوزغالغاندا باشلانمىدى</string>
+    <string name="notification_boot_start_failed_wifi">ئىشلەتكىلى بولىدىغان Wi-Fi تورى يوق. ئۇلانغاندىن كېيىن Shizuku نى ئەپتىن باشلاڭ.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku نىڭ سىمسىز سازلاشنى ئېچىش ھوقۇقى يوق. ئۇنى ئەپتىن بىر قېتىم سىمسىز سازلاش ئارقىلىق باشلاڭ.</string>
+    <string name="notification_boot_start_failed_key">سىمسىز سازلاش Shizuku نىڭ ئاچقۇچىنى قوبۇل قىلمىدى. ئەپتىن قايتا جۈپلەڭ.</string>
+    <string name="notification_boot_start_failed_no_port">سىمسىز سازلاش ئېچىلمىدى. ئىجادكار تاللانمىلىرىنىڭ ئوچۇق ئىكەنلىكىنى تەكشۈرۈڭ.</string>
+    <string name="notification_boot_start_failed_no_binder">مۇلازىمېتىر باشلاندى، ئەمما جاۋاب قايتۇرمىدى.</string>
+    <string name="notification_adb_pairing_stopped_title">جۈپلەش توختىدى</string>
+    <string name="notification_adb_pairing_stopped_text">10 مىنۇت ئىچىدە جۈپلەش كودى كىرگۈزۈلمىدى. قايتا ئىزدەش ئۈچۈن قايتا سىناشنى چېكىڭ.</string>
+    <string name="terminal_export_done">ھۆججەتلەر چىقىرىلدى</string>
+    <string name="terminal_export_failed">ھۆججەتلەرنى چىقارغىلى بولمىدى</string>
+</resources>

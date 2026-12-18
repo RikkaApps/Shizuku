@@ -9,8 +9,11 @@
 #include <sys/stat.h>
 #include <sys/system_properties.h>
 #include <cerrno>
+#include <csignal>
 #include <string>
 #include <termios.h>
+#include <sys/wait.h>
+#include <vector>
 #include "android.h"
 #include "misc.h"
 #include "selinux.h"
@@ -45,7 +48,32 @@
 #define ABI "arm64"
 #endif
 
+/**
+ * The real uid of [pid], from the "Uid:" line of its status, or -1. Not from who owns its /proc
+ * files: those are reported as root's for a process that made itself non-dumpable.
+ */
+static int get_proc_uid(pid_t pid) {
+    char path[64];
+    snprintf(path, sizeof(path), "/proc/%d/status", pid);
+    FILE *file = fopen(path, "re");
+    if (file == nullptr) return -1;
+    char line[256];
+    int uid = -1;
+    while (fgets(line, sizeof(line), file) != nullptr) {
+        if (strncmp(line, "Uid:", 4) == 0) {
+            uid = (int) strtol(line + 4, nullptr, 10);
+            break;
+        }
+    }
+    fclose(file);
+    return uid;
+}
+
 static void run_server(const char *dex_path, const char *main_class, const char *process_name) {
+    // Started from a process the server ran for an app, this one carries that app's mark (see
+    // ProcessTree.OWNER_ENV). The server must not inherit it.
+    unsetenv("SHIZUKU_CLIENT_UID");
+
     if (setenv("CLASSPATH", dex_path, true)) {
         LOGE("can't set CLASSPATH\n");
         exit(EXIT_FATAL_SET_CLASSPATH);
@@ -61,12 +89,24 @@ if (v == nullptr) { \
 } else { \
     v = (char **) realloc(v, v_size);\
 } \
+if (v == nullptr) { \
+    LOGE("out of memory\n"); \
+    exit(EXIT_FATAL_APP_PROCESS); \
+} \
 v_current = (uintptr_t) v + v_size - sizeof(char *); \
-*((char **) v_current) = arg ? strdup(arg) : nullptr;
+*((char **) v_current) = arg ? strdup(arg) : nullptr; \
+if (arg && *((char **) v_current) == nullptr) { \
+    LOGE("out of memory\n"); \
+    exit(EXIT_FATAL_APP_PROCESS); \
+}
 
 #define ARG_END(v) ARG_PUSH(v, nullptr)
 
-#define ARG_PUSH_FMT(v, fmt, ...) snprintf(buf_##v, PATH_MAX, fmt, __VA_ARGS__); \
+#define ARG_PUSH_FMT(v, fmt, ...) \
+    if (snprintf(buf_##v, PATH_MAX, fmt, __VA_ARGS__) >= PATH_MAX) { \
+        LOGE("argument too long\n"); \
+        exit(EXIT_FATAL_APP_PROCESS); \
+    } \
     ARG_PUSH(v, buf_##v)
 
 #ifdef JAVA_DEBUGGABLE
@@ -93,7 +133,10 @@ v_current = (uintptr_t) v + v_size - sizeof(char *); \
 #endif
 
     char lib_path[PATH_MAX]{0};
-    snprintf(lib_path, PATH_MAX, "%s/lib/%s", dirname(dex_path), ABI);
+    if (snprintf(lib_path, PATH_MAX, "%s/lib/%s", dirname(dex_path), ABI) >= PATH_MAX) {
+        LOGE("library path too long\n");
+        exit(EXIT_FATAL_APP_PROCESS);
+    }
 
     ARG(argv)
     ARG_PUSH(argv, "/system/bin/app_process")
@@ -122,6 +165,8 @@ static void start_server(const char *path, const char *main_class, const char *p
         }
         case 0: {
             LOGD("child");
+            signal(SIGPIPE, SIG_DFL);
+            signal(SIGHUP, SIG_DFL);
             setsid();
             chdir("/");
             int fd = open("/dev/null", O_RDWR);
@@ -181,7 +226,122 @@ static int switch_cgroup() {
     return -1;
 }
 
+/** The package manager's path of the manager's base apk, or an empty string. */
+static std::string pm_apk_path() {
+    std::string path;
+    // By its full path, and run as it is, with no shell parsing a command line in between. pm is
+    // a script that runs "cmd" by name: main() has set PATH to the system's own folders already.
+    int fds[2];
+    if (pipe2(fds, O_CLOEXEC) != 0) {
+        return path;
+    }
+    pid_t pid = fork();
+    if (pid < 0) {
+        close(fds[0]);
+        close(fds[1]);
+        return path;
+    }
+    if (pid == 0) {
+        dup2(fds[1], STDOUT_FILENO);
+        int null_fd = open("/dev/null", O_RDWR | O_CLOEXEC);
+        if (null_fd >= 0) {
+            dup2(null_fd, STDIN_FILENO);
+            dup2(null_fd, STDERR_FILENO);
+        }
+        execl("/system/bin/pm", "pm", "path", PACKAGE_NAME, (char *) nullptr);
+        _exit(127);
+    }
+    close(fds[1]);
+    auto f = fdopen(fds[0], "r");
+    if (f) {
+        char line[PATH_MAX]{0};
+        if (fgets(line, PATH_MAX, f)) {
+            trim(line);
+            if (strstr(line, "package:") == line) {
+                path = line + strlen("package:");
+            }
+        }
+        fclose(f);
+    } else {
+        close(fds[0]);
+    }
+    int status;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    return path;
+}
+
+/**
+ * Leaves the caller's environment out of what pm and the server run with where it could change
+ * what they load or run: the dynamic linker's variables, the shell's start-up ones, and PATH,
+ * which is the system's own folders. The rest (ANDROID_*, BOOTCLASSPATH and the like) is what
+ * app_process needs, and is left as it is.
+ */
+static void sanitize_env() {
+    std::vector<std::string> names;
+    for (char **e = environ; e && *e; e++) {
+        if (strncmp(*e, "LD_", 3) == 0) {
+            const char *eq = strchr(*e, '=');
+            names.emplace_back(*e, eq ? (size_t) (eq - *e) : strlen(*e));
+        }
+    }
+    for (const auto &name : names) {
+        unsetenv(name.c_str());
+    }
+    unsetenv("ENV");
+    unsetenv("BASH_ENV");
+    unsetenv("IFS");
+    setenv("PATH", "/system/bin:/system/xbin", 1);
+}
+
+/**
+ * Whether [path] is where the package manager installs the manager:
+ * /data/app/[~~<random>/]moe.shizuku.privileged.api-<random>/base.apk, owned by system. For when
+ * the package manager cannot be asked yet (a root start early in boot).
+ */
+static bool is_installed_manager_apk(const char *path) {
+    char real[PATH_MAX];
+    if (!realpath(path, real)) return false;
+    std::string r(real);
+
+    static const std::string data_app = "/data/app/";
+    static const std::string base_apk = "/base.apk";
+    if (r.compare(0, data_app.size(), data_app) != 0) return false;
+    if (r.size() <= data_app.size() + base_apk.size()
+        || r.compare(r.size() - base_apk.size(), base_apk.size(), base_apk) != 0) {
+        return false;
+    }
+    auto dir = r.substr(0, r.size() - base_apk.size());
+    auto name = dir.substr(dir.rfind('/') + 1);
+    if (name.rfind(PACKAGE_NAME "-", 0) != 0) return false;
+
+    struct stat st{};
+    return stat(real, &st) == 0 && S_ISREG(st.st_mode) && st.st_uid == 1000 /* AID_SYSTEM */;
+}
+
+/** Whether [a] and [b] are the same file. */
+static bool same_file(const char *a, const char *b) {
+    struct stat sa{}, sb{};
+    return stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino;
+}
+
+/** [path] with every link resolved, or an empty string. */
+static std::string real_path(const std::string &path) {
+    char real[PATH_MAX];
+    return realpath(path.c_str(), real) ? std::string(real) : std::string();
+}
+
 int main(int argc, char *argv[]) {
+    // Not handed down from the caller to pm or to the server: either would load or run what they
+    // name in a process that runs as root or shell.
+    sanitize_env();
+
+    // Run from a session the server itself hosts (rish, or a process an app started), this
+    // process's output goes through the server it is about to kill. Writing after that raises
+    // SIGPIPE, and a terminal going away raises SIGHUP: either would end it before the new
+    // server is started, leaving none. Ignored here, put back for the server.
+    signal(SIGPIPE, SIG_IGN);
+    signal(SIGHUP, SIG_IGN);
+
     std::string apk_path;
     for (int i = 0; i < argc; ++i) {
         if (strncmp(argv[i], "--apk=", 6) == 0) {
@@ -217,6 +377,7 @@ int main(int argc, char *argv[]) {
             if (res != 0) {
                 perrorf("fatal: the su you are using does not allow app (u:r:untrusted_app:s0) to connect to su (%s) with binder.\n",
                         context);
+                se::freecon(context);
                 exit(EXIT_FATAL_BINDER_BLOCKED_BY_SELINUX);
             }
             se::freecon(context);
@@ -231,13 +392,22 @@ int main(int argc, char *argv[]) {
     fflush(stdout);
 
     foreach_proc([](pid_t pid) {
-        if (pid == getpid()) return;
+        if (pid == getpid() || pid == getppid()) return;
 
         char name[1024];
         if (get_proc_name(pid, name, 1024) != 0) return;
 
         if (strcmp(SERVER_NAME, name) != 0)
             return;
+
+        // A server runs as root or shell. Anything else that calls itself so is an app that
+        // renamed one of its processes, and must not stop this start.
+        int proc_uid = get_proc_uid(pid);
+        if (proc_uid < 0) return;
+        if (proc_uid != 0 && proc_uid != 2000) {
+            printf("warn: skipped %d (%s), uid %d is not a server's\n", pid, name, proc_uid);
+            return;
+        }
 
         if (kill(pid, SIGKILL) == 0)
             printf("info: killed %d (%s)\n", pid, name);
@@ -249,23 +419,30 @@ int main(int argc, char *argv[]) {
         }
     });
 
-    if (access(apk_path.c_str(), R_OK) == 0) {
-        printf("info: use apk path from argv\n");
-        fflush(stdout);
-    }
-
-    if (apk_path.empty()) {
-        auto f = popen("pm path " PACKAGE_NAME, "r");
-        if (f) {
-            char line[PATH_MAX]{0};
-            fgets(line, PATH_MAX, f);
-            trim(line);
-            if (strstr(line, "package:") == line) {
-                apk_path = line + strlen("package:");
-            }
-            pclose(f);
+    // The server is loaded from this apk and runs as root or shell, so it must be the installed
+    // manager's: anything that can run this starter could name its own apk otherwise. The
+    // package manager says which; a path from argv is taken when it agrees, or, when it cannot
+    // be asked, when it is where the manager is installed.
+    //
+    // The path used is the file's real one, links resolved: the server's native libraries are
+    // looked for next to it, and a link elsewhere to the real APK passed the checks and then had
+    // them loaded from the link's folder.
+    auto pm_path = pm_apk_path();
+    if (!pm_path.empty()) {
+        if (!apk_path.empty() && !same_file(apk_path.c_str(), pm_path.c_str())) {
+            printf("warn: apk path from argv is not the installed manager, ignored: %s\n", apk_path.c_str());
+        }
+        apk_path = real_path(pm_path);
+    } else if (!apk_path.empty()) {
+        if (is_installed_manager_apk(apk_path.c_str())) {
+            printf("info: use apk path from argv\n");
+            apk_path = real_path(apk_path);
+        } else {
+            printf("warn: apk path from argv is not the installed manager, ignored: %s\n", apk_path.c_str());
+            apk_path.clear();
         }
     }
+    fflush(stdout);
 
     if (apk_path.empty()) {
         perrorf("fatal: can't get path of manager\n");

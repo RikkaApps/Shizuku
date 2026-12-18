@@ -34,8 +34,7 @@
     <string name="notification_service_starting">El servicio de Shizuku se está iniciando…</string>
     <string name="action_stop">Detener Shizuku</string>
     <string name="about_view_source_code">Ver código fuente en %s</string>
-    <string name="settings_start_on_boot_summary">Para dispositivos root, Shizuku puede iniciarse automáticamente al arrancar</string>
-    <string name="settings_start_on_boot">Iniciar en el arranque (root)</string>
+    <string name="settings_start_on_boot">Iniciar en el arranque</string>
     <string name="settings_translation">Participe en la traducción</string>
     <string name="settings_translation_contributors">Colaboradores de traducción</string>
     <string name="settings_black_night_theme_summary">Use el tema negro puro si el modo nocturno está habilitado</string>
@@ -111,4 +110,20 @@
     <string name="notification_adb_pairing_failed_title">¡Hubo un problema al emparejar!</string>
     <string name="notification_adb_pairing_retry">Reintentar</string>
     <string name="adb_pairing_tutorial_content_notification_blocked">The pairing process needs you to interact with a notificación from Shizuku. Please allow Shizuku to post notifications.El proceso de emparejamiento necesita que interactúes con una notificación de Shizuku. Permita que Shizuku publique notificaciones.El proceso de emparejamiento necesita que interactúes con una notificación de Shizuku. Permita que Shizuku publique notificaciones.</string>
+    <string name="settings_start_on_boot_summary">Inicia Shizuku automáticamente tras reiniciar, con root o sin root mediante la depuración inalámbrica (Android 13 o posterior, requiere Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Inicia Shizuku automáticamente tras reiniciar mediante la depuración inalámbrica (Android 13 o posterior, requiere Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sin root, inicia Shizuku una vez mediante la depuración inalámbrica (Android 13 o posterior) para que pueda iniciarse solo al arrancar.</string>
+    <string name="notification_channel_boot_start">Iniciar al arrancar</string>
+    <string name="notification_boot_start_title">Iniciando Shizuku</string>
+    <string name="notification_boot_start_working">Iniciando mediante la depuración inalámbrica</string>
+    <string name="notification_boot_start_failed_title">Shizuku no pudo iniciarse al arrancar</string>
+    <string name="notification_boot_start_failed_wifi">No había ninguna red Wi-Fi disponible. Inicia Shizuku desde la aplicación cuando estés conectado.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku no tiene permiso para activar la depuración inalámbrica. Inícialo una vez mediante la depuración inalámbrica desde la aplicación.</string>
+    <string name="notification_boot_start_failed_key">La depuración inalámbrica no aceptó la clave de Shizuku. Vuelve a vincular desde la aplicación.</string>
+    <string name="notification_boot_start_failed_no_port">La depuración inalámbrica no se activó. Comprueba que las opciones para desarrolladores estén activadas.</string>
+    <string name="notification_boot_start_failed_no_binder">El servidor se inició, pero no respondió.</string>
+    <string name="notification_adb_pairing_stopped_title">Vinculación detenida</string>
+    <string name="notification_adb_pairing_stopped_text">No se introdujo ningún código de vinculación en 10 minutos. Toca Reintentar para buscar de nuevo.</string>
+    <string name="terminal_export_done">Archivos exportados</string>
+    <string name="terminal_export_failed">No se pudieron exportar los archivos</string>
 </resources>

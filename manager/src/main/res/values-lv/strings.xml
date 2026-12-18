@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Palaist ielādes laikā</string>
+    <string name="settings_start_on_boot_summary">Automātiski palaist Shizuku pēc restartēšanas, ar root vai bez root, izmantojot bezvadu atkļūdošanu (Android 13 vai jaunāka versija, nepieciešams Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automātiski palaist Shizuku pēc restartēšanas, izmantojot bezvadu atkļūdošanu (Android 13 vai jaunāka versija, nepieciešams Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez root vienreiz palaidiet Shizuku, izmantojot bezvadu atkļūdošanu (Android 13 vai jaunāka versija), lai tas varētu pats palaisties ielādes laikā.</string>
+    <string name="notification_channel_boot_start">Palaist ielādes laikā</string>
+    <string name="notification_boot_start_title">Notiek Shizuku palaišana</string>
+    <string name="notification_boot_start_working">Notiek palaišana, izmantojot bezvadu atkļūdošanu</string>
+    <string name="notification_boot_start_failed_title">Shizuku neizdevās palaist ielādes laikā</string>
+    <string name="notification_boot_start_failed_wifi">Nebija pieejams neviens Wi-Fi tīkls. Pēc savienojuma izveides palaidiet Shizuku no lietotnes.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nav atļauts ieslēgt bezvadu atkļūdošanu. Vienreiz palaidiet to no lietotnes, izmantojot bezvadu atkļūdošanu.</string>
+    <string name="notification_boot_start_failed_key">Bezvadu atkļūdošana nepieņēma Shizuku atslēgu. Savienojiet pārī vēlreiz no lietotnes.</string>
+    <string name="notification_boot_start_failed_no_port">Bezvadu atkļūdošana netika ieslēgta. Pārbaudiet, vai izstrādātāju opcijas ir ieslēgtas.</string>
+    <string name="notification_boot_start_failed_no_binder">Serveris tika palaists, bet neatbildēja.</string>
+    <string name="notification_adb_pairing_stopped_title">Savienošana pārī apturēta</string>
+    <string name="notification_adb_pairing_stopped_text">10 minūšu laikā netika ievadīts savienošanas pārī kods. Pieskarieties Mēģināt vēlreiz, lai meklētu vēlreiz.</string>
+    <string name="terminal_export_done">Faili eksportēti</string>
+    <string name="terminal_export_failed">Failus neizdevās eksportēt</string>
+</resources>

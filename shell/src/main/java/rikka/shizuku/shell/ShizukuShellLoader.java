@@ -3,6 +3,7 @@ package rikka.shizuku.shell;
 import android.app.ActivityManagerNative;
 import android.app.IActivityManager;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +17,7 @@ import android.system.Os;
 import android.text.TextUtils;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.util.Objects;
 
 import dalvik.system.BaseDexClassLoader;
@@ -27,16 +29,32 @@ public class ShizukuShellLoader {
     private static String[] args;
     private static String callingPackage;
     private static Handler handler;
+    private static Runnable timeoutRunnable;
+
+    private static final String MANAGER_APPLICATION_ID = "moe.shizuku.privileged.api";
 
     private static final Binder receiverBinder = new Binder() {
 
         @Override
         protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
             if (code == 1) {
-                IBinder binder = data.readStrongBinder();
+                // Only the manager may answer: any app can call this binder once it has it, and
+                // the APK path it sends is loaded as code into this process.
+                int callingUid = Binder.getCallingUid();
+                var packages = PackageManagerApis.getPackagesForUidNoThrow(callingUid);
+                if (!packages.contains(MANAGER_APPLICATION_ID)) {
+                    throw new SecurityException("Unauthorized binder sender uid " + callingUid);
+                }
 
-                String sourceDir = data.readString();
-                if (binder != null) {
+                IBinder binder = data.readStrongBinder();
+                data.readString(); // the path sent over IPC is not trusted; it is looked up here
+                ApplicationInfo ai = applicationInfo(MANAGER_APPLICATION_ID, Os.getuid() / 100000);
+                if (ai == null && Os.getuid() >= 100000) {
+                    ai = applicationInfo(MANAGER_APPLICATION_ID, 0);
+                }
+                String sourceDir = ai != null ? ai.sourceDir : null;
+
+                if (binder != null && sourceDir != null) {
                     handler.post(() -> onBinderReceived(binder, sourceDir));
                 } else {
                     System.err.println("Server is not running");
@@ -49,12 +67,47 @@ public class ShizukuShellLoader {
         }
     };
 
+    /**
+     * The application info of a package, or null when it is not there or cannot be read.
+     *
+     * Android 17 added a device id to this call on some platforms, and calling the signature that
+     * is gone is an Error, not an exception: thrown on a binder thread, it ended the shell without
+     * a word. The other spelling is tried then.
+     */
+    private static ApplicationInfo applicationInfo(String packageName, int userId) {
+        try {
+            // The throwing call: the no-throw one catches the missing method too, and returned
+            // null where the other spelling was meant to be tried.
+            return PackageManagerApis.getApplicationInfo(packageName, 0, userId);
+        } catch (RemoteException | RuntimeException e) {
+            return null;
+        } catch (LinkageError e) {
+            try {
+                Object pm = Class.forName("android.content.pm.IPackageManager$Stub")
+                        .getMethod("asInterface", IBinder.class)
+                        .invoke(null, ServiceManager.getService("package"));
+                for (Method method : Class.forName("android.content.pm.IPackageManager").getMethods()) {
+                    Class<?>[] types = method.getParameterTypes();
+                    if (method.getName().equals("getApplicationInfo") && types.length == 4
+                            && types[0] == String.class && types[1] == long.class
+                            && types[2] == int.class && types[3] == int.class) {
+                        return (ApplicationInfo) method.invoke(pm, packageName, 0L, 0 /* default device */, userId);
+                    }
+                }
+            } catch (Throwable tr) {
+                tr.printStackTrace(System.err);
+                System.err.flush();
+            }
+            return null;
+        }
+    }
+
     private static void requestForBinder() throws RemoteException {
         Bundle data = new Bundle();
         data.putBinder("binder", receiverBinder);
 
         Intent intent = new Intent("rikka.shizuku.intent.action.REQUEST_BINDER")
-                .setPackage("moe.shizuku.privileged.api")
+                .setPackage(MANAGER_APPLICATION_ID)
                 .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .putExtra("data", data);
 
@@ -72,8 +125,10 @@ public class ShizukuShellLoader {
         //  com.android.server.am.ActivityManagerService.broadcastIntent(ActivityManagerService.java:19703)
         //
         try {
+            // Sent in the user the shell runs in: a terminal app in a work profile or another
+            // user may not send to user 0, and the manager it asks is its own user's.
             am.broadcastIntent(null, intent, null, null, 0, null, null,
-                    null, -1, null, true, false, 0);
+                    null, -1, null, true, false, Os.getuid() / 100000);
         } catch (Throwable e) {
             if ((Build.VERSION.SDK_INT != Build.VERSION_CODES.O && Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
                     || !Objects.equals(e.getMessage(), "Calling application did not provide package name")) {
@@ -85,6 +140,7 @@ public class ShizukuShellLoader {
 
             Intent activityIntent = Intent.createChooser(
                     new Intent("rikka.shizuku.intent.action.REQUEST_BINDER")
+                            .setPackage(MANAGER_APPLICATION_ID)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
@@ -97,7 +153,17 @@ public class ShizukuShellLoader {
     }
 
     private static void onBinderReceived(IBinder binder, String sourceDir) {
-        var base = sourceDir.substring(0, sourceDir.lastIndexOf('/'));
+        // Answered: the timeout would otherwise end the shell five seconds after it started.
+        if (timeoutRunnable != null) {
+            handler.removeCallbacks(timeoutRunnable);
+            timeoutRunnable = null;
+        }
+
+        int slash = sourceDir.lastIndexOf('/');
+        if (slash <= 0) {
+            abort("Invalid manager APK path");
+        }
+        var base = sourceDir.substring(0, slash);
         String librarySearchPath = base + "/lib/" + VMRuntimeHidden.getRuntime().vmInstructionSet();
         String systemLibrarySearchPath = System.getProperty("java.library.path");
         if (!TextUtils.isEmpty(systemLibrarySearchPath)) {
@@ -152,12 +218,13 @@ public class ShizukuShellLoader {
             System.exit(1);
         }
 
-        handler.postDelayed(() -> abort(
+        timeoutRunnable = () -> abort(
                 String.format(
                         "Request timeout. The connection between the current app (%1$s) and Shizuku app may be blocked by your system. " +
                                 "Please disable all battery optimization features for both current app (%1$s) and Shizuku app.",
                         packageName)
-        ), 5000);
+        );
+        handler.postDelayed(timeoutRunnable, 5000);
 
         Looper.loop();
         System.exit(0);

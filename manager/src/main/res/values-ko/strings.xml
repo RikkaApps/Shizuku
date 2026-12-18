@@ -52,8 +52,7 @@
     <string name="settings_user_interface">화면</string>
     <string name="permission_label">Shizuku에 접근</string>
     <string name="notification_service_start_no_root">루트 권한을 요청하지 못했습니다.</string>
-    <string name="settings_start_on_boot">부팅 시 시작 (루팅)</string>
-    <string name="settings_start_on_boot_summary">루팅된 기기의 경우, Shizuku는 부팅 시 자동으로 시작할 수 있습니다</string>
+    <string name="settings_start_on_boot">부팅 시 시작</string>
     <string name="settings_translation_summary">%s를 당신의 언어로 번역할 수 있도록 도와주세요</string>
     <string name="start_with_root_failed">루트 권한이 부여되지 않았거나 이 기기가 루팅되지 않아서 서비스를 시작할 수 없습니다.</string>
     <string name="dialog_cannot_open_browser_title">브라우저를 실행할 수 없음</string>
@@ -133,4 +132,20 @@
     <string name="home_adb_is_limited_title">추가 단계를 진행해야 합니다</string>
     <string name="home_app_management_empty">Shizuku에 요청 또는 선언한 앱들이 여기에 표시됩니다.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">\"무선 디버깅\"이 검색중으로 유지된다면 비활성화했다가 다시 활성화해 보세요.</string>
+    <string name="settings_start_on_boot_summary">재부팅 후 Shizuku를 자동으로 시작합니다. 루트를 사용하거나, 루트 없이 무선 디버깅을 통해 시작합니다 (Android 13 이상, Wi-Fi 필요)</string>
+    <string name="settings_start_on_boot_summary_no_root">재부팅 후 무선 디버깅을 통해 Shizuku를 자동으로 시작합니다 (Android 13 이상, Wi-Fi 필요)</string>
+    <string name="settings_start_on_boot_needs_wireless">루트가 없다면 무선 디버깅을 통해 Shizuku를 한 번 시작하세요 (Android 13 이상). 그러면 부팅 시 스스로 시작할 수 있습니다.</string>
+    <string name="notification_channel_boot_start">부팅 시 시작</string>
+    <string name="notification_boot_start_title">Shizuku 시작 중</string>
+    <string name="notification_boot_start_working">무선 디버깅을 통해 시작 중</string>
+    <string name="notification_boot_start_failed_title">부팅 시 Shizuku를 시작하지 못했습니다</string>
+    <string name="notification_boot_start_failed_wifi">사용 가능한 Wi-Fi 네트워크가 없었습니다. 연결된 후 앱에서 Shizuku를 시작하세요.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku에 무선 디버깅을 켤 권한이 없습니다. 앱에서 무선 디버깅을 통해 한 번 시작하세요.</string>
+    <string name="notification_boot_start_failed_key">무선 디버깅이 Shizuku의 키를 받아들이지 않았습니다. 앱에서 다시 페어링하세요.</string>
+    <string name="notification_boot_start_failed_no_port">무선 디버깅이 시작되지 않았습니다. 개발자 옵션이 켜져 있는지 확인하세요.</string>
+    <string name="notification_boot_start_failed_no_binder">서버가 시작되었지만 응답하지 않았습니다.</string>
+    <string name="notification_adb_pairing_stopped_title">페어링이 중지됨</string>
+    <string name="notification_adb_pairing_stopped_text">10분 안에 페어링 코드가 입력되지 않았습니다. 다시 검색하려면 재시도를 탭하세요.</string>
+    <string name="terminal_export_done">파일을 내보냈습니다</string>
+    <string name="terminal_export_failed">파일을 내보낼 수 없습니다</string>
 </resources>

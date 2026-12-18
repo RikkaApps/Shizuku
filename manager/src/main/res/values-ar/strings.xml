@@ -106,12 +106,11 @@
     <string name="permission_description">اسمح للتطبيق باستخدام Shizuku.</string>
     <string name="permission_warning_template">هل تريد السماح لـ <b>%1$s</b> بـ %2$s؟</string>
     <string name="dialog_requesting_legacy_button_open_shizuku">افتح Shizuku</string>
-    <string name="settings_start_on_boot">ابدأ عند التشغيل من حالة القفل (تحتاج جذر/روت)</string>
+    <string name="settings_start_on_boot">ابدأ عند التشغيل من حالة القفل</string>
     <string name="action_about">حول</string>
     <string name="notification_adb_pairing_succeed_title">تم الاقتران بنجاح</string>
     <string name="dialog_requesting_legacy_message">يحتوي &lt;b&gt; %1$s &lt;/b&gt; على دعم Shizuku الحديث ، لكنه يتطلب شيزوكو القديم. قد يكون هذا بسبب عدم تشغيل Shizuku ، يرجى التحقق في تطبيق Shizuku. &lt;p&gt; تم إيقاف Legacy Shizuku منذ آذار (مارس) 2019.</string>
     <string name="settings_translation_summary">ساعدنا في ترجمة %s إلى لغتك</string>
-    <string name="settings_start_on_boot_summary">بالنسبة للأجهزة المجذرة (تستخدم الروت) ، يمكن لـShizuku البدء تلقائيًا عند التشغيل من حالة القفل</string>
     <string name="settings_use_system_color">استخدم لون سمة النظام</string>
     <string name="notification_service_start_no_root">فشل في طلب إذن الجذر (الروت).</string>
     <string name="notification_adb_pairing_searching_for_service_title">البحث عن خدمة الاقتران</string>
@@ -139,4 +138,20 @@
     <string name="toast_copied_to_clipboard">%s
 \n تم نسخه إلى الحافظة.</string>
     <string name="dialog_legacy_not_support_title">%1$s لا يدعم النسخة الحديثة من Shizuku</string>
+    <string name="settings_start_on_boot_summary">تشغيل Shizuku تلقائيًا بعد إعادة التشغيل، باستخدام الروت أو دون روت عبر تصحيح الأخطاء اللاسلكي (Android 13 أو أحدث، يلزم Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">تشغيل Shizuku تلقائيًا بعد إعادة التشغيل عبر تصحيح الأخطاء اللاسلكي (Android 13 أو أحدث، يلزم Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">دون روت، شغّل Shizuku مرة واحدة عبر تصحيح الأخطاء اللاسلكي (Android 13 أو أحدث) ليتمكن من التشغيل تلقائيًا عند بدء الجهاز.</string>
+    <string name="notification_channel_boot_start">البدء عند التشغيل</string>
+    <string name="notification_boot_start_title">جارٍ تشغيل Shizuku</string>
+    <string name="notification_boot_start_working">جارٍ التشغيل عبر تصحيح الأخطاء اللاسلكي</string>
+    <string name="notification_boot_start_failed_title">تعذّر تشغيل Shizuku عند بدء الجهاز</string>
+    <string name="notification_boot_start_failed_wifi">لم تتوفر شبكة Wi-Fi. شغّل Shizuku من التطبيق بعد الاتصال.</string>
+    <string name="notification_boot_start_failed_permission">لا يُسمح لـ Shizuku بتفعيل تصحيح الأخطاء اللاسلكي. شغّله مرة واحدة عبر تصحيح الأخطاء اللاسلكي من التطبيق.</string>
+    <string name="notification_boot_start_failed_key">لم يقبل تصحيح الأخطاء اللاسلكي مفتاح Shizuku. أعد الإقران من التطبيق.</string>
+    <string name="notification_boot_start_failed_no_port">لم يعمل تصحيح الأخطاء اللاسلكي. تأكد من تفعيل خيارات المطورين.</string>
+    <string name="notification_boot_start_failed_no_binder">تم تشغيل الخادم لكنه لم يستجب.</string>
+    <string name="notification_adb_pairing_stopped_title">توقف الإقران</string>
+    <string name="notification_adb_pairing_stopped_text">لم يُدخل رمز إقران خلال 10 دقائق. انقر على إعادة المحاولة للبحث مجددًا.</string>
+    <string name="terminal_export_done">تم تصدير الملفات</string>
+    <string name="terminal_export_failed">تعذّر تصدير الملفات</string>
 </resources>

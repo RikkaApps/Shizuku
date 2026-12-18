@@ -9,6 +9,9 @@ import rikka.recyclerview.ClassCreatorPool;
 
 public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
 
+    /** Set by the screen: where the rows read whether an app is allowed, and change it. */
+    public AppsViewModel viewModel;
+
     public AppsAdapter() {
         super();
 
@@ -19,7 +22,16 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
 
     @Override
     public long getItemId(int position) {
-        return getItemAt(position).hashCode();
+        // The same app gets the same id on each read: a PackageInfo's hash is its identity, new
+        // for every list read, which made every row a new one and drew them all again.
+        Object item = getItemAt(position);
+        if (item instanceof PackageInfo) {
+            PackageInfo pi = (PackageInfo) item;
+            int uid = pi.applicationInfo != null ? pi.applicationInfo.uid : 0;
+            return ((long) uid << 32) | (pi.packageName.hashCode() & 0xffffffffL);
+        }
+        // The "no apps" row, the only other one.
+        return -1L;
     }
 
     @Override

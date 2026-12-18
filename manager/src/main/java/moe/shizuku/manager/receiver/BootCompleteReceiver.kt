@@ -1,30 +1,20 @@
 package moe.shizuku.manager.receiver
 
-import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
-import android.provider.Settings
 import android.util.Log
-import androidx.annotation.RequiresApi
 import com.topjohnwu.superuser.Shell
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import moe.shizuku.manager.AppConstants
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.LaunchMethod
-import moe.shizuku.manager.adb.AdbClient
-import moe.shizuku.manager.adb.AdbKey
-import moe.shizuku.manager.adb.AdbMdns
-import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.starter.Starter
+import moe.shizuku.manager.starter.WirelessAdbStarter
+import moe.shizuku.manager.starter.WirelessBootStartService
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.shizuku.Shizuku
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class BootCompleteReceiver : BroadcastReceiver() {
 
@@ -37,54 +27,50 @@ class BootCompleteReceiver : BroadcastReceiver() {
         if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
 
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
-            rootStart(context)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
-            && context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
-            && ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB) {
-            adbStart(context)
+            // Off the main thread: su can take seconds to start and to grant.
+            if (!rootStartTaken.compareAndSet(false, true)) return
+            val pending = goAsync()
+            Thread({
+                try {
+                    if (!rootStart()) rootStartTaken.set(false)
+                } catch (e: Throwable) {
+                    Log.w(AppConstants.TAG, "Root start on boot failed", e)
+                    rootStartTaken.set(false)
+                } finally {
+                    pending.finish()
+                }
+            }, "boot-root-start").start()
+        } else if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB
+            // Not before the first unlock: that would turn wireless debugging on, and open a
+            // shell to the network, on a device nobody has unlocked yet. BOOT_COMPLETED follows.
+            && Intent.ACTION_BOOT_COMPLETED == intent.action
+            && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
+            && WirelessAdbStarter.isSupported(context)) {
+            // Seconds of work at best and minutes at worst (Wi-Fi, mDNS, the start itself), which
+            // a broadcast receiver is not given: a foreground service does it, and says so.
+            WirelessBootStartService.start(context)
         } else {
             Log.w(AppConstants.TAG, "No support start on boot")
         }
     }
 
-    private fun rootStart(context: Context) {
+    /** Whether the starter was run. */
+    private fun rootStart(): Boolean {
         if (!Shell.getShell().isRoot) {
-            //NotificationHelper.notify(context, AppConstants.NOTIFICATION_ID_STATUS, AppConstants.NOTIFICATION_CHANNEL_STATUS, R.string.notification_service_start_no_root)
             Shell.getCachedShell()?.close()
-            return
+            return false
         }
 
         Shell.cmd(Starter.internalCommand).exec()
+        return true
     }
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun adbStart(context: Context) {
-        val cr = context.contentResolver
-        Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
-        Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
-        Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            val latch = CountDownLatch(1)
-            val adbMdns = AdbMdns(context, AdbMdns.TLS_CONNECT) { port ->
-                if (port <= 0) return@AdbMdns
-                try {
-                    val keystore = PreferenceAdbKeyStore(ShizukuSettings.getPreferences())
-                    val key = AdbKey(keystore, "shizuku")
-                    val client = AdbClient("127.0.0.1", port, key)
-                    client.connect()
-                    client.shellCommand(Starter.internalCommand, null)
-                    client.close()
-                } catch (_: Exception) {
-                }
-                latch.countDown()
-            }
-            if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1) {
-                adbMdns.start()
-                latch.await(3, TimeUnit.SECONDS)
-                adbMdns.stop()
-            }
-            pending.finish()
-        }
+    companion object {
+        /**
+         * Taken by the first of the two boot broadcasts that starts the server, so that the second
+         * one, which comes before the new server has sent its binder, does not start another
+         * (whose starter would kill the first). Given back when the start could not be made.
+         */
+        private val rootStartTaken = AtomicBoolean(false)
     }
 }

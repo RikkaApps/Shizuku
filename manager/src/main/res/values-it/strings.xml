@@ -84,7 +84,6 @@
     <string name="settings_black_night_theme_summary">Usa il tema nero puro se la modalità notte è abilitata</string>
     <string name="settings_translation">Partecipa alla traduzione</string>
     <string name="settings_translation_summary">Aiutaci a tradurre %s nella tua lingua</string>
-    <string name="settings_start_on_boot_summary">Per i dispositivi rootati, Shizuku è in grado di avviarsi automaticamente all\'avvio</string>
     <string name="notification_channel_service_status">Stato di avvio del servizio</string>
     <string name="grant_dialog_button_allow_always">Consenti sempre</string>
     <string name="notification_service_starting">Il servizio Shizuku si sta avviando…</string>
@@ -100,7 +99,7 @@
     <string name="settings_black_night_theme">Tema nero notte</string>
     <string name="settings_startup">Avvio</string>
     <string name="settings_translation_contributors">Contributori alla traduzione</string>
-    <string name="settings_start_on_boot">Avvia all\'accensione (root)</string>
+    <string name="settings_start_on_boot">Avvia all\'accensione</string>
     <string name="toast_copied_to_clipboard">%s
 \nè stato copiato negli appunti.</string>
     <string name="settings_use_system_color">Usa il colore del tema di sistema</string>
@@ -135,4 +134,20 @@
 \nPotrebbe essere necessario riavviare Shizuku per rendere effettiva l\'operazione.</string>
     <string name="home_app_management_empty">Le app che hanno richiesto o dichiarato Shizuku verranno visualizzate qui</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Prova a disabilitare e abilitare \"Debug Wireless\" se continua a cercare.</string>
+    <string name="settings_start_on_boot_summary">Avvia Shizuku automaticamente dopo il riavvio, con root o senza root tramite il debug wireless (Android 13 o versioni successive, Wi-Fi necessario)</string>
+    <string name="settings_start_on_boot_summary_no_root">Avvia Shizuku automaticamente dopo il riavvio tramite il debug wireless (Android 13 o versioni successive, Wi-Fi necessario)</string>
+    <string name="settings_start_on_boot_needs_wireless">Senza root, avvia Shizuku una volta tramite il debug wireless (Android 13 o versioni successive) così potrà avviarsi da solo all\'accensione.</string>
+    <string name="notification_channel_boot_start">Avvio all\'accensione</string>
+    <string name="notification_boot_start_title">Avvio di Shizuku</string>
+    <string name="notification_boot_start_working">Avvio tramite il debug wireless</string>
+    <string name="notification_boot_start_failed_title">Impossibile avviare Shizuku all\'accensione</string>
+    <string name="notification_boot_start_failed_wifi">Nessuna rete Wi-Fi disponibile. Avvia Shizuku dall\'app una volta connesso.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku non è autorizzato ad attivare il debug wireless. Avvialo una volta tramite il debug wireless dall\'app.</string>
+    <string name="notification_boot_start_failed_key">Il debug wireless non ha accettato la chiave di Shizuku. Esegui di nuovo l\'accoppiamento dall\'app.</string>
+    <string name="notification_boot_start_failed_no_port">Il debug wireless non si è attivato. Verifica che le Opzioni sviluppatore siano attive.</string>
+    <string name="notification_boot_start_failed_no_binder">Il server è stato avviato ma non ha risposto.</string>
+    <string name="notification_adb_pairing_stopped_title">Accoppiamento interrotto</string>
+    <string name="notification_adb_pairing_stopped_text">Nessun codice di accoppiamento inserito entro 10 minuti. Tocca Riprova per cercare di nuovo.</string>
+    <string name="terminal_export_done">File esportati</string>
+    <string name="terminal_export_failed">Impossibile esportare i file</string>
 </resources>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- See data_extraction_rules.xml. -->
 <full-backup-content xmlns:tools="http://schemas.android.com/tools">
     <include
-        domain="sharedpref"
+        domain="device_sharedpref"
         path="settings.xml" />
 </full-backup-content>

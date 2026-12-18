@@ -6,12 +6,21 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Looper
+import android.os.Handler
 import android.os.IBinder
 import android.util.Log
 import androidx.lifecycle.Observer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import rikka.core.ktx.unsafeLazy
@@ -36,6 +45,9 @@ class AdbPairingService : Service() {
         private const val remoteInputResultKey = "paring_code"
         private const val portKey = "paring_code"
 
+        /** How long pairing may wait for the code before the service stops by itself. */
+        private const val LIMIT_MS = 10 * 60_000L
+
         fun startIntent(context: Context): Intent {
             return Intent(context, AdbPairingService::class.java).setAction(startAction)
         }
@@ -55,14 +67,37 @@ class AdbPairingService : Service() {
         Log.i(tag, "Pairing service port: $port")
         if (port <= 0) return@Observer
 
-        // Since the service could be killed before user finishing input,
-        // we need to put the port into Intent
-        val notification = createInputNotification(port)
+        // Called on the discovery's own threads, several at once on recent versions: the
+        // notification and the actions it builds once are made on the main thread only.
+        handler.post {
+            // Stopped since: the notification says so, and keeps its retry.
+            if (stopped) return@post
+            // Since the service could be killed before user finishing input,
+            // we need to put the port into Intent
+            val notification = createInputNotification(port)
 
-        getSystemService(NotificationManager::class.java).notify(notificationId, notification)
+            getSystemService(NotificationManager::class.java).notify(notificationId, notification)
+        }
     }
 
     private var started = false
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** The service's own time limit, counted again from each start or code. */
+    private val limit = Runnable { stopForLimit() }
+
+    /** Main, so the result is handled on the thread that owns the service's state, and cancelled with it. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var pairing: Job? = null
+
+    /** The pairing under way, to end it with the service: it may be waiting on its socket. */
+    @Volatile
+    private var activeClient: AdbPairingClient? = null
+
+    /** Set once the service is stopping: a pairing that has not connected yet does not, then. */
+    @Volatile
+    private var stopped = false
 
     override fun onCreate() {
         super.onCreate()
@@ -82,9 +117,13 @@ class AdbPairingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = when (intent?.action) {
             startAction -> {
+                // A start, a retry among them, can reach the instance that is stopping: it
+                // searches and pairs again, instead of dropping every port and code it gets.
+                stopped = false
                 onStart()
             }
             replyAction -> {
+                stopped = false
                 val code = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(remoteInputResultKey) ?: ""
                 val port = intent.getIntExtra(portKey, -1)
                 if (port != -1) {
@@ -94,15 +133,24 @@ class AdbPairingService : Service() {
                 }
             }
             stopAction -> {
+                // All of it, now: the search, the time limit, and a pairing under way, whose
+                // socket would otherwise stay open until the service is destroyed.
+                stopped = true
+                handler.removeCallbacks(limit)
+                pairing?.cancel()
+                activeClient?.abort()
+                stopSearch()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
-                null
+                return START_NOT_STICKY
             }
             else -> {
                 return START_NOT_STICKY
             }
         }
         if (notification != null) {
+            handler.removeCallbacks(limit)
+            handler.postDelayed(limit, LIMIT_MS)
             try {
                 startForeground(notificationId, notification,
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST)
@@ -115,7 +163,9 @@ class AdbPairingService : Service() {
                 }
             }
         }
-        return START_REDELIVER_INTENT
+        // Not delivered again if the process dies: pairing needs the user there, and the reply
+        // holds the pairing code, which the system would keep, and try again once spent.
+        return START_NOT_STICKY
     }
 
     private fun startSearch() {
@@ -132,7 +182,57 @@ class AdbPairingService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacks(limit)
         stopSearch()
+        stopped = true
+        // Cancelling does not reach a pairing blocked on its socket.
+        activeClient?.abort()
+        scope.cancel()
+    }
+
+    /**
+     * Called by the system when a foreground service runs past what its type allows. The type
+     * in use has no such limit; this is so that one never turns into "not responding" again.
+     */
+    override fun onTimeout(startId: Int) {
+        stopForLimit(fromSystem = true)
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopForLimit(fromSystem = true)
+    }
+
+    /**
+     * Stops searching and waiting, and says so, with a way to start again. When the system says
+     * the time is up, at once: it ends a service that is still there seconds later.
+     */
+    private fun stopForLimit(fromSystem: Boolean = false) {
+        if (!fromSystem && pairing?.isActive == true) {
+            // A code being checked right now is given its few seconds.
+            handler.postDelayed(limit, 30_000L)
+            return
+        }
+        handler.removeCallbacks(limit)
+        // Cancelled first: the pairing ended by the abort would otherwise come back to report
+        // its failure, with its stack trace, over the notification below and its retry.
+        stopped = true
+        pairing?.cancel()
+        activeClient?.abort()
+        Log.i(tag, "Pairing stopped after its time limit")
+        stopSearch()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).notify(
+            notificationId,
+            Notification.Builder(this, notificationChannel)
+                .setColor(getColor(R.color.notification))
+                .setSmallIcon(R.drawable.ic_system_icon)
+                .setContentTitle(getString(R.string.notification_adb_pairing_stopped_title))
+                .setContentText(getString(R.string.notification_adb_pairing_stopped_text))
+                .setStyle(Notification.BigTextStyle().bigText(getString(R.string.notification_adb_pairing_stopped_text)))
+                .addAction(retryNotificationAction)
+                .build()
+        )
+        stopSelf()
     }
 
     private fun onStart(): Notification {
@@ -141,29 +241,46 @@ class AdbPairingService : Service() {
     }
 
     private fun onInput(code: String, port: Int): Notification {
-        GlobalScope.launch(Dispatchers.IO) {
+        // A code sent twice is one pairing: the second exchange would spend the code the first
+        // one is using.
+        if (pairing?.isActive == true) return workingNotification
+
+        pairing = scope.launch {
             val host = "127.0.0.1"
-
-            val key = try {
-                AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
-            } catch (e: Throwable) {
-                e.printStackTrace()
-                return@launch
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+                    // Stopped while the key was made, when there was no client yet to abort: it
+                    // would still connect and spend the code.
+                    ensureActive()
+                    if (stopped) throw CancellationException("stopped")
+                    AdbPairingClient(host, port, code, key).use {
+                        activeClient = it
+                        try {
+                            // Stopped between the check above and now: the stop found no client.
+                            if (stopped) it.abort()
+                            it.start()
+                        } finally {
+                            activeClient = null
+                        }
+                    }
+                }
             }
-
-            AdbPairingClient(host, port, code, key).runCatching {
-                start()
-            }.onFailure {
-                handleResult(false, it)
-            }.onSuccess {
-                handleResult(it, null)
-            }
+            if (stopped || !isActive) return@launch
+            result.exceptionOrNull()?.printStackTrace()
+            handleResult(result.getOrDefault(false), result.exceptionOrNull())
         }
 
         return workingNotification
     }
 
     private fun handleResult(success: Boolean, exception: Throwable?) {
+        // Done, either way: a port found now, or the time limit, would put its own
+        // notification over the result.
+        stopped = true
+        handler.removeCallbacks(limit)
+        stopSearch()
+
         stopForeground(STOP_FOREGROUND_REMOVE)
 
         val title: String
@@ -238,7 +355,9 @@ class AdbPairingService : Service() {
     }
 
     private val retryNotificationAction by unsafeLazy {
-        val pendingIntent = PendingIntent.getService(
+        // Foreground, because the service has stopped itself by the time this is tapped and an
+        // ordinary start from the background is refused from Android 8 on.
+        val pendingIntent = PendingIntent.getForegroundService(
             this,
             retryRequestId,
             startIntent(this),
@@ -311,6 +430,9 @@ class AdbPairingService : Service() {
         return Notification.Builder(this, notificationChannel)
             .setColor(getColor(R.color.notification))
             .setContentTitle(getString(R.string.notification_adb_pairing_service_found_title))
+            // The port found, to compare with the one the pairing dialog in Settings shows: any app
+            // can announce a pairing service, and the last one announced is the one used.
+            .setSubText(":$port")
             .setSmallIcon(R.drawable.ic_system_icon)
             .addAction(replyNotificationAction(port))
             .build()

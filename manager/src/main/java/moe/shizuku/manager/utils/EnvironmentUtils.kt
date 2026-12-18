@@ -14,9 +14,15 @@ object EnvironmentUtils {
                 == Configuration.UI_MODE_TYPE_WATCH)
     }
 
-    fun isRooted(): Boolean {
-        return System.getenv("PATH")?.split(File.pathSeparatorChar)?.find { File("$it/su").exists() } != null
+    /**
+     * Whether an su is on the PATH. Looked for once: it is asked each time the home screen is
+     * drawn, on the main thread, and each look is a file check per PATH entry.
+     */
+    private val rooted: Boolean by lazy {
+        System.getenv("PATH")?.split(File.pathSeparatorChar)?.find { File("$it/su").exists() } != null
     }
+
+    fun isRooted(): Boolean = rooted
 
     fun getAdbTcpPort(): Int {
         var port = SystemProperties.getInt("service.adb.tcp.port", -1)

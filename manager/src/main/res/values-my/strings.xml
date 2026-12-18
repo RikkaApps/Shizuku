@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">စက်ဖွင့်ချိန်တွင် စတင်ရန်</string>
+    <string name="settings_start_on_boot_summary">ပြန်လည်စတင်ပြီးနောက် Shizuku ကို အလိုအလျောက် စတင်ပါ၊ root ဖြင့် သို့မဟုတ် root မပါဘဲ ကြိုးမဲ့ အမှားရှာပြင်ခြင်းဖြင့် (Android 13 သို့မဟုတ် နောက်ပိုင်း၊ Wi-Fi လိုအပ်သည်)</string>
+    <string name="settings_start_on_boot_summary_no_root">ပြန်လည်စတင်ပြီးနောက် ကြိုးမဲ့ အမှားရှာပြင်ခြင်းဖြင့် Shizuku ကို အလိုအလျောက် စတင်ပါ (Android 13 သို့မဟုတ် နောက်ပိုင်း၊ Wi-Fi လိုအပ်သည်)</string>
+    <string name="settings_start_on_boot_needs_wireless">root မရှိလျှင် ကြိုးမဲ့ အမှားရှာပြင်ခြင်းဖြင့် Shizuku ကို တစ်ကြိမ် စတင်ပါ (Android 13 သို့မဟုတ် နောက်ပိုင်း)၊ ထိုအခါ စက်ဖွင့်ချိန်တွင် ၎င်းကိုယ်တိုင် စတင်နိုင်ပါမည်။</string>
+    <string name="notification_channel_boot_start">စက်ဖွင့်ချိန်တွင် စတင်ရန်</string>
+    <string name="notification_boot_start_title">Shizuku စတင်နေသည်</string>
+    <string name="notification_boot_start_working">ကြိုးမဲ့ အမှားရှာပြင်ခြင်းဖြင့် စတင်နေသည်</string>
+    <string name="notification_boot_start_failed_title">စက်ဖွင့်ချိန်တွင် Shizuku စတင်၍ မရပါ</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi ကွန်ရက် မရရှိနိုင်ပါ။ ချိတ်ဆက်ပြီးနောက် အက်ပ်မှ Shizuku ကို စတင်ပါ။</string>
+    <string name="notification_boot_start_failed_permission">Shizuku ကို ကြိုးမဲ့ အမှားရှာပြင်ခြင်း ဖွင့်ခွင့် မပြုထားပါ။ အက်ပ်မှ ကြိုးမဲ့ အမှားရှာပြင်ခြင်းဖြင့် တစ်ကြိမ် စတင်ပါ။</string>
+    <string name="notification_boot_start_failed_key">ကြိုးမဲ့ အမှားရှာပြင်ခြင်းက Shizuku ၏ ကီးကို လက်မခံပါ။ အက်ပ်မှ ထပ်မံ တွဲချိတ်ပါ။</string>
+    <string name="notification_boot_start_failed_no_port">ကြိုးမဲ့ အမှားရှာပြင်ခြင်း မစတင်ပါ။ ဆော့ဖ်ဝဲရေးသူ ရွေးစရာများ ဖွင့်ထားခြင်း ရှိမရှိ စစ်ဆေးပါ။</string>
+    <string name="notification_boot_start_failed_no_binder">ဆာဗာ စတင်ခဲ့သော်လည်း မတုံ့ပြန်ပါ။</string>
+    <string name="notification_adb_pairing_stopped_title">တွဲချိတ်ခြင်း ရပ်သွားသည်</string>
+    <string name="notification_adb_pairing_stopped_text">၁၀ မိနစ်အတွင်း တွဲချိတ်ကုဒ် မထည့်ခဲ့ပါ။ ထပ်ရှာရန် ထပ်စမ်းကြည့်ရန် ကို တို့ပါ။</string>
+    <string name="terminal_export_done">ဖိုင်များ ထုတ်ယူပြီးပါပြီ</string>
+    <string name="terminal_export_failed">ဖိုင်များ ထုတ်ယူ၍ မရပါ</string>
+</resources>

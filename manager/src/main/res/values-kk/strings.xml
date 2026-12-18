@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Іске қосылғанда бастау</string>
+    <string name="settings_start_on_boot_summary">Қайта іске қосылғаннан кейін Shizuku-ды автоматты түрде бастау: root арқылы немесе root-сыз сымсыз түзету арқылы (Android 13 не одан жаңа, Wi-Fi қажет)</string>
+    <string name="settings_start_on_boot_summary_no_root">Қайта іске қосылғаннан кейін Shizuku-ды сымсыз түзету арқылы автоматты түрде бастау (Android 13 не одан жаңа, Wi-Fi қажет)</string>
+    <string name="settings_start_on_boot_needs_wireless">Root-сыз Shizuku-ды бір рет сымсыз түзету арқылы бастаңыз (Android 13 не одан жаңа), сонда ол іске қосылғанда өзі бастала алады.</string>
+    <string name="notification_channel_boot_start">Іске қосылғанда бастау</string>
+    <string name="notification_boot_start_title">Shizuku басталуда</string>
+    <string name="notification_boot_start_working">Сымсыз түзету арқылы басталуда</string>
+    <string name="notification_boot_start_failed_title">Shizuku іске қосылғанда басталмады</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi желісі қолжетімді болмады. Қосылғаннан кейін Shizuku-ды қолданбадан бастаңыз.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku-ға сымсыз түзетуді қосуға рұқсат жоқ. Оны қолданбадан бір рет сымсыз түзету арқылы бастаңыз.</string>
+    <string name="notification_boot_start_failed_key">Сымсыз түзету Shizuku кілтін қабылдамады. Қолданбадан қайта жұптаңыз.</string>
+    <string name="notification_boot_start_failed_no_port">Сымсыз түзету қосылмады. Әзірлеуші опциялары қосулы екенін тексеріңіз.</string>
+    <string name="notification_boot_start_failed_no_binder">Сервер басталды, бірақ жауап бермеді.</string>
+    <string name="notification_adb_pairing_stopped_title">Жұптау тоқтатылды</string>
+    <string name="notification_adb_pairing_stopped_text">10 минут ішінде жұптау коды енгізілмеді. Қайта іздеу үшін Қайталау түймесін түртіңіз.</string>
+    <string name="terminal_export_done">Файлдар экспортталды</string>
+    <string name="terminal_export_failed">Файлдарды экспорттау мүмкін болмады</string>
+</resources>

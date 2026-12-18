@@ -7,4 +7,21 @@
     <string name="home_wireless_adb_title">بلش بـالمعالجة اللاسلكية</string>
     <string name="home_adb_dialog_view_command_copy_button">نسخ</string>
     <string name="home_adb_button_view_command">شوف الأمر</string>
+    <string name="settings_start_on_boot">البدء عند التشغيل</string>
+    <string name="settings_start_on_boot_summary">تشغيل Shizuku تلقائيًا بعد إعادة التشغيل، باستخدام الروت أو دون روت عبر تصحيح الأخطاء اللاسلكي (Android 13 أو أحدث، يلزم Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">تشغيل Shizuku تلقائيًا بعد إعادة التشغيل عبر تصحيح الأخطاء اللاسلكي (Android 13 أو أحدث، يلزم Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">دون روت، شغّل Shizuku مرة واحدة عبر تصحيح الأخطاء اللاسلكي (Android 13 أو أحدث) ليتمكن من التشغيل تلقائيًا عند بدء الجهاز.</string>
+    <string name="notification_channel_boot_start">البدء عند التشغيل</string>
+    <string name="notification_boot_start_title">جارٍ تشغيل Shizuku</string>
+    <string name="notification_boot_start_working">جارٍ التشغيل عبر تصحيح الأخطاء اللاسلكي</string>
+    <string name="notification_boot_start_failed_title">تعذّر تشغيل Shizuku عند بدء الجهاز</string>
+    <string name="notification_boot_start_failed_wifi">لم تتوفر شبكة Wi-Fi. شغّل Shizuku من التطبيق بعد الاتصال.</string>
+    <string name="notification_boot_start_failed_permission">لا يُسمح لـ Shizuku بتفعيل تصحيح الأخطاء اللاسلكي. شغّله مرة واحدة عبر تصحيح الأخطاء اللاسلكي من التطبيق.</string>
+    <string name="notification_boot_start_failed_key">لم يقبل تصحيح الأخطاء اللاسلكي مفتاح Shizuku. أعد الإقران من التطبيق.</string>
+    <string name="notification_boot_start_failed_no_port">لم يعمل تصحيح الأخطاء اللاسلكي. تأكد من تفعيل خيارات المطورين.</string>
+    <string name="notification_boot_start_failed_no_binder">تم تشغيل الخادم لكنه لم يستجب.</string>
+    <string name="notification_adb_pairing_stopped_title">توقف الإقران</string>
+    <string name="notification_adb_pairing_stopped_text">لم يُدخل رمز إقران خلال 10 دقائق. انقر على إعادة المحاولة للبحث مجددًا.</string>
+    <string name="terminal_export_done">تم تصدير الملفات</string>
+    <string name="terminal_export_failed">تعذّر تصدير الملفات</string>
 </resources>

@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Започни при подигнување</string>
+    <string name="settings_start_on_boot_summary">Автоматски стартувај го Shizuku по рестартирање, со root или без root преку безжично отстранување грешки (Android 13 или понова, потребно е Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Автоматски стартувај го Shizuku по рестартирање преку безжично отстранување грешки (Android 13 или понова, потребно е Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Без root, стартувајте го Shizuku еднаш преку безжично отстранување грешки (Android 13 или понова) за да може сам да се стартува при подигнување.</string>
+    <string name="notification_channel_boot_start">Започни при подигнување</string>
+    <string name="notification_boot_start_title">Се стартува Shizuku</string>
+    <string name="notification_boot_start_working">Се стартува преку безжично отстранување грешки</string>
+    <string name="notification_boot_start_failed_title">Shizuku не можеше да се стартува при подигнување</string>
+    <string name="notification_boot_start_failed_wifi">Немаше достапна Wi-Fi мрежа. Стартувајте го Shizuku од апликацијата откако ќе се поврзете.</string>
+    <string name="notification_boot_start_failed_permission">На Shizuku не му е дозволено да вклучи безжично отстранување грешки. Стартувајте го еднаш преку безжично отстранување грешки од апликацијата.</string>
+    <string name="notification_boot_start_failed_key">Безжичното отстранување грешки не го прифати клучот на Shizuku. Спарете повторно од апликацијата.</string>
+    <string name="notification_boot_start_failed_no_port">Безжичното отстранување грешки не се вклучи. Проверете дали се вклучени опциите за програмери.</string>
+    <string name="notification_boot_start_failed_no_binder">Серверот беше стартуван, но не одговори.</string>
+    <string name="notification_adb_pairing_stopped_title">Спарувањето е запрено</string>
+    <string name="notification_adb_pairing_stopped_text">Не беше внесен код за спарување во рок од 10 минути. Допрете Обиди се повторно за ново пребарување.</string>
+    <string name="terminal_export_done">Датотеките се извезени</string>
+    <string name="terminal_export_failed">Датотеките не можеа да се извезат</string>
+</resources>

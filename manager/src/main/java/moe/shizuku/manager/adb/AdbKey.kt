@@ -3,12 +3,14 @@ package moe.shizuku.manager.adb
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.UserManager
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
+import moe.shizuku.manager.application
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
 import org.bouncycastle.cert.X509v3CertificateBuilder
@@ -24,10 +26,12 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
+import java.security.spec.InvalidKeySpecException
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.RSAKeyGenParameterSpec
 import java.security.spec.RSAPublicKeySpec
 import java.util.*
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.spec.GCMParameterSpec
@@ -48,6 +52,9 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
 
         private const val IV_SIZE_IN_BYTES = 12
         private const val TAG_SIZE_IN_BYTES = 16
+
+        /** adbd's auth token: 20 bytes, signed as a SHA-1 digest. */
+        private const val ADB_AUTH_TOKEN_SIZE = 20
 
         private val PADDING = byteArrayOf(
                 0x00, 0x01, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -94,8 +101,6 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         ).build(signer)
         this.certificate = CertificateFactory.getInstance("X.509")
                 .generateCertificate(ByteArrayInputStream(x509Certificate.encoded)) as X509Certificate
-
-        Log.d(TAG, privateKey.toString())
     }
 
     val adbPublicKey: ByteArray by unsafeLazy {
@@ -107,6 +112,11 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         keyStore.load(null)
 
         return keyStore.getKey(ENCRYPTION_KEY_ALIAS, null) ?: run {
+            // A new encryption key makes the stored key unreadable for good. Before the first
+            // unlock a missing key is not proof that there is none, so nothing is replaced then.
+            check(!adbKeyStore.exists() || isUserUnlocked()) {
+                "The ADB key cannot be read while the user is locked"
+            }
             val parameterSpec = KeyGenParameterSpec.Builder(ENCRYPTION_KEY_ALIAS, KeyProperties.PURPOSE_DECRYPT or KeyProperties.PURPOSE_ENCRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
@@ -150,21 +160,49 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
 
         var ciphertext = adbKeyStore.get()
         if (ciphertext != null) {
+            var plaintext: ByteArray? = null
             try {
-                val plaintext = decrypt(ciphertext, aad)
+                plaintext = decrypt(ciphertext, aad)
 
-                val keyFactory = KeyFactory.getInstance("RSA")
-                privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(plaintext)) as RSAPrivateKey
+                if (plaintext != null) {
+                    val keyFactory = KeyFactory.getInstance("RSA")
+                    privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(plaintext)) as RSAPrivateKey
+                } else {
+                    // Shorter than its IV and tag: cut, never readable. Taken for a keystore
+                    // failure, it failed every pairing and start until the app's data was cleared.
+                    Log.w(TAG, "The stored ADB key is cut short; making a new one")
+                }
+            } catch (e: AEADBadTagException) {
+                // Encrypted with another key, which is gone: this one can never be read again.
+                Log.w(TAG, "The stored ADB key cannot be decrypted anymore; making a new one", e)
+            } catch (e: InvalidKeySpecException) {
+                Log.w(TAG, "The stored ADB key is not a key; making a new one", e)
             } catch (e: Exception) {
+                // The keystore failing now is not the key being lost: replacing it would mean
+                // pairing again, so this attempt fails instead.
+                Log.w(TAG, "Could not read the stored ADB key", e)
+                throw e
+            } finally {
+                plaintext?.fill(0)
             }
         }
         if (privateKey == null) {
+            // Replacing the paired key means pairing again. Before the first unlock the stored key
+            // may only be unreadable for now (a start on boot), so it is kept and this attempt fails.
+            check(!adbKeyStore.exists() || isUserUnlocked()) {
+                "The ADB key cannot be read while the user is locked"
+            }
             val keyPairGenerator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA)
             keyPairGenerator.initialize(RSAKeyGenParameterSpec(2048, RSAKeyGenParameterSpec.F4))
             val keyPair = keyPairGenerator.generateKeyPair()
             privateKey = keyPair.private as RSAPrivateKey
 
-            ciphertext = encrypt(privateKey.encoded, aad)
+            val encoded = privateKey.encoded
+            try {
+                ciphertext = encrypt(encoded, aad)
+            } finally {
+                encoded.fill(0)
+            }
             if (ciphertext != null) {
                 adbKeyStore.put(ciphertext)
             }
@@ -172,7 +210,9 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         return privateKey
     }
 
+    /** Signs adbd's token, a SHA-1 sized challenge: nothing else is signed with the key. */
     fun sign(data: ByteArray?): ByteArray {
+        require(data != null && data.size == ADB_AUTH_TOKEN_SIZE) { "Invalid ADB auth token length" }
         val cipher = Cipher.getInstance("RSA/ECB/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, privateKey)
         cipher.update(PADDING)
@@ -262,7 +302,13 @@ interface AdbKeyStore {
     fun put(bytes: ByteArray)
 
     fun get(): ByteArray?
+
+    /** Whether a key is stored, readable or not. */
+    fun exists(): Boolean
 }
+
+private fun isUserUnlocked(): Boolean =
+    application.getSystemService(UserManager::class.java)?.isUserUnlocked != false
 
 class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyStore {
 
@@ -272,9 +318,15 @@ class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyS
         preference.edit { putString(preferenceKey, String(Base64.encode(bytes, Base64.NO_WRAP))) }
     }
 
+    override fun exists(): Boolean = preference.contains(preferenceKey)
+
     override fun get(): ByteArray? {
-        if (!preference.contains(preferenceKey)) return null
-        return Base64.decode(preference.getString(preferenceKey, null), Base64.NO_WRAP)
+        // A value that is not Base64 is a key that cannot be read, and a new one is made for it
+        // instead of the start failing every time.
+        val stored = preference.getString(preferenceKey, null) ?: return null
+        return runCatching { Base64.decode(stored, Base64.NO_WRAP) }
+            .onFailure { Log.w("AdbKey", "the stored ADB key is not readable", it) }
+            .getOrNull()
     }
 }
 

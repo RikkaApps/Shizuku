@@ -17,8 +17,7 @@
     <string name="about_view_source_code">Poglej izvorno kodo na %s</string>
     <string name="action_about">O</string>
     <string name="settings_use_system_color">Uporabi sistemsko barvo teme</string>
-    <string name="settings_start_on_boot_summary">Za naprave z rootom, se lahko Shizuku zažene avtomatsko na zagonu</string>
-    <string name="settings_start_on_boot">Zaženi na zagonu (root)</string>
+    <string name="settings_start_on_boot">Zaženi na zagonu</string>
     <string name="settings_translation_summary">Pomagajte nam prevajati %s v vaš jezik</string>
     <string name="dialog_adb_pairing_message">Prosimo, začnite z seznanitvijo po teh korakih: \"Nastavitve za razvijalce\" - \"Seznanjanje naprave z seznantitveno kodo\".
 \n
@@ -52,4 +51,20 @@
     <string name="home_status_service_version">Verzija %2$s, %1$s</string>
     <string name="home_status_service_not_running">%1$s ne teče</string>
     <string name="home_status_service_is_running">%1$s teče</string>
+    <string name="settings_start_on_boot_summary">Samodejno zaženi Shizuku po vnovičnem zagonu, s skrbniškim dostopom (root) ali brez njega prek brezžičnega odpravljanja napak (Android 13 ali novejši, potreben Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Samodejno zaženi Shizuku po vnovičnem zagonu prek brezžičnega odpravljanja napak (Android 13 ali novejši, potreben Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Brez skrbniškega dostopa (root) enkrat zaženite Shizuku prek brezžičnega odpravljanja napak (Android 13 ali novejši), da se bo lahko sam zagnal ob zagonu.</string>
+    <string name="notification_channel_boot_start">Zaženi ob zagonu</string>
+    <string name="notification_boot_start_title">Zaganjanje Shizuku</string>
+    <string name="notification_boot_start_working">Zaganjanje prek brezžičnega odpravljanja napak</string>
+    <string name="notification_boot_start_failed_title">Shizukuja ni bilo mogoče zagnati ob zagonu</string>
+    <string name="notification_boot_start_failed_wifi">Nobeno omrežje Wi-Fi ni bilo na voljo. Ko boste povezani, zaženite Shizuku iz aplikacije.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nima dovoljenja za vklop brezžičnega odpravljanja napak. Enkrat ga zaženite prek brezžičnega odpravljanja napak iz aplikacije.</string>
+    <string name="notification_boot_start_failed_key">Brezžično odpravljanje napak ni sprejelo ključa Shizuku. Znova seznanite iz aplikacije.</string>
+    <string name="notification_boot_start_failed_no_port">Brezžično odpravljanje napak se ni vklopilo. Preverite, ali so Možnosti za razvijalce vklopljene.</string>
+    <string name="notification_boot_start_failed_no_binder">Strežnik je bil zagnan, vendar se ni odzval.</string>
+    <string name="notification_adb_pairing_stopped_title">Seznanjanje ustavljeno</string>
+    <string name="notification_adb_pairing_stopped_text">V 10 minutah ni bila vnesena nobena koda za seznanjanje. Dotaknite se Poskusi znova za vnovično iskanje.</string>
+    <string name="terminal_export_done">Datoteke izvožene</string>
+    <string name="terminal_export_failed">Datotek ni bilo mogoče izvoziti</string>
 </resources>

@@ -13,6 +13,7 @@ import moe.shizuku.manager.Manifest
 import moe.shizuku.manager.model.ServiceStatus
 import moe.shizuku.manager.utils.Logger.LOGGER
 import moe.shizuku.manager.utils.ShizukuSystemApis
+import moe.shizuku.manager.utils.EnvironmentUtils
 import rikka.lifecycle.Resource
 import rikka.shizuku.Shizuku
 
@@ -20,6 +21,11 @@ class HomeViewModel : ViewModel() {
 
     private val _serviceStatus = MutableLiveData<Resource<ServiceStatus>>()
     val serviceStatus = _serviceStatus as LiveData<Resource<ServiceStatus>>
+
+    init {
+        // Off the main thread, before the home screen asks for it.
+        viewModelScope.launch(Dispatchers.IO) { EnvironmentUtils.isRooted() }
+    }
 
     private fun load(): ServiceStatus {
         if (!Shizuku.pingBinder()) {

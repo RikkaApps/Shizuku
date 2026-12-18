@@ -99,8 +99,7 @@ A %1$s segítségével bármely terminálalkalmazásban csatlakozhat a Shizuku �
     <string name="settings_translation_contributors">Fordítási közreműködők</string>
     <string name="settings_translation">Vegyen részt a fordításban</string>
     <string name="settings_translation_summary">Segítsen nekünk lefordítani a %s-t az Ön nyelvére</string>
-    <string name="settings_start_on_boot">Induljon rendszerindításkor (root)</string>
-    <string name="settings_start_on_boot_summary">Rootolt eszközök esetén a Shizuku képes auto. elindulni rendszerindításkor</string>
+    <string name="settings_start_on_boot">Induljon rendszerindításkor</string>
     <string name="settings_use_system_color">Használja a rendszertéma színét</string>
     <!-- About -->
     <string name="action_about">Rólunk</string>
@@ -147,4 +146,20 @@ A %1$s segítségével bármely terminálalkalmazásban csatlakozhat a Shizuku �
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> modern Shizuku támogatással rendelkezik, de az örökölt Shizukut kéri. Ez azért lehet, mert a Shizuku nem fut, ellenőrizze a Shizuku alkalmazást.<p>Az örökölt Shizuku 2019 márciusa óta elavult.]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">Nyissa meg a Shizukut</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Próbálja kikapcsolni majd engedélyezni a \"Vezeték nélküli hibakeresés\" opciót, ha továbbra is keres.</string>
+    <string name="settings_start_on_boot_summary">A Shizuku automatikus indítása újraindítás után, roottal vagy root nélkül vezeték nélküli hibakeresésen keresztül (Android 13 vagy újabb, Wi-Fi szükséges)</string>
+    <string name="settings_start_on_boot_summary_no_root">A Shizuku automatikus indítása újraindítás után vezeték nélküli hibakeresésen keresztül (Android 13 vagy újabb, Wi-Fi szükséges)</string>
+    <string name="settings_start_on_boot_needs_wireless">Root nélkül indítsd el egyszer a Shizukut vezeték nélküli hibakeresésen keresztül (Android 13 vagy újabb), hogy rendszerindításkor magától elindulhasson.</string>
+    <string name="notification_channel_boot_start">Indítás rendszerindításkor</string>
+    <string name="notification_boot_start_title">A Shizuku indítása</string>
+    <string name="notification_boot_start_working">Indítás vezeték nélküli hibakeresésen keresztül</string>
+    <string name="notification_boot_start_failed_title">A Shizuku nem tudott elindulni rendszerindításkor</string>
+    <string name="notification_boot_start_failed_wifi">Nem volt elérhető Wi-Fi-hálózat. Csatlakozás után indítsd el a Shizukut az alkalmazásból.</string>
+    <string name="notification_boot_start_failed_permission">A Shizuku nem kapcsolhatja be a vezeték nélküli hibakeresést. Indítsd el egyszer vezeték nélküli hibakeresésen keresztül az alkalmazásból.</string>
+    <string name="notification_boot_start_failed_key">A vezeték nélküli hibakeresés nem fogadta el a Shizuku kulcsát. Párosítsd újra az alkalmazásból.</string>
+    <string name="notification_boot_start_failed_no_port">A vezeték nélküli hibakeresés nem indult el. Ellenőrizd, hogy a Fejlesztői beállítások be vannak-e kapcsolva.</string>
+    <string name="notification_boot_start_failed_no_binder">A szerver elindult, de nem válaszolt.</string>
+    <string name="notification_adb_pairing_stopped_title">Párosítás leállítva</string>
+    <string name="notification_adb_pairing_stopped_text">10 percen belül nem adtál meg párosítókódot. Koppints az Újra gombra az újbóli kereséshez.</string>
+    <string name="terminal_export_done">Fájlok exportálva</string>
+    <string name="terminal_export_failed">Nem sikerült exportálni a fájlokat</string>
 </resources>

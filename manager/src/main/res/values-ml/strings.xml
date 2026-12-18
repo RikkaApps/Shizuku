@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">ബൂട്ട് ചെയ്യുമ്പോൾ ആരംഭിക്കുക</string>
+    <string name="settings_start_on_boot_summary">റീബൂട്ടിന് ശേഷം Shizuku സ്വയമേവ ആരംഭിക്കുക, റൂട്ട് ഉപയോഗിച്ചോ റൂട്ട് ഇല്ലാതെ വയർലെസ് ഡീബഗ്ഗിംഗ് വഴിയോ (Android 13 അല്ലെങ്കിൽ പുതിയത്, Wi-Fi ആവശ്യമാണ്)</string>
+    <string name="settings_start_on_boot_summary_no_root">റീബൂട്ടിന് ശേഷം വയർലെസ് ഡീബഗ്ഗിംഗ് വഴി Shizuku സ്വയമേവ ആരംഭിക്കുക (Android 13 അല്ലെങ്കിൽ പുതിയത്, Wi-Fi ആവശ്യമാണ്)</string>
+    <string name="settings_start_on_boot_needs_wireless">റൂട്ട് ഇല്ലെങ്കിൽ, വയർലെസ് ഡീബഗ്ഗിംഗ് വഴി Shizuku ഒരിക്കൽ ആരംഭിക്കുക (Android 13 അല്ലെങ്കിൽ പുതിയത്), അപ്പോൾ ബൂട്ട് ചെയ്യുമ്പോൾ അതിന് സ്വയം ആരംഭിക്കാനാകും.</string>
+    <string name="notification_channel_boot_start">ബൂട്ട് ചെയ്യുമ്പോൾ ആരംഭിക്കുക</string>
+    <string name="notification_boot_start_title">Shizuku ആരംഭിക്കുന്നു</string>
+    <string name="notification_boot_start_working">വയർലെസ് ഡീബഗ്ഗിംഗ് വഴി ആരംഭിക്കുന്നു</string>
+    <string name="notification_boot_start_failed_title">ബൂട്ട് ചെയ്യുമ്പോൾ Shizuku ആരംഭിക്കാനായില്ല</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi നെറ്റ്‌വർക്കൊന്നും ലഭ്യമായിരുന്നില്ല. കണക്റ്റ് ചെയ്ത ശേഷം ആപ്പിൽ നിന്ന് Shizuku ആരംഭിക്കുക.</string>
+    <string name="notification_boot_start_failed_permission">വയർലെസ് ഡീബഗ്ഗിംഗ് ഓണാക്കാൻ Shizuku-ന് അനുമതിയില്ല. ആപ്പിൽ നിന്ന് വയർലെസ് ഡീബഗ്ഗിംഗ് വഴി ഒരിക്കൽ ആരംഭിക്കുക.</string>
+    <string name="notification_boot_start_failed_key">വയർലെസ് ഡീബഗ്ഗിംഗ് Shizuku-ന്റെ കീ സ്വീകരിച്ചില്ല. ആപ്പിൽ നിന്ന് വീണ്ടും ജോടിയാക്കുക.</string>
+    <string name="notification_boot_start_failed_no_port">വയർലെസ് ഡീബഗ്ഗിംഗ് ആരംഭിച്ചില്ല. ഡെവലപ്പർ ഓപ്ഷനുകൾ ഓണാണോ എന്ന് പരിശോധിക്കുക.</string>
+    <string name="notification_boot_start_failed_no_binder">സെർവർ ആരംഭിച്ചെങ്കിലും പ്രതികരിച്ചില്ല.</string>
+    <string name="notification_adb_pairing_stopped_title">ജോടിയാക്കൽ നിർത്തി</string>
+    <string name="notification_adb_pairing_stopped_text">10 മിനിറ്റിനുള്ളിൽ ജോടിയാക്കൽ കോഡ് നൽകിയില്ല. വീണ്ടും തിരയാൻ വീണ്ടും ശ്രമിക്കുക ടാപ്പ് ചെയ്യുക.</string>
+    <string name="terminal_export_done">ഫയലുകൾ എക്സ്പോർട്ട് ചെയ്തു</string>
+    <string name="terminal_export_failed">ഫയലുകൾ എക്സ്പോർട്ട് ചെയ്യാനായില്ല</string>
+</resources>

@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">बूट पर शुरू करें</string>
+    <string name="settings_start_on_boot_summary">रीबूट के बाद Shizuku को अपने-आप शुरू करें, रूट के साथ, या बिना रूट के वायरलेस डीबगिंग से (Android 13 या बाद का, Wi-Fi ज़रूरी)</string>
+    <string name="settings_start_on_boot_summary_no_root">रीबूट के बाद वायरलेस डीबगिंग से Shizuku को अपने-आप शुरू करें (Android 13 या बाद का, Wi-Fi ज़रूरी)</string>
+    <string name="settings_start_on_boot_needs_wireless">बिना रूट के, Shizuku को एक बार वायरलेस डीबगिंग से शुरू करें (Android 13 या बाद का), ताकि यह बूट पर खुद शुरू हो सके।</string>
+    <string name="notification_channel_boot_start">बूट पर शुरू करें</string>
+    <string name="notification_boot_start_title">Shizuku शुरू हो रहा है</string>
+    <string name="notification_boot_start_working">वायरलेस डीबगिंग से शुरू हो रहा है</string>
+    <string name="notification_boot_start_failed_title">बूट पर Shizuku शुरू नहीं हो सका</string>
+    <string name="notification_boot_start_failed_wifi">कोई Wi-Fi नेटवर्क उपलब्ध नहीं था। कनेक्ट होने के बाद ऐप से Shizuku शुरू करें।</string>
+    <string name="notification_boot_start_failed_permission">Shizuku को वायरलेस डीबगिंग चालू करने की अनुमति नहीं है। ऐप से इसे एक बार वायरलेस डीबगिंग से शुरू करें।</string>
+    <string name="notification_boot_start_failed_key">वायरलेस डीबगिंग ने Shizuku की कुंजी स्वीकार नहीं की। ऐप से फिर से पेयर करें।</string>
+    <string name="notification_boot_start_failed_no_port">वायरलेस डीबगिंग शुरू नहीं हुई। जाँचें कि डेवलपर के लिए सेटिंग चालू है।</string>
+    <string name="notification_boot_start_failed_no_binder">सर्वर शुरू हुआ लेकिन उसने जवाब नहीं दिया।</string>
+    <string name="notification_adb_pairing_stopped_title">पेयरिंग रुक गई</string>
+    <string name="notification_adb_pairing_stopped_text">10 मिनट में कोई पेयरिंग कोड नहीं डाला गया। फिर से खोजने के लिए फिर से कोशिश करें पर टैप करें।</string>
+    <string name="terminal_export_done">फ़ाइलें निर्यात हो गईं</string>
+    <string name="terminal_export_failed">फ़ाइलें निर्यात नहीं हो सकीं</string>
+</resources>

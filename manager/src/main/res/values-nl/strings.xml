@@ -3,4 +3,21 @@
     <string name="home_status_service_version">Versie %2$s, %1$s</string>
     <string name="home_status_service_not_running">%1$s is niet actief</string>
     <string name="home_status_service_is_running">%1$s is actief</string>
+    <string name="settings_start_on_boot">Starten bij opstarten</string>
+    <string name="settings_start_on_boot_summary">Shizuku automatisch starten na een herstart, met root, of zonder root via draadloze foutopsporing (Android 13 of hoger, wifi vereist)</string>
+    <string name="settings_start_on_boot_summary_no_root">Shizuku automatisch starten na een herstart via draadloze foutopsporing (Android 13 of hoger, wifi vereist)</string>
+    <string name="settings_start_on_boot_needs_wireless">Start Shizuku zonder root één keer via draadloze foutopsporing (Android 13 of hoger), zodat het zichzelf bij het opstarten kan starten.</string>
+    <string name="notification_channel_boot_start">Starten bij opstarten</string>
+    <string name="notification_boot_start_title">Shizuku starten</string>
+    <string name="notification_boot_start_working">Starten via draadloze foutopsporing</string>
+    <string name="notification_boot_start_failed_title">Shizuku kon niet starten bij het opstarten</string>
+    <string name="notification_boot_start_failed_wifi">Er was geen wifi-netwerk beschikbaar. Start Shizuku vanuit de app zodra je verbonden bent.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku mag draadloze foutopsporing niet aanzetten. Start het één keer via draadloze foutopsporing vanuit de app.</string>
+    <string name="notification_boot_start_failed_key">Draadloze foutopsporing heeft de sleutel van Shizuku niet geaccepteerd. Koppel opnieuw vanuit de app.</string>
+    <string name="notification_boot_start_failed_no_port">Draadloze foutopsporing is niet gestart. Controleer of de ontwikkelaarsopties aanstaan.</string>
+    <string name="notification_boot_start_failed_no_binder">De server is gestart maar reageerde niet.</string>
+    <string name="notification_adb_pairing_stopped_title">Koppelen gestopt</string>
+    <string name="notification_adb_pairing_stopped_text">Er is binnen 10 minuten geen koppelingscode ingevoerd. Tik op Opnieuw proberen om opnieuw te zoeken.</string>
+    <string name="terminal_export_done">Bestanden geëxporteerd</string>
+    <string name="terminal_export_failed">Kan de bestanden niet exporteren</string>
 </resources>

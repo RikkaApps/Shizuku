@@ -51,8 +51,7 @@
     <string name="rish_description">Với %1$s, trong bất kỳ ứng dụng đầu cuối nào, bạn có thể kết nối và tương tác với shell do Shizuku điều hành. &lt;p&gt;Về cách sử dụng chi tiết %1$s, nhấn để xem tài liệu.</string>
     <string name="settings_title">Cài đặt</string>
     <string name="settings_startup">Khởi động</string>
-    <string name="settings_start_on_boot">Tự khởi động (root)</string>
-    <string name="settings_start_on_boot_summary">Đối với các thiết bị đã root, Shizuku có thể tự khởi động khi thiết bị khởi động</string>
+    <string name="settings_start_on_boot">Tự khởi động</string>
     <string name="notification_channel_service_status">Trạng thái khởi động dịch vụ</string>
     <string name="notification_service_starting">Dịch vụ Shizuku đang khởi động…</string>
     <string name="notification_service_start_failed">Khởi động dịch vụ Shizuku thất bại.</string>
@@ -127,4 +126,20 @@
     <string name="settings_use_system_color">Sử dụng màu chủ đề hệ thống</string>
     <string name="home_app_management_empty">Các ứng dụng đã yêu cầu hoặc khai báo Shizuku sẽ hiển thị ở đây.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Vui lòng thử tắt và bật \"Gỡ lỗi không dây\" nếu nó tiếp tục tìm kiếm.</string>
+    <string name="settings_start_on_boot_summary">Tự động khởi động Shizuku sau khi khởi động lại, bằng root, hoặc không cần root qua gỡ lỗi không dây (Android 13 trở lên, cần Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Tự động khởi động Shizuku sau khi khởi động lại qua gỡ lỗi không dây (Android 13 trở lên, cần Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Nếu không có root, hãy khởi động Shizuku một lần qua gỡ lỗi không dây (Android 13 trở lên) để ứng dụng có thể tự khởi động cùng thiết bị.</string>
+    <string name="notification_channel_boot_start">Khởi động cùng thiết bị</string>
+    <string name="notification_boot_start_title">Đang khởi động Shizuku</string>
+    <string name="notification_boot_start_working">Đang khởi động qua gỡ lỗi không dây</string>
+    <string name="notification_boot_start_failed_title">Không thể khởi động Shizuku cùng thiết bị</string>
+    <string name="notification_boot_start_failed_wifi">Không có mạng Wi-Fi nào. Hãy khởi động Shizuku từ ứng dụng sau khi đã kết nối.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku không được phép bật gỡ lỗi không dây. Hãy khởi động một lần qua gỡ lỗi không dây từ ứng dụng.</string>
+    <string name="notification_boot_start_failed_key">Gỡ lỗi không dây không chấp nhận khóa của Shizuku. Hãy ghép nối lại từ ứng dụng.</string>
+    <string name="notification_boot_start_failed_no_port">Gỡ lỗi không dây không hoạt động. Hãy kiểm tra Tùy chọn cho nhà phát triển đã được bật.</string>
+    <string name="notification_boot_start_failed_no_binder">Máy chủ đã khởi động nhưng không phản hồi.</string>
+    <string name="notification_adb_pairing_stopped_title">Đã dừng ghép nối</string>
+    <string name="notification_adb_pairing_stopped_text">Không có mã ghép nối nào được nhập trong 10 phút. Nhấn Thử lại để tìm kiếm lại.</string>
+    <string name="terminal_export_done">Đã xuất tệp</string>
+    <string name="terminal_export_failed">Không thể xuất tệp</string>
 </resources>

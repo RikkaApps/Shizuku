@@ -8,6 +8,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
+import moe.shizuku.manager.ktx.asAppLabel
+import moe.shizuku.manager.ktx.asHtmlAppLabel
 import moe.shizuku.manager.ktx.toHtml
 import rikka.html.text.HtmlCompat
 
@@ -48,12 +50,14 @@ class LegacyIsNotSupportedActivity : AppActivity() {
         } catch (e: Exception) {
             ai.packageName
         }
+        val name = label.asAppLabel(ai.packageName)
+        val htmlName = label.asHtmlAppLabel(ai.packageName)
 
         val v3Support = ai.metaData?.getBoolean("moe.shizuku.client.V3_SUPPORT") == true
         if (v3Support) {
             MaterialAlertDialogBuilder(this)
-                    .setTitle(getString(R.string.dialog_requesting_legacy_title, label))
-                    .setMessage(getString(R.string.dialog_requesting_legacy_message, label).toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE))
+                    .setTitle(getString(R.string.dialog_requesting_legacy_title, name))
+                    .setMessage(getString(R.string.dialog_requesting_legacy_message, htmlName).toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE))
                     .setPositiveButton(android.R.string.ok, null)
                     .setNeutralButton(R.string.dialog_requesting_legacy_button_open_shizuku) { _, _ ->
                         startActivity(Intent(this, MainActivity::class.java)
@@ -67,8 +71,8 @@ class LegacyIsNotSupportedActivity : AppActivity() {
                     .show()
         } else {
             MaterialAlertDialogBuilder(this)
-                    .setTitle(getString(R.string.dialog_legacy_not_support_title, label))
-                    .setMessage(getString(R.string.dialog_legacy_not_support_message, label).toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE))
+                    .setTitle(getString(R.string.dialog_legacy_not_support_title, name))
+                    .setMessage(getString(R.string.dialog_legacy_not_support_message, htmlName).toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE))
                     .setPositiveButton(android.R.string.ok, null)
                     .setOnDismissListener {
                         setResult(RESULT_ERROR)

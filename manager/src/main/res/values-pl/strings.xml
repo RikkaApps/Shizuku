@@ -16,7 +16,7 @@
     <string name="notification_service_starting">Usługa Shizuku się uruchamia…</string>
     <string name="action_stop">Zatrzymaj Shizuku</string>
     <string name="action_about">O aplikacji</string>
-    <string name="settings_start_on_boot">Uruchom przy starcie systemu (tylko dla urządzeń z rootem)</string>
+    <string name="settings_start_on_boot">Uruchom przy starcie systemu</string>
     <string name="settings_black_night_theme">Motyw ciemny</string>
     <string name="settings_black_night_theme_summary">Użyj czysto-czarnego motywu gdy tryb nnocny jest włączony</string>
     <string name="settings_language">Język</string>
@@ -95,7 +95,6 @@
     <string name="starter">Uruchamiacz</string>
     <string name="home_root_description">W dodatku, Shizuku może wystartować automatycznie przy starcie systemu. Jeśli nie, sprawdź czy system lub inne narzędzia zablokowały Shizuku.&lt;br&gt;Możesz odwołać się do%s.</string>
     <string name="settings_translation">Przyłącz się do tłumaczenia</string>
-    <string name="settings_start_on_boot_summary">W urządzeniach zrootowanych, Shizuku może się uruchamiać automatycznie</string>
     <string name="about_view_source_code">Zobacz kod źródłowy na %s</string>
     <string name="adb_error_key_store">Nie można wygenerować klucza debugowania bezprzewodowego.
 \nMoże to być spowodowane tym, że mechanizm KeyStore urządzenia jest zepsuty.</string>
@@ -136,4 +135,20 @@
     <string name="adb_pairing_tutorial_content_miui_2">W przeciwnym razie wprowadzenie kodu parowania z powiadomienia może nie być możliwe.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Proszę spróbować wyłączyć i włączyć ponownie \"Debugowanie bezprzewodowe\" jeśli nadal szuka.</string>
     <string name="settings_use_system_color">Użyj systemowego motywu kolorystycznego</string>
+    <string name="settings_start_on_boot_summary">Automatycznie uruchamiaj Shizuku po ponownym uruchomieniu, z rootem lub bez roota przez debugowanie bezprzewodowe (Android 13 lub nowszy, wymagane Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automatycznie uruchamiaj Shizuku po ponownym uruchomieniu przez debugowanie bezprzewodowe (Android 13 lub nowszy, wymagane Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez roota uruchom Shizuku raz przez debugowanie bezprzewodowe (Android 13 lub nowszy), aby mogło samo uruchamiać się przy starcie.</string>
+    <string name="notification_channel_boot_start">Uruchamianie przy starcie</string>
+    <string name="notification_boot_start_title">Uruchamianie Shizuku</string>
+    <string name="notification_boot_start_working">Uruchamianie przez debugowanie bezprzewodowe</string>
+    <string name="notification_boot_start_failed_title">Nie udało się uruchomić Shizuku przy starcie</string>
+    <string name="notification_boot_start_failed_wifi">Żadna sieć Wi-Fi nie była dostępna. Uruchom Shizuku z aplikacji po połączeniu.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nie ma uprawnień do włączenia debugowania bezprzewodowego. Uruchom je raz przez debugowanie bezprzewodowe z aplikacji.</string>
+    <string name="notification_boot_start_failed_key">Debugowanie bezprzewodowe nie zaakceptowało klucza Shizuku. Sparuj ponownie z aplikacji.</string>
+    <string name="notification_boot_start_failed_no_port">Debugowanie bezprzewodowe nie uruchomiło się. Sprawdź, czy Opcje programisty są włączone.</string>
+    <string name="notification_boot_start_failed_no_binder">Serwer został uruchomiony, ale nie odpowiedział.</string>
+    <string name="notification_adb_pairing_stopped_title">Parowanie zatrzymane</string>
+    <string name="notification_adb_pairing_stopped_text">W ciągu 10 minut nie wpisano kodu parowania. Kliknij Ponów, aby wyszukać ponownie.</string>
+    <string name="terminal_export_done">Pliki wyeksportowane</string>
+    <string name="terminal_export_failed">Nie udało się wyeksportować plików</string>
 </resources>

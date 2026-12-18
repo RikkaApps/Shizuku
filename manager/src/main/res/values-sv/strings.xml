@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Starta vid uppstart</string>
+    <string name="settings_start_on_boot_summary">Starta Shizuku automatiskt efter omstart, med root eller utan root via trådlös felsökning (Android 13 eller senare, kräver Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Starta Shizuku automatiskt efter omstart via trådlös felsökning (Android 13 eller senare, kräver Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Utan root, starta Shizuku en gång via trådlös felsökning (Android 13 eller senare) så att den kan starta av sig själv vid uppstart.</string>
+    <string name="notification_channel_boot_start">Starta vid uppstart</string>
+    <string name="notification_boot_start_title">Startar Shizuku</string>
+    <string name="notification_boot_start_working">Startar via trådlös felsökning</string>
+    <string name="notification_boot_start_failed_title">Shizuku kunde inte starta vid uppstart</string>
+    <string name="notification_boot_start_failed_wifi">Inget Wi-Fi-nätverk var tillgängligt. Starta Shizuku från appen när du är ansluten.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku får inte aktivera trådlös felsökning. Starta den en gång via trådlös felsökning från appen.</string>
+    <string name="notification_boot_start_failed_key">Trådlös felsökning godtog inte Shizukus nyckel. Parkoppla igen från appen.</string>
+    <string name="notification_boot_start_failed_no_port">Trådlös felsökning startade inte. Kontrollera att Utvecklaralternativ är aktiverat.</string>
+    <string name="notification_boot_start_failed_no_binder">Servern startades men svarade inte.</string>
+    <string name="notification_adb_pairing_stopped_title">Parkopplingen stoppades</string>
+    <string name="notification_adb_pairing_stopped_text">Ingen parkopplingskod angavs inom 10 minuter. Tryck på Försök igen för att söka igen.</string>
+    <string name="terminal_export_done">Filer exporterade</string>
+    <string name="terminal_export_failed">Det gick inte att exportera filerna</string>
+</resources>

@@ -61,7 +61,7 @@
     <string name="settings_startup">Lansare</string>
     <string name="settings_translation">Participă la traducere</string>
     <string name="settings_translation_summary">Ajută-ne să traducem %s în limba ta</string>
-    <string name="settings_start_on_boot">Start la pornire (root)</string>
+    <string name="settings_start_on_boot">Start la pornire</string>
     <string name="settings_use_system_color">Utilizează culoarea temei de sistem</string>
     <string name="action_about">Despre</string>
     <string name="about_view_source_code">Vizualizează codul sursă la %s</string>
@@ -121,7 +121,6 @@
     <string name="terminal_tutorial_3_description">Câteva sfaturi: acordă permisiunea de execuție pentru %1$s și adaugă la %2$s, vei putea folosi %1$s direct.</string>
     <string name="rish_description">Cu %1$s, în orice aplicație de terminal, vei putea conecta și interacționa cu shell-urile rulate de Shizuku. &lt;p&gt;Despre utilizarea detaliată %1$s, atinge pentru a vizualiza documentul.</string>
     <string name="settings_translation_contributors">Colaboratori de traduceri</string>
-    <string name="settings_start_on_boot_summary">Pentru dispozitivele root-ate, Shizuku poate porni automat la pornire</string>
     <string name="notification_channel_adb_pairing">Asociere prin depanare fără fir</string>
     <string name="notification_adb_pairing_stop_searching">Oprire căutare</string>
     <string name="notification_adb_pairing_succeed_text">Poți porni serviciul Shizuku acum.</string>
@@ -135,4 +134,20 @@
 \nPoate fi necesar să repornești Shizuku pentru ca operațiunea să intre în vigoare.</string>
     <string name="home_adb_is_limited_title">Trebuie să faci un pas suplimentar</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Încearcă să dezactivezi și să activezi „Depanare fără fir” dacă caută în continuare.</string>
+    <string name="settings_start_on_boot_summary">Pornește automat Shizuku după repornire, cu root sau fără root prin remedierea erorilor wireless (Android 13 sau o versiune ulterioară, necesită Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Pornește automat Shizuku după repornire prin remedierea erorilor wireless (Android 13 sau o versiune ulterioară, necesită Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Fără root, pornește Shizuku o dată prin remedierea erorilor wireless (Android 13 sau o versiune ulterioară), ca să poată porni singur la inițializare.</string>
+    <string name="notification_channel_boot_start">Pornire la inițializare</string>
+    <string name="notification_boot_start_title">Se pornește Shizuku</string>
+    <string name="notification_boot_start_working">Se pornește prin remedierea erorilor wireless</string>
+    <string name="notification_boot_start_failed_title">Shizuku nu a putut porni la inițializare</string>
+    <string name="notification_boot_start_failed_wifi">Nu era disponibilă nicio rețea Wi-Fi. Pornește Shizuku din aplicație după conectare.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nu are permisiunea să activeze remedierea erorilor wireless. Pornește-l o dată prin remedierea erorilor wireless din aplicație.</string>
+    <string name="notification_boot_start_failed_key">Remedierea erorilor wireless nu a acceptat cheia Shizuku. Asociază din nou din aplicație.</string>
+    <string name="notification_boot_start_failed_no_port">Remedierea erorilor wireless nu a pornit. Verifică dacă Opțiunile pentru dezvoltatori sunt activate.</string>
+    <string name="notification_boot_start_failed_no_binder">Serverul a fost pornit, dar nu a răspuns.</string>
+    <string name="notification_adb_pairing_stopped_title">Asocierea s-a oprit</string>
+    <string name="notification_adb_pairing_stopped_text">Nu s-a introdus niciun cod de asociere în 10 minute. Atinge Reîncearcă pentru a căuta din nou.</string>
+    <string name="terminal_export_done">Fișiere exportate</string>
+    <string name="terminal_export_failed">Fișierele nu au putut fi exportate</string>
 </resources>

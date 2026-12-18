@@ -19,4 +19,21 @@
     <string name="home_status_service_is_running">Το %1$s εκτελείται</string>
     <string name="dialog_adb_port">Θύρα</string>
     <string name="home_wireless_adb_title">Έναρξη μέσω Ασύρματου εντοπισμού σφαλμάτων</string>
+    <string name="settings_start_on_boot">Έναρξη κατά την εκκίνηση</string>
+    <string name="settings_start_on_boot_summary">Αυτόματη έναρξη του Shizuku μετά από επανεκκίνηση, με root ή χωρίς root μέσω ασύρματου εντοπισμού σφαλμάτων (Android 13 ή νεότερο, απαιτείται Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Αυτόματη έναρξη του Shizuku μετά από επανεκκίνηση μέσω ασύρματου εντοπισμού σφαλμάτων (Android 13 ή νεότερο, απαιτείται Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Χωρίς root, ξεκινήστε το Shizuku μία φορά μέσω ασύρματου εντοπισμού σφαλμάτων (Android 13 ή νεότερο), ώστε να μπορεί να ξεκινά μόνο του κατά την εκκίνηση.</string>
+    <string name="notification_channel_boot_start">Έναρξη κατά την εκκίνηση</string>
+    <string name="notification_boot_start_title">Έναρξη του Shizuku</string>
+    <string name="notification_boot_start_working">Έναρξη μέσω ασύρματου εντοπισμού σφαλμάτων</string>
+    <string name="notification_boot_start_failed_title">Το Shizuku δεν μπόρεσε να ξεκινήσει κατά την εκκίνηση</string>
+    <string name="notification_boot_start_failed_wifi">Δεν υπήρχε διαθέσιμο δίκτυο Wi-Fi. Ξεκινήστε το Shizuku από την εφαρμογή μόλις συνδεθείτε.</string>
+    <string name="notification_boot_start_failed_permission">Το Shizuku δεν επιτρέπεται να ενεργοποιήσει τον ασύρματο εντοπισμό σφαλμάτων. Ξεκινήστε το μία φορά μέσω ασύρματου εντοπισμού σφαλμάτων από την εφαρμογή.</string>
+    <string name="notification_boot_start_failed_key">Ο ασύρματος εντοπισμός σφαλμάτων δεν δέχτηκε το κλειδί του Shizuku. Κάντε ξανά σύζευξη από την εφαρμογή.</string>
+    <string name="notification_boot_start_failed_no_port">Ο ασύρματος εντοπισμός σφαλμάτων δεν ενεργοποιήθηκε. Ελέγξτε ότι οι Επιλογές προγραμματιστή είναι ενεργές.</string>
+    <string name="notification_boot_start_failed_no_binder">Ο διακομιστής ξεκίνησε αλλά δεν απάντησε.</string>
+    <string name="notification_adb_pairing_stopped_title">Η σύζευξη σταμάτησε</string>
+    <string name="notification_adb_pairing_stopped_text">Δεν εισήχθη κωδικός σύζευξης μέσα σε 10 λεπτά. Πατήστε Επανάληψη για νέα αναζήτηση.</string>
+    <string name="terminal_export_done">Τα αρχεία εξήχθησαν</string>
+    <string name="terminal_export_failed">Δεν ήταν δυνατή η εξαγωγή των αρχείων</string>
 </resources>

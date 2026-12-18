@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.text.TextUtils;
 
 import androidx.browser.customtabs.CustomTabsIntent;
 
@@ -78,7 +79,8 @@ public class CustomTabsHelper {
 
                     new MaterialAlertDialogBuilder(context)
                             .setTitle(R.string.dialog_cannot_open_browser_title)
-                            .setMessage(HtmlCompat.fromHtml(context.getString(R.string.toast_copied_to_clipboard_with_text, url)))
+                            // Escaped: the message is HTML, and the address is not.
+                            .setMessage(HtmlCompat.fromHtml(context.getString(R.string.toast_copied_to_clipboard_with_text, TextUtils.htmlEncode(url)), HtmlCompat.FROM_HTML_MODE_LEGACY))
                             .setPositiveButton(android.R.string.ok, null)
                             .show();
                 } catch (Throwable ignored) {

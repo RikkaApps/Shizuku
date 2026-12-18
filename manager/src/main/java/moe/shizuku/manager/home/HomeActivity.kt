@@ -1,6 +1,10 @@
 package moe.shizuku.manager.home
 
+import android.Manifest
 import android.content.DialogInterface
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
@@ -10,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import moe.shizuku.manager.starter.ServerWatchdog
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.app.AppBarActivity
@@ -31,7 +36,6 @@ abstract class HomeActivity : AppBarActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
-        appsModel.load()
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
@@ -41,6 +45,29 @@ abstract class HomeActivity : AppBarActivity() {
     private val homeModel by viewModels { HomeViewModel() }
     private val appsModel by appsViewModel()
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
+
+    private var afterLocalNetworkRequest: (() -> Unit)? = null
+
+    private val localNetworkRequest =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // Go on either way: without the permission, Android shows its device picker instead.
+            afterLocalNetworkRequest?.also { afterLocalNetworkRequest = null }?.invoke()
+        }
+
+    /**
+     * Runs [action], first asking for the local network permission where Android 17 wants it:
+     * without it, each search for wireless debugging opens a picker of every adb device on the
+     * network, and a search with no screen, as on boot, finds nothing.
+     */
+    fun withLocalNetworkPermission(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT < 37 || checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK)
+            == PackageManager.PERMISSION_GRANTED) {
+            action()
+            return
+        }
+        afterLocalNetworkRequest = action
+        localNetworkRequest.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +79,12 @@ abstract class HomeActivity : AppBarActivity() {
             if (it.status == Status.SUCCESS) {
                 val status = homeModel.serviceStatus.value?.data ?: return@observe
                 adapter.updateData()
-                ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+                // Only from a server that runs: a stopped one has no uid, and opening the app then
+                // turned a root setup into an ADB one, which broke the start on boot and the
+                // watchdog, which start the way it says.
+                if (status.uid != -1) {
+                    ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+                }
             }
         }
         appsModel.grantedCount.observe(this) {
@@ -78,6 +110,10 @@ abstract class HomeActivity : AppBarActivity() {
 
     private fun checkServerStatus() {
         homeModel.reload()
+        // Each time the screen shows, not only when the binder comes: the apps may have changed
+        // in the list since, and a read that failed, as one made while a new server is still
+        // starting, would show 0 until the next binder.
+        if (Shizuku.pingBinder()) appsModel.load(onlyCount = true)
     }
 
     override fun onDestroy() {
@@ -122,6 +158,8 @@ abstract class HomeActivity : AppBarActivity() {
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
                         try {
+                            // A stop the user asked for is not one to undo.
+                            ServerWatchdog.onStoppedByUser(this)
                             Shizuku.exit()
                         } catch (e: Throwable) {
                         }

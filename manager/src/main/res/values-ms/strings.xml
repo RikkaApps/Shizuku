@@ -5,4 +5,21 @@
     <string name="adb_pairing_requires_multi_window_reason">Sistem memerlukan dialog berpasangan sentiasa kelihatan, menggunakan mod skrin pisah ialah satu-satunya cara untuk membolehkan apl dan dialog sistem ini kelihatan serentak.</string>
     <string name="home_adb_dialog_view_command_button_send">Hantar</string>
     <string name="home_adb_dialog_view_command_copy_button">Salin</string>
+    <string name="settings_start_on_boot">Mula semasa but</string>
+    <string name="settings_start_on_boot_summary">Mulakan Shizuku secara automatik selepas but semula, dengan root, atau tanpa root melalui penyahpepijatan wayarles (Android 13 atau lebih baharu, Wi-Fi diperlukan)</string>
+    <string name="settings_start_on_boot_summary_no_root">Mulakan Shizuku secara automatik selepas but semula melalui penyahpepijatan wayarles (Android 13 atau lebih baharu, Wi-Fi diperlukan)</string>
+    <string name="settings_start_on_boot_needs_wireless">Tanpa root, mulakan Shizuku sekali melalui penyahpepijatan wayarles (Android 13 atau lebih baharu) supaya ia boleh bermula sendiri semasa but.</string>
+    <string name="notification_channel_boot_start">Mula semasa but</string>
+    <string name="notification_boot_start_title">Memulakan Shizuku</string>
+    <string name="notification_boot_start_working">Memulakan melalui penyahpepijatan wayarles</string>
+    <string name="notification_boot_start_failed_title">Shizuku tidak dapat dimulakan semasa but</string>
+    <string name="notification_boot_start_failed_wifi">Tiada rangkaian Wi-Fi tersedia. Mulakan Shizuku daripada apl setelah disambungkan.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku tidak dibenarkan menghidupkan penyahpepijatan wayarles. Mulakannya sekali melalui penyahpepijatan wayarles daripada apl.</string>
+    <string name="notification_boot_start_failed_key">Penyahpepijatan wayarles tidak menerima kunci Shizuku. Gandingkan semula daripada apl.</string>
+    <string name="notification_boot_start_failed_no_port">Penyahpepijatan wayarles tidak dihidupkan. Pastikan Pilihan pembangun dihidupkan.</string>
+    <string name="notification_boot_start_failed_no_binder">Pelayan telah dimulakan tetapi tidak menjawab.</string>
+    <string name="notification_adb_pairing_stopped_title">Penggandingan dihentikan</string>
+    <string name="notification_adb_pairing_stopped_text">Tiada kod penggandingan dimasukkan dalam masa 10 minit. Ketik Cuba lagi untuk mencari semula.</string>
+    <string name="terminal_export_done">Fail dieksport</string>
+    <string name="terminal_export_failed">Tidak dapat mengeksport fail</string>
 </resources>

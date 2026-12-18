@@ -20,4 +20,21 @@
     <string name="home_adb_button_view_command">Veure comanda</string>
     <string name="home_adb_button_view_help">Llegeix l\'ajuda</string>
     <string name="home_adb_title">Comenceu connectant-vos a un ordinador</string>
+    <string name="settings_start_on_boot">Inicia en arrencar</string>
+    <string name="settings_start_on_boot_summary">Inicia Shizuku automàticament després de reiniciar, amb root o sense root mitjançant la depuració sense fil (Android 13 o posterior, cal Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Inicia Shizuku automàticament després de reiniciar mitjançant la depuració sense fil (Android 13 o posterior, cal Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sense root, inicia Shizuku una vegada mitjançant la depuració sense fil (Android 13 o posterior) perquè es pugui iniciar sol en arrencar.</string>
+    <string name="notification_channel_boot_start">Inicia en arrencar</string>
+    <string name="notification_boot_start_title">S\'està iniciant Shizuku</string>
+    <string name="notification_boot_start_working">S\'està iniciant mitjançant la depuració sense fil</string>
+    <string name="notification_boot_start_failed_title">Shizuku no s\'ha pogut iniciar en arrencar</string>
+    <string name="notification_boot_start_failed_wifi">No hi havia cap xarxa Wi-Fi disponible. Inicia Shizuku des de l\'aplicació quan estiguis connectat.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku no té permís per activar la depuració sense fil. Inicia\'l una vegada mitjançant la depuració sense fil des de l\'aplicació.</string>
+    <string name="notification_boot_start_failed_key">La depuració sense fil no ha acceptat la clau de Shizuku. Torna a vincular des de l\'aplicació.</string>
+    <string name="notification_boot_start_failed_no_port">La depuració sense fil no s\'ha activat. Comprova que les opcions per a desenvolupadors estiguin activades.</string>
+    <string name="notification_boot_start_failed_no_binder">El servidor s\'ha iniciat però no ha respost.</string>
+    <string name="notification_adb_pairing_stopped_title">S\'ha aturat la vinculació</string>
+    <string name="notification_adb_pairing_stopped_text">No s\'ha introduït cap codi de vinculació en 10 minuts. Toca Torna-ho a provar per cercar de nou.</string>
+    <string name="terminal_export_done">Fitxers exportats</string>
+    <string name="terminal_export_failed">No s\'han pogut exportar els fitxers</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.KEEP_START_ON_BOOT
+import moe.shizuku.manager.starter.WirelessAdbStarter
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.app.ThemeHelper.KEY_BLACK_NIGHT_THEME
 import moe.shizuku.manager.app.ThemeHelper.KEY_USE_SYSTEM_COLOR
@@ -22,6 +24,7 @@ import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.BootCompleteReceiver
+import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.CustomTabsHelper
 import rikka.core.util.ResourceUtils
 import rikka.material.app.LocaleDelegate
@@ -64,9 +67,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
 
         startOnBootPreference.isChecked = context.packageManager.isComponentEnabled(componentName)
+        // Root is not mentioned on a device that has none.
+        if (!EnvironmentUtils.isRooted()) {
+            startOnBootPreference.setSummary(R.string.settings_start_on_boot_summary_no_root)
+        }
         startOnBootPreference.onPreferenceChangeListener =
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is Boolean) {
+                    // Without root, the start needs wireless debugging set up once from this app.
+                    if (newValue && ShizukuSettings.getLastLaunchMode() != ShizukuSettings.LaunchMethod.ROOT
+                        && !WirelessAdbStarter.isSupported(context)) {
+                        Toast.makeText(context, R.string.settings_start_on_boot_needs_wireless, Toast.LENGTH_LONG).show()
+                    }
                     context.packageManager.setComponentEnabled(componentName, newValue)
                     context.packageManager.isComponentEnabled(componentName) == newValue
                 } else false
@@ -75,7 +87,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is String) {
                     val locale: Locale = if ("SYSTEM" == newValue) {
-                        LocaleDelegate.systemLocale
+                        // Not LocaleDelegate.systemLocale: that is the language when the app started.
+                        ShizukuSettings.getSystemLocale().also { LocaleDelegate.systemLocale = it }
                     } else {
                         Locale.forLanguageTag(newValue)
                     }

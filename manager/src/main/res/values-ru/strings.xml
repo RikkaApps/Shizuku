@@ -83,8 +83,7 @@
     <string name="home_status_service_not_running">%1$s не запущен</string>
     <string name="home_status_service_is_running">%1$s запущен</string>
     <string name="translation_contributors">sermart1234, ruvlad</string>
-    <string name="settings_start_on_boot_summary">На устройствах с root правами Shizuku может автоматически запускаться после загрузки системы</string>
-    <string name="settings_start_on_boot">Автозапуск (с root правами)</string>
+    <string name="settings_start_on_boot">Автозапуск</string>
     <string name="grant_dialog_button_allow_always">Разрешить всегда</string>
     <string name="grant_dialog_button_deny">Запретить</string>
     <string name="permission_warning_template">Разрешить <b>%1$s</b> следующее: %2$s\?</string>
@@ -136,4 +135,20 @@
 \n
 \nВозможно Вам понадобится перезапустить Shizuku для применения изменений.</string>
     <string name="home_adb_is_limited_title">Нужен дополнительный шаг</string>
+    <string name="settings_start_on_boot_summary">Автоматически запускать Shizuku после перезагрузки, с root или без root через отладку по Wi-Fi (Android 13 или новее, нужен Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Автоматически запускать Shizuku после перезагрузки через отладку по Wi-Fi (Android 13 или новее, нужен Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Без root запустите Shizuku один раз через отладку по Wi-Fi (Android 13 или новее), чтобы он мог сам запускаться при загрузке.</string>
+    <string name="notification_channel_boot_start">Запуск при загрузке</string>
+    <string name="notification_boot_start_title">Запуск Shizuku</string>
+    <string name="notification_boot_start_working">Запуск через отладку по Wi-Fi</string>
+    <string name="notification_boot_start_failed_title">Не удалось запустить Shizuku при загрузке</string>
+    <string name="notification_boot_start_failed_wifi">Не было доступной сети Wi-Fi. Запустите Shizuku из приложения после подключения.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku не разрешено включать отладку по Wi-Fi. Запустите его один раз через отладку по Wi-Fi из приложения.</string>
+    <string name="notification_boot_start_failed_key">Отладка по Wi-Fi не приняла ключ Shizuku. Выполните сопряжение заново из приложения.</string>
+    <string name="notification_boot_start_failed_no_port">Отладка по Wi-Fi не включилась. Проверьте, что параметры разработчика включены.</string>
+    <string name="notification_boot_start_failed_no_binder">Сервер был запущен, но не ответил.</string>
+    <string name="notification_adb_pairing_stopped_title">Сопряжение остановлено</string>
+    <string name="notification_adb_pairing_stopped_text">Код сопряжения не был введён в течение 10 минут. Нажмите «Повторить», чтобы искать снова.</string>
+    <string name="terminal_export_done">Файлы экспортированы</string>
+    <string name="terminal_export_failed">Не удалось экспортировать файлы</string>
 </resources>
