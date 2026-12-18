@@ -166,4 +166,26 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern Shizuku support, but it\'s requesting legacy Shizuku. This could because Shizuku is not running, please check in Shizuku app.<p>Legacy Shizuku has been deprecated since March 2019.]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">Open Shizuku</string>
 
+    <!-- Auto-resume (wireless debugging) -->
+    <string name="settings_auto_resume">Auto-resume (wireless debugging)</string>
+    <string name="settings_auto_resume_summary">Restart Shizuku after reboot or when Wi-Fi returns by re-enabling Wireless debugging. Requires a previous Wireless debugging pairing and WRITE_SECURE_SETTINGS.</string>
+    <string name="auto_resume_permission_required_title">Permission required</string>
+    <string name="auto_resume_permission_required_message">Auto-resume needs WRITE_SECURE_SETTINGS. Grant it from Termux Console or with:\n\npm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="auto_resume_pair_required_title">Pair wireless debugging first</string>
+    <string name="auto_resume_pair_required_message">Start Shizuku once using Wireless debugging so its ADB pairing key is stored, then turn on auto-resume.</string>
+    <string name="auto_resume_unsupported_title">Not supported</string>
+    <string name="auto_resume_unsupported_message">Auto-resume requires Android 11 or newer.</string>
+    <string name="auto_resume_blocks_boot_toggle_title">Auto-resume is on</string>
+    <string name="auto_resume_blocks_boot_toggle_message">The boot receiver stays enabled while auto-resume is on. Turn off auto-resume first.</string>
+    <string name="notification_channel_auto_resume">Auto-resume</string>
+    <string name="notification_channel_auto_resume_description">Shizuku wireless debugging auto-resume status</string>
+    <string name="notification_auto_resume_title">Shizuku auto-resume</string>
+    <string name="notification_auto_resume_active">On · Shizuku is running</string>
+    <string name="notification_auto_resume_restarting">Restarting Shizuku over wireless debugging…</string>
+    <string name="notification_auto_resume_waiting_wifi">On · waiting for Wi-Fi</string>
+    <string name="notification_auto_resume_retry">On · waiting to retry Shizuku restart</string>
+    <string name="notification_auto_resume_permission">On · WRITE_SECURE_SETTINGS is missing</string>
+    <string name="notification_auto_resume_pair">On · start with Wireless debugging once to pair</string>
+    <string name="notification_auto_resume_turn_off">Turn off</string>
+
 </resources>

@@ -25,6 +25,7 @@ public class ShizukuSettings {
     public static final String NIGHT_MODE = "night_mode";
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
+    public static final String AUTO_RESUME = "auto_resume";
 
     private static SharedPreferences sPreferences;
 
@@ -82,6 +83,14 @@ public class ShizukuSettings {
 
     public static void setLastLaunchMode(@LaunchMethod int method) {
         getPreferences().edit().putInt("mode", method).apply();
+    }
+
+    public static boolean getAutoResume() {
+        return getPreferences().getBoolean(AUTO_RESUME, false);
+    }
+
+    public static void setAutoResume(boolean enabled) {
+        getPreferences().edit().putBoolean(AUTO_RESUME, enabled).apply();
     }
 
     @AppCompatDelegate.NightMode
