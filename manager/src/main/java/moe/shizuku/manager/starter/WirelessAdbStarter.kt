@@ -112,6 +112,12 @@ object WirelessAdbStarter {
 
         // Any app can announce a service of this device over mDNS: a port that does not take the
         // start is set aside, and the next one announced is tried.
+        // Built once for all the ports: it is decrypted with the keystore, and its certificate made.
+        val key = try {
+            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+        } catch (e: Exception) {
+            return Result.Failed(e.message ?: e.javaClass.simpleName)
+        }
         val tried = mutableSetOf<Int>()
         var lastError: Exception? = null
         // Not final on the first port: whatever announced it may have refused the key on
@@ -123,7 +129,7 @@ object WirelessAdbStarter {
             ) ?: break
             tried += port
             lastError = try {
-                runStarter(context, port, deadline)
+                runStarter(context, key, port, deadline)
                 // A port that took the command is not proof of a start: one that is not adbd can
                 // answer like it and do nothing. The start counts once the server's binder came.
                 if (awaitBinder(minOf(BINDER_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()))) {
@@ -176,8 +182,7 @@ object WirelessAdbStarter {
      * under them at [deadline] or on cancellation, whichever comes first: a start must not outlast
      * the time it was given (the watchdog's broadcast has a hard limit).
      */
-    private suspend fun runStarter(context: Context, port: Int, deadline: Long) = coroutineScope {
-        val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+    private suspend fun runStarter(context: Context, key: AdbKey, port: Int, deadline: Long) = coroutineScope {
         // A port found over mDNS is wireless debugging's, which is TLS only.
         val client = AdbClient(LOCALHOST, port, key, requireTls = true)
         val guard = launch {

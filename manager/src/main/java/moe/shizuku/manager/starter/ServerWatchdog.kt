@@ -60,8 +60,12 @@ class ServerWatchdog : BroadcastReceiver() {
     companion object {
         private const val TAG = "ShizukuWatchdog"
 
-        /** One binder ping, at most this often, and only while the device is awake. */
-        private const val INTERVAL_MS = 5 * 60_000L
+        /**
+         * One binder ping, at most this often, and only while the device is awake. Each one
+         * starts this app's process when it is not running; a death while it runs is seen at
+         * once (see [checkSoon]), so this only catches the ones while it does not.
+         */
+        private const val INTERVAL_MS = 15 * 60_000L
 
         /**
          * How long a process that has just started waits for the server to hand it the binder,

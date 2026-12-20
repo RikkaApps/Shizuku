@@ -1546,6 +1546,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     private static volatile Method sRemoveProviderAsUser;
+    private static volatile Method sActivityManagerAsInterface;
 
     /**
      * Lets go of a provider taken for [userId]. The call without a user releases it in the
@@ -1561,9 +1562,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                         "removeContentProviderExternalAsUser", String.class, IBinder.class, int.class);
                 sRemoveProviderAsUser = method;
             }
-            Object am = Class.forName("android.app.IActivityManager$Stub")
-                    .getMethod("asInterface", IBinder.class)
-                    .invoke(null, ServiceManager.getService("activity"));
+            Method asInterface = sActivityManagerAsInterface;
+            if (asInterface == null) {
+                asInterface = Class.forName("android.app.IActivityManager$Stub")
+                        .getMethod("asInterface", IBinder.class);
+                sActivityManagerAsInterface = asInterface;
+            }
+            Object am = asInterface.invoke(null, ServiceManager.getService("activity"));
             try {
                 method.invoke(am, name, token, userId);
             } catch (java.lang.reflect.InvocationTargetException e) {
