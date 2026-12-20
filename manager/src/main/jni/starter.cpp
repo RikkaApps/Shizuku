@@ -13,12 +13,55 @@
 #include <string>
 #include <termios.h>
 #include <sys/wait.h>
+#include <sys/syscall.h>
 #include <vector>
 #include "android.h"
 #include "misc.h"
 #include "selinux.h"
 #include "cgroup.h"
 #include "logging.h"
+
+/**
+ * Closes every descriptor from [low] up, in a child between fork and exec. Read from
+ * /proc/self/fd with getdents64 into a buffer on the stack: the parent has other threads, and
+ * a child of such may call nothing that allocates. Descriptors the parent opened without
+ * O_CLOEXEC, which are other clients' pipes among others, are otherwise left open in it.
+ */
+static void close_fds_from(int low) {
+    struct linux_dirent64_ {
+        unsigned long long d_ino;
+        long long d_off;
+        unsigned short d_reclen;
+        unsigned char d_type;
+        char d_name[];
+    };
+    int dir = open("/proc/self/fd", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (dir < 0) {
+        // No /proc: as far as the usual limit goes.
+        for (int fd = low; fd < 1024; fd++) close(fd);
+        return;
+    }
+    alignas(8) char buf[4096];
+    for (;;) {
+        long n = syscall(SYS_getdents64, dir, buf, sizeof(buf));
+        if (n <= 0) break;
+        for (long off = 0; off < n;) {
+            auto *d = reinterpret_cast<linux_dirent64_ *>(buf + off);
+            off += d->d_reclen;
+            int fd = 0;
+            bool number = d->d_name[0] != '\0';
+            for (const char *p = d->d_name; *p; p++) {
+                if (*p < '0' || *p > '9') {
+                    number = false;
+                    break;
+                }
+                fd = fd * 10 + (*p - '0');
+            }
+            if (number && fd >= low && fd != dir) close(fd);
+        }
+    }
+    close(dir);
+}
 
 #ifdef DEBUG
 #define JAVA_DEBUGGABLE
@@ -176,6 +219,9 @@ static void start_server(const char *path, const char *main_class, const char *p
                 dup2(fd, STDERR_FILENO);
                 if (fd > 2) close(fd);
             }
+            // Whatever the shell that ran the starter had open, a rish session's among them,
+            // is not the server's.
+            close_fds_from(STDERR_FILENO + 1);
             run_server(path, main_class, process_name);
         }
         default: {
