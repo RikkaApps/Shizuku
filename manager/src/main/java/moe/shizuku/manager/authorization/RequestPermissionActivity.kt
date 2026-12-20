@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -31,6 +32,13 @@ class RequestPermissionActivity : AppActivity() {
     companion object {
         /** The server's token for this dialog, given back with the answer. */
         private const val EXTRA_TOKEN = "moe.shizuku.privileged.api.intent.extra.REQUEST_PERMISSION_TOKEN"
+
+        /**
+         * How long the dialog has to be on the screen, with focus, before its buttons take a
+         * tap. The app that asks is the one on the screen and can time its request under a tap
+         * the user was making on it.
+         */
+        private const val INPUT_DELAY_MS = 600L
     }
 
     private var dialog: Dialog? = null
@@ -43,6 +51,9 @@ class RequestPermissionActivity : AppActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var binderListener: Shizuku.OnBinderReceivedListener? = null
     private var binderTimeout: Runnable? = null
+
+    /** Uptime from which the dialog's buttons take a tap; never while it has no focus. */
+    private var acceptInputAt = Long.MAX_VALUE
 
     private fun setResult(requestUid: Int, requestPid: Int, requestCode: Int, allowed: Boolean, onetime: Boolean) {
         if (replied) return
@@ -178,6 +189,14 @@ class RequestPermissionActivity : AppActivity() {
             root.filterTouchesWhenObscured = true
             button1.filterTouchesWhenObscured = true
             button3.filterTouchesWhenObscured = true
+            // A tap is taken only when it began after the dialog had been in front, with focus,
+            // for a moment: a tap the user started on the app before the dialog came is not
+            // an answer to it.
+            // Every event of such a gesture is eaten, and so are those of one under way when
+            // the focus goes.
+            val guard = android.view.View.OnTouchListener { _, event -> event.downTime < acceptInputAt }
+            button1.setOnTouchListener(guard)
+            button3.setOnTouchListener(guard)
             button1.setOnClickListener {
                 setResult(uid, pid, requestCode, allowed = true, onetime = false)
                 shownDialog.dismiss()
@@ -202,6 +221,13 @@ class RequestPermissionActivity : AppActivity() {
         dialog = shownDialog
         shownDialog.setCanceledOnTouchOutside(false)
         shownDialog.show()
+        // The dialog's own window has the focus: its changes start and stop the wait.
+        shownDialog.window?.decorView?.viewTreeObserver?.addOnWindowFocusChangeListener { hasFocus ->
+            acceptInputAt = if (hasFocus) SystemClock.uptimeMillis() + INPUT_DELAY_MS else Long.MAX_VALUE
+        }
+        if (shownDialog.window?.decorView?.hasWindowFocus() == true) {
+            acceptInputAt = SystemClock.uptimeMillis() + INPUT_DELAY_MS
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             shownDialog.window?.setHideOverlayWindows(true)
         }

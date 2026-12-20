@@ -801,18 +801,34 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         return OsUtils.getUid() == 0 ? "root" : "com.android.shell";
     }
 
-    /** Whether [packageName] of [userId] is on the screen. True when that can't be told. */
+    /**
+     * Whether [packageName] of [userId] is on the screen. False when that can't be told: the
+     * dialog is not put over whatever the user is doing on the word of a call that failed.
+     */
     private static boolean isInForeground(String packageName, int userId) {
-        if (PROCESS_STATE_TOP == -1) {
-            return true;
+        if (PROCESS_STATE_TOP != -1) {
+            try {
+                int state = ActivityManagerApis.getPackageProcessState(packageName, userId, callingPackage());
+                return state >= 0 && state <= PROCESS_STATE_TOP;
+            } catch (Throwable tr) {
+                LOGGER.w(tr, "getPackageProcessState %s", packageName);
+            }
         }
-        try {
-            int state = ActivityManagerApis.getPackageProcessState(packageName, userId, callingPackage());
-            return state >= 0 && state <= PROCESS_STATE_TOP;
-        } catch (Throwable tr) {
-            LOGGER.w(tr, "getPackageProcessState %s", packageName);
-            return true;
+        // The focused task's top activity, from Android 12: the app the user is in.
+        if (BuildUtils.atLeast31()) {
+            try {
+                android.app.ActivityTaskManager.RootTaskInfo info = ActivityManagerApis.getFocusedRootTaskInfo();
+                if (info != null && info.topActivity != null) {
+                    // TaskInfo.userId is hidden from the stubs.
+                    return packageName.equals(info.topActivity.getPackageName())
+                            && android.app.TaskInfo.class.getField("userId").getInt(info) == userId;
+                }
+            } catch (Throwable tr) {
+                LOGGER.w(tr, "getFocusedRootTaskInfo");
+            }
         }
+        LOGGER.w("Can't tell whether %s is on the screen: taken as not", packageName);
+        return false;
     }
 
     /**
