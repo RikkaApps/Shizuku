@@ -63,6 +63,7 @@ class RequestPermissionActivity : AppActivity() {
         data.putBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME, onetime)
         // The server's own token for this dialog: an answer without it is not taken.
         data.putString(EXTRA_TOKEN, requestToken)
+        AuthorizationManager.changes.incrementAndGet()
         try {
             Shizuku.dispatchPermissionConfirmationResult(requestUid, requestPid, requestCode, data)
         } catch (e: Throwable) {

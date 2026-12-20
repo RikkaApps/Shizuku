@@ -2,6 +2,7 @@ package moe.shizuku.manager.management
 
 import android.content.Context
 import android.content.pm.PackageInfo
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.annotation.MainThread
 import androidx.fragment.app.Fragment
@@ -24,6 +25,7 @@ import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.utils.ShizukuSystemApis
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.lifecycle.Resource
+import rikka.lifecycle.Status
 import rikka.lifecycle.activityViewModels
 import rikka.lifecycle.viewModels
 
@@ -32,6 +34,8 @@ fun ComponentActivity.appsViewModel() = viewModels { AppsViewModel(this) }
 
 @MainThread
 fun Fragment.appsViewModel() = activityViewModels { AppsViewModel(requireContext()) }
+
+private const val COUNT_MAX_AGE_MS = 60_000L
 
 class AppsViewModel(context: Context) : ViewModel() {
 
@@ -58,6 +62,25 @@ class AppsViewModel(context: Context) : ViewModel() {
 
     /** Bumped by each change done: a read begun before one is out of date. */
     private val generation = AtomicInteger()
+
+    /** When the count last read was read, and as of which change of [AuthorizationManager.changes]. */
+    @Volatile
+    private var countReadAt = 0L
+    @Volatile
+    private var countReadChanges = -1
+
+    /**
+     * Reads the count again unless the last one was read in the past minute, with no app allowed
+     * or denied since, from this screen or another. Reading it lists every installed app of every
+     * user on the server.
+     */
+    @MainThread
+    fun loadCountIfStale() {
+        val fresh = _grantedCount.value?.status == Status.SUCCESS
+                && countReadChanges == AuthorizationManager.changes.get()
+                && SystemClock.elapsedRealtime() - countReadAt < COUNT_MAX_AGE_MS
+        if (!fresh) load(onlyCount = true)
+    }
 
     /** The read under way, on the main thread: what it reads, and as of which change. */
     private var loading: Job? = null
@@ -93,6 +116,7 @@ class AppsViewModel(context: Context) : ViewModel() {
     private fun read(onlyCount: Boolean, gen: Int, current: () -> Boolean) {
         fun upToDate() = current() && generation.get() == gen && pendingChanges.get() == 0
         try {
+            val changesAtStart = AuthorizationManager.changes.get()
             val list: MutableList<PackageInfo> = ArrayList()
             val allowedByUid = HashMap<Int, Boolean>()
             var count = 0
@@ -122,7 +146,11 @@ class AppsViewModel(context: Context) : ViewModel() {
                 }
             }
             if (!onlyCount) _packages.postValue(Resource.success(list))
-            if (switchesUpToDate) _grantedCount.postValue(Resource.success(count))
+            if (switchesUpToDate) {
+                countReadChanges = changesAtStart
+                countReadAt = SystemClock.elapsedRealtime()
+                _grantedCount.postValue(Resource.success(count))
+            }
         } catch (e: CancellationException) {
 
         } catch (e: Throwable) {
@@ -168,6 +196,7 @@ class AppsViewModel(context: Context) : ViewModel() {
                 }
             }
             generation.incrementAndGet()
+            AuthorizationManager.changes.incrementAndGet()
             if (limited) onAdbLimited()
             // Once the last change asked for is done: read before, the switches tapped since
             // were set back to what the server had before them.

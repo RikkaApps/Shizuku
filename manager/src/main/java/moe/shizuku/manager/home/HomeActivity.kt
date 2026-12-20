@@ -35,11 +35,11 @@ import rikka.shizuku.Shizuku
 abstract class HomeActivity : AppBarActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        checkServerStatus()
+        checkServerStatus(newServer = true)
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        checkServerStatus()
+        checkServerStatus(newServer = true)
     }
 
     private val homeModel by viewModels { HomeViewModel() }
@@ -108,12 +108,15 @@ abstract class HomeActivity : AppBarActivity() {
         checkServerStatus()
     }
 
-    private fun checkServerStatus() {
+    private fun checkServerStatus(newServer: Boolean = false) {
         homeModel.reload()
         // Each time the screen shows, not only when the binder comes: the apps may have changed
         // in the list since, and a read that failed, as one made while a new server is still
-        // starting, would show 0 until the next binder.
-        if (Shizuku.pingBinder()) appsModel.load(onlyCount = true)
+        // starting, would show 0 until the next binder. The count lists every installed app on
+        // the server, so a recent one is kept when nothing was allowed or denied since.
+        if (Shizuku.pingBinder()) {
+            if (newServer) appsModel.load(onlyCount = true) else appsModel.loadCountIfStale()
+        }
     }
 
     override fun onDestroy() {

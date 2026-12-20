@@ -18,6 +18,9 @@ object AuthorizationManager {
     private const val FLAG_DENIED = 1 shl 2
     private const val MASK_PERMISSION = FLAG_ALLOWED or FLAG_DENIED
 
+    /** Bumped by every allow or deny made in this process: a count read before is out of date. */
+    val changes = java.util.concurrent.atomic.AtomicInteger()
+
     /** The apps of [getApplications], and each one's permission flags when the server sent them. */
     class Applications(val packages: List<PackageInfo>, val flags: IntArray?)
 
