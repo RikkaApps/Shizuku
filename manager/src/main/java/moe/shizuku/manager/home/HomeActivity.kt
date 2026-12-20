@@ -14,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.starter.ServerWatchdog
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
@@ -163,6 +164,7 @@ abstract class HomeActivity : AppBarActivity() {
                         try {
                             // A stop the user asked for is not one to undo.
                             ServerWatchdog.onStoppedByUser(this)
+                            StartToken.forget()
                             Shizuku.exit()
                         } catch (e: Throwable) {
                         }

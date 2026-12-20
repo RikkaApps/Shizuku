@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import moe.shizuku.manager.starter.StartToken
+import moe.shizuku.manager.application
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.Manifest
 import moe.shizuku.manager.model.ServiceStatus
@@ -49,7 +51,11 @@ class HomeViewModel : ViewModel() {
         // Before a526d6bb, server will not exit on uninstall, manager installed later will get not permission
         // Run a random remote transaction here, report no permission as not running
         ShizukuSystemApis.checkPermission(Manifest.permission.API_V23, BuildConfig.APPLICATION_ID, 0)
-        return ServiceStatus(uid, apiVersion, patchVersion, seContext, permissionTest)
+        val verification = StartToken.verify(application)
+        if (verification == StartToken.Verification.MISMATCH) {
+            LOGGER.w("The running server did not answer with the token of the start made from here")
+        }
+        return ServiceStatus(uid, apiVersion, patchVersion, seContext, permissionTest, verification)
     }
 
     fun reload() {

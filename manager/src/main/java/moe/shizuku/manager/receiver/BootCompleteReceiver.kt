@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.topjohnwu.superuser.Shell
+import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.AppConstants
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.LaunchMethod
@@ -32,7 +33,7 @@ class BootCompleteReceiver : BroadcastReceiver() {
             val pending = goAsync()
             Thread({
                 try {
-                    if (!rootStart()) rootStartTaken.set(false)
+                    if (!rootStart(context)) rootStartTaken.set(false)
                 } catch (e: Throwable) {
                     Log.w(AppConstants.TAG, "Root start on boot failed", e)
                     rootStartTaken.set(false)
@@ -55,13 +56,13 @@ class BootCompleteReceiver : BroadcastReceiver() {
     }
 
     /** Whether the starter was run. */
-    private fun rootStart(): Boolean {
+    private fun rootStart(context: Context): Boolean {
         if (!Shell.getShell().isRoot) {
             Shell.getCachedShell()?.close()
             return false
         }
 
-        Shell.cmd(Starter.internalCommand).exec()
+        Shell.cmd(StartToken.rootCommand(context)).exec()
         return true
     }
 

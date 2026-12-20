@@ -170,7 +170,7 @@ class ServerWatchdog : BroadcastReceiver() {
                     // short. This broadcast stops waiting at the budget; the restart goes on.
                     val restart = scope.async {
                         if (Shell.getShell().isRoot) {
-                            Shell.cmd(Starter.internalCommand).exec()
+                            Shell.cmd(StartToken.rootCommand(context)).exec()
                             true
                         } else {
                             Shell.getCachedShell()?.close()

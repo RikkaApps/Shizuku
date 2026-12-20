@@ -14,6 +14,7 @@
 #include <termios.h>
 #include <sys/wait.h>
 #include <sys/syscall.h>
+#include <poll.h>
 #include <vector>
 #include "android.h"
 #include "misc.h"
@@ -92,6 +93,64 @@ static void close_fds_from(int low) {
 #endif
 
 /**
+ * The token of this start, from the manager, handed to the server through a pipe: the server
+ * answers the manager's challenges with it, which is how the manager tells the server it started
+ * from anything else of the server's uid. Never in argv or the environment, which processes of
+ * the same uid can read.
+ */
+static char g_token[65]{0};
+#define TOKEN_FD 3
+
+/** Reads the token, 64 hex digits and a newline, from stdin, waiting at most 5 seconds. */
+static void read_token() {
+    char buf[66]{0};
+    size_t len = 0;
+    while (len < sizeof(buf) - 1) {
+        struct pollfd pfd{STDIN_FILENO, POLLIN, 0};
+        if (poll(&pfd, 1, 5000) <= 0) break;
+        ssize_t n = read(STDIN_FILENO, buf + len, 1);
+        if (n <= 0) break;
+        if (buf[len] == '\n') break;
+        len++;
+    }
+    if (len != 64) {
+        printf("warn: no start token read\n");
+        return;
+    }
+    for (size_t i = 0; i < 64; i++) {
+        char c = buf[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+            printf("warn: start token is not hex, ignored\n");
+            return;
+        }
+    }
+    memcpy(g_token, buf, 64);
+    g_token[64] = '\0';
+}
+
+/** In the server's child: the token on a pipe at [TOKEN_FD]. False when there is none. */
+static bool pass_token() {
+    if (g_token[0] == '\0') return false;
+    int fds[2];
+    if (pipe(fds) != 0) return false;
+    if (write(fds[1], g_token, 64) != 64) {
+        close(fds[0]);
+        close(fds[1]);
+        return false;
+    }
+    close(fds[1]);
+    if (fds[0] != TOKEN_FD) {
+        if (dup2(fds[0], TOKEN_FD) < 0) {
+            close(fds[0]);
+            return false;
+        }
+        close(fds[0]);
+    }
+    memset(g_token, 0, sizeof(g_token));
+    return true;
+}
+
+/**
  * The real uid of [pid], from the "Uid:" line of its status, or -1. Not from who owns its /proc
  * files: those are reported as root's for a process that made itself non-dumpable.
  */
@@ -112,7 +171,7 @@ static int get_proc_uid(pid_t pid) {
     return uid;
 }
 
-static void run_server(const char *dex_path, const char *main_class, const char *process_name) {
+static void run_server(const char *dex_path, const char *main_class, const char *process_name, bool token) {
     // Started from a process the server ran for an app, this one carries that app's mark (see
     // ProcessTree.OWNER_ENV). The server must not inherit it.
     unsetenv("SHIZUKU_CLIENT_UID");
@@ -190,6 +249,9 @@ if (arg && *((char **) v_current) == nullptr) { \
     ARG_PUSH_FMT(argv, "--nice-name=%s", process_name)
     ARG_PUSH(argv, main_class)
     ARG_PUSH_DEBUG_ONLY(argv, "--debug")
+    if (token) {
+        ARG_PUSH_FMT(argv, "--token-fd=%d", TOKEN_FD)
+    }
     ARG_END(argv)
 
     LOGD("exec app_process");
@@ -222,7 +284,7 @@ static void start_server(const char *path, const char *main_class, const char *p
             // Whatever the shell that ran the starter had open, a rish session's among them,
             // is not the server's.
             close_fds_from(STDERR_FILENO + 1);
-            run_server(path, main_class, process_name);
+            run_server(path, main_class, process_name, pass_token());
         }
         default: {
             printf("info: shizuku_server pid is %d\n", pid);
@@ -389,10 +451,16 @@ int main(int argc, char *argv[]) {
     signal(SIGHUP, SIG_IGN);
 
     std::string apk_path;
+    bool token_on_stdin = false;
     for (int i = 0; i < argc; ++i) {
         if (strncmp(argv[i], "--apk=", 6) == 0) {
             apk_path = argv[i] + 6;
+        } else if (strcmp(argv[i], "--token-stdin") == 0) {
+            token_on_stdin = true;
         }
+    }
+    if (token_on_stdin) {
+        read_token();
     }
 
     uid_t uid = getuid();

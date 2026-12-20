@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeServerStatusBinding
@@ -62,6 +63,12 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
             }
         } else {
             ""
+        }.let {
+            // Not the server this app started: another process of its uid may have sent its own
+            // binder in its place, and what is allowed or denied here would go to that one.
+            if (ok && status.verification == StartToken.Verification.MISMATCH) {
+                it + "<br><font color=\"#F44336\">" + context.getString(R.string.home_status_service_unverified) + "</font>"
+            } else it
         }
         textView.text = title.toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)
         summaryView.text = summary.toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)

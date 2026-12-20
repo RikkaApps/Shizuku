@@ -130,6 +130,7 @@ class AdbClient(
         command: String,
         maxOutput: Int = 256 * 1024,
         timeoutMs: Long = 2 * 60 * 1000,
+        stdin: ByteArray? = null,
         listener: ((ByteArray) -> Unit)?
     ) {
         val localId = 1
@@ -140,6 +141,8 @@ class AdbClient(
         var message = read()
         when (message.command) {
             A_OKAY -> {
+                // A command's shell is not a terminal: what is written here is its stdin.
+                if (stdin != null) write(A_WRTE, localId, message.arg0, stdin)
                 while (true) {
                     message = read()
                     val remoteId = message.arg0
@@ -158,6 +161,8 @@ class AdbClient(
                     } else if (message.command == A_CLSE) {
                         write(A_CLSE, localId, remoteId)
                         break
+                    } else if (message.command == A_OKAY) {
+                        // adbd took what was written to stdin.
                     } else {
                         error("not A_WRTE or A_CLSE")
                     }

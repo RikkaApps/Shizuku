@@ -43,6 +43,8 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import android.os.ParcelFileDescriptor;
+import android.system.Os;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -76,6 +78,24 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         DdmHandleAppName.setAppName("shizuku_server", 0);
         RishConfig.setLibraryPath(System.getProperty("shizuku.library.path"));
 
+        boolean debug = false;
+        for (String arg : args) {
+            if (arg.startsWith("--token-fd=")) {
+                sStartToken = readStartToken(arg.substring("--token-fd=".length()));
+            } else if ("--debug".equals(arg)) {
+                debug = true;
+            }
+        }
+        if (!debug) {
+            // Not readable or traceable by other processes of the same uid, which an app's
+            // processes are: the start token is in this memory.
+            try {
+                Os.prctl(4 /* PR_SET_DUMPABLE */, 0, 0, 0, 0);
+            } catch (Throwable tr) {
+                LOGGER.w(tr, "prctl(PR_SET_DUMPABLE)");
+            }
+        }
+
         Looper.prepareMainLooper();
         new ShizukuService();
         Looper.loop();
@@ -89,6 +109,55 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             } catch (InterruptedException e) {
                 LOGGER.w(e.getMessage(), e);
             }
+        }
+    }
+
+    /**
+     * The token the manager gave the starter for this start, or null when the server was started
+     * some other way (by hand, from a computer). The manager checks with it that the binder it
+     * holds is this server's, and not that of another process of the same uid sent in its place.
+     */
+    private static volatile byte[] sStartToken;
+
+    /** The 64 hex digits on the pipe [fd], which is closed after. Null when there are none. */
+    private static byte[] readStartToken(String fd) {
+        java.io.File file = new java.io.File("/proc/self/fd/" + fd);
+        byte[] buf = new byte[64];
+        int len = 0;
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            int n;
+            while (len < buf.length && (n = in.read(buf, len, buf.length - len)) > 0) {
+                len += n;
+            }
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "read start token");
+            return null;
+        } finally {
+            try {
+                ParcelFileDescriptor.adoptFd(Integer.parseInt(fd)).close();
+            } catch (Throwable ignored) {
+            }
+        }
+        if (len != buf.length) {
+            LOGGER.w("start token cut short");
+            return null;
+        }
+        LOGGER.i("started by the manager, with a start token");
+        return buf;
+    }
+
+    /** HMAC-SHA256 of [nonce] with the start token, or null when there is no token. */
+    @Nullable
+    private static byte[] answerChallenge(byte[] nonce) {
+        byte[] token = sStartToken;
+        if (token == null) return null;
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(token, "HmacSHA256"));
+            return mac.doFinal(nonce);
+        } catch (Throwable tr) {
+            LOGGER.w(tr, "answer challenge");
+            return null;
         }
     }
 
@@ -1289,6 +1358,18 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             int[] flagArray = new int[appFlags.size()];
             for (int i = 0; i < flagArray.length; i++) flagArray[i] = appFlags.get(i);
             reply.writeIntArray(flagArray);
+            return true;
+        } else if (code == ServerConstants.BINDER_TRANSACTION_answerChallenge) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            // Only the manager may ask: anyone else could relay the answer for a binder of its own.
+            enforceManagerPermission("answerChallenge");
+            byte[] nonce = data.createByteArray();
+            if (nonce == null || nonce.length < 16 || nonce.length > 64) {
+                throw new IllegalArgumentException("nonce of 16 to 64 bytes expected");
+            }
+            byte[] answer = answerChallenge(nonce);
+            reply.writeNoException();
+            reply.writeByteArray(answer);
             return true;
         }
         return super.onTransact(code, data, reply, flags);

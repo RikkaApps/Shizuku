@@ -123,7 +123,7 @@ object WirelessAdbStarter {
             ) ?: break
             tried += port
             lastError = try {
-                runStarter(port, deadline)
+                runStarter(context, port, deadline)
                 // A port that took the command is not proof of a start: one that is not adbd can
                 // answer like it and do nothing. The start counts once the server's binder came.
                 if (awaitBinder(minOf(BINDER_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()))) {
@@ -176,7 +176,7 @@ object WirelessAdbStarter {
      * under them at [deadline] or on cancellation, whichever comes first: a start must not outlast
      * the time it was given (the watchdog's broadcast has a hard limit).
      */
-    private suspend fun runStarter(port: Int, deadline: Long) = coroutineScope {
+    private suspend fun runStarter(context: Context, port: Int, deadline: Long) = coroutineScope {
         val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
         // A port found over mDNS is wireless debugging's, which is TLS only.
         val client = AdbClient(LOCALHOST, port, key, requireTls = true)
@@ -190,7 +190,9 @@ object WirelessAdbStarter {
         try {
             withContext(Dispatchers.IO) {
                 client.connect()
-                client.shellCommand(Starter.internalCommand, timeoutMs = STARTER_TIMEOUT_MS, listener = null)
+                // A new token for each port: one that is not adbd's gets one that no start uses.
+                val (command, stdin) = StartToken.adbCommand(context)
+                client.shellCommand(command, timeoutMs = STARTER_TIMEOUT_MS, stdin = stdin, listener = null)
             }
         } finally {
             guard.cancel()

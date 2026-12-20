@@ -8,6 +8,7 @@
     <string name="home_status_service_is_running">%1$s is running</string>
     <string name="home_status_service_not_running">%1$s is not running</string>
     <string name="home_status_service_version">Version %2$s, %1$s</string>
+    <string name="home_status_service_unverified">This is not the service Shizuku started. If you did not start it yourself, stop it and start it again from here.</string>
     <string name="home_status_service_version_update"><![CDATA[Version %2$s, %1$s<br>Start again to update to version %3$s]]></string>
 
     <!-- Home - Adb -->

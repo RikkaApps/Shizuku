@@ -11,4 +11,6 @@ public class ServerConstants {
     public static final String REQUEST_PERMISSION_TOKEN = MANAGER_APPLICATION_ID + ".intent.extra.REQUEST_PERMISSION_TOKEN";
 
     public static final int BINDER_TRANSACTION_getApplications = 10001;
+    /** The manager's challenge: answered with the HMAC-SHA256 of its nonce under the start token. */
+    public static final int BINDER_TRANSACTION_answerChallenge = 10002;
 }

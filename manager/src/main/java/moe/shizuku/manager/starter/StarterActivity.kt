@@ -222,7 +222,7 @@ private class ViewModel(
                 }
             }
 
-            Shell.cmd(Starter.internalCommand).to(object : CallbackList<String?>() {
+            Shell.cmd(StartToken.rootCommand(appContext)).to(object : CallbackList<String?>() {
                 override fun onAddElement(s: String?) {
                     synchronized(sb) { sb.append(s).append('\n') }
                     postResult()
@@ -290,7 +290,9 @@ private class ViewModel(
                 connect()
                 // Bounded as at boot: also once the screen is closed, the start that goes on
                 // over a port that spoke ends by then.
-                shellCommand(Starter.internalCommand, timeoutMs = WirelessAdbStarter.STARTER_TIMEOUT_MS) {
+                // A new token for each port: one that is not adbd's gets one that no start uses.
+                val (command, stdin) = StartToken.adbCommand(appContext)
+                shellCommand(command, timeoutMs = WirelessAdbStarter.STARTER_TIMEOUT_MS, stdin = stdin) {
                     starterSpoke = true
                     synchronized(sb) { sb.append(String(it)) }
                     postResult()
