@@ -362,8 +362,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         // A record without the allowed flag is a permission that was denied or taken away:
         // revoking in the manager clears both flags. The platform may still hold the permission
         // when its own revoke failed, and must not answer for an app whose record says otherwise.
-        ShizukuConfig.PackageEntry entry = configManager.find(callingUid);
-        if (entry != null && !entry.isAllowed()) {
+        Integer recorded = configManager.flagsOf(callingUid);
+        if (recorded != null && (recorded & ConfigManager.FLAG_ALLOWED) == 0) {
             return false;
         }
         if (clientRecord == null && checkCallingPermission() == PackageManager.PERMISSION_GRANTED) {
@@ -371,7 +371,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             // with the platform's own request) and uses the binder without attaching. Recorded,
             // or it would be allowed where the manager does not list it, cannot revoke it, and
             // nothing ends what it starts when it is uninstalled.
-            if (entry == null && configManager.recordIfAbsent(callingUid,
+            if (recorded == null && configManager.recordIfAbsent(callingUid,
                     PackageManagerApis.getPackagesForUidNoThrow(callingUid),
                     ConfigManager.FLAG_ALLOWED | ShizukuConfigManager.FLAG_PLATFORM_GRANTED)) {
                 LOGGER.i("uid %d holds %s without having attached, recorded as allowed", callingUid, PERMISSION);

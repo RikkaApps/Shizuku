@@ -27,8 +27,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -272,6 +275,13 @@ public class ShizukuConfigManager extends ConfigManager {
     /** Set once the constructor is done with the config, which it changes without the lock. */
     private boolean ready;
 
+    /**
+     * Each recorded uid's flags, read without the lock: every call an app forwards asks for its
+     * own, and taking the lock, walking the records and copying one for each was the cost of
+     * all of them. Replaced whole, under the lock, whenever a record changes.
+     */
+    private volatile Map<Integer, Integer> flagsByUid = Collections.emptyMap();
+
     public ShizukuConfigManager() {
         this.config = load();
 
@@ -397,9 +407,24 @@ public class ShizukuConfigManager extends ConfigManager {
         }
 
         ready = true;
+        publishLocked();
         if (changed) {
             scheduleWriteLocked();
         }
+    }
+
+    private void publishLocked() {
+        Map<Integer, Integer> flags = new HashMap<>(config.packages.size() * 2);
+        for (ShizukuConfig.PackageEntry entry : config.packages) {
+            flags.put(entry.uid, entry.flags);
+        }
+        flagsByUid = Collections.unmodifiableMap(flags);
+    }
+
+    /** The flags recorded for [uid], or null when it has no record. Takes no lock. */
+    @Nullable
+    public Integer flagsOf(int uid) {
+        return flagsByUid.get(uid);
     }
 
     private void scheduleWriteLocked() {
@@ -461,6 +486,7 @@ public class ShizukuConfigManager extends ConfigManager {
             }
         }
         if (changed) {
+            publishLocked();
             scheduleWriteLocked();
         }
     }
@@ -477,6 +503,7 @@ public class ShizukuConfigManager extends ConfigManager {
             return;
         }
         config.packages.remove(entry);
+        publishLocked();
         scheduleWriteLocked();
     }
 
