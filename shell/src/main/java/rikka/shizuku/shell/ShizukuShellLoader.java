@@ -31,6 +31,14 @@ public class ShizukuShellLoader {
     private static Handler handler;
     private static Runnable timeoutRunnable;
 
+    /** The manager has the request, by either way: it is not made again. */
+    private static volatile boolean requestReceived;
+    /** The binder was given already. Used on the main thread only. */
+    private static boolean answered;
+
+    /** How long the broadcast has to arrive before the manager is asked through its activity. */
+    private static final long BROADCAST_WAIT_MS = 1500;
+
     private static final String MANAGER_APPLICATION_ID = "moe.shizuku.privileged.api";
 
     private static final Binder receiverBinder = new Binder() {
@@ -46,6 +54,7 @@ public class ShizukuShellLoader {
                     throw new SecurityException("Unauthorized binder sender uid " + callingUid);
                 }
 
+                requestReceived = true;
                 IBinder binder = data.readStrongBinder();
                 data.readString(); // the path sent over IPC is not trusted; it is looked up here
                 ApplicationInfo ai = applicationInfo(MANAGER_APPLICATION_ID, Os.getuid() / 100000);
@@ -61,6 +70,10 @@ public class ShizukuShellLoader {
                     System.err.flush();
                     System.exit(1);
                 }
+                return true;
+            } else if (code == 2) {
+                // The request has arrived, and its answer follows.
+                requestReceived = true;
                 return true;
             }
             return super.onTransact(code, data, reply, flags);
@@ -129,6 +142,29 @@ public class ShizukuShellLoader {
             // user may not send to user 0, and the manager it asks is its own user's.
             am.broadcastIntent(null, intent, null, null, 0, null, null,
                     null, -1, null, true, false, Os.getuid() / 100000);
+
+            // From Android 16 on some builds report the broadcast as sent and never deliver it.
+            // The manager's activity takes the same request. It is not opened where the broadcast
+            // did arrive: the manager says so at once, also when it has to wait for the server.
+            if (Build.VERSION.SDK_INT >= 36) {
+                handler.postDelayed(() -> {
+                    if (answered || requestReceived) {
+                        return;
+                    }
+                    try {
+                        am.startActivityAsUser(null, callingPackage,
+                                new Intent("rikka.shizuku.intent.action.REQUEST_BINDER")
+                                        .setPackage(MANAGER_APPLICATION_ID)
+                                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        .putExtra("data", data),
+                                null, null, null, 0, 0, null, null, Os.getuid() / 100000);
+                    } catch (Throwable tr) {
+                        tr.printStackTrace(System.err);
+                        System.err.flush();
+                    }
+                }, BROADCAST_WAIT_MS);
+            }
         } catch (Throwable e) {
             if ((Build.VERSION.SDK_INT != Build.VERSION_CODES.O && Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
                     || !Objects.equals(e.getMessage(), "Calling application did not provide package name")) {
@@ -153,6 +189,12 @@ public class ShizukuShellLoader {
     }
 
     private static void onBinderReceived(IBinder binder, String sourceDir) {
+        // Asked for twice, it may come twice: one shell only.
+        if (answered) {
+            return;
+        }
+        answered = true;
+
         // Answered: the timeout would otherwise end the shell five seconds after it started.
         if (timeoutRunnable != null) {
             handler.removeCallbacks(timeoutRunnable);

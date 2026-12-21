@@ -544,38 +544,6 @@ int main(int argc, char *argv[]) {
     printf("info: starter begin\n");
     fflush(stdout);
 
-    // kill old server
-    printf("info: killing old process...\n");
-    fflush(stdout);
-
-    foreach_proc([](pid_t pid) {
-        if (pid == getpid() || pid == getppid()) return;
-
-        char name[1024];
-        if (get_proc_name(pid, name, 1024) != 0) return;
-
-        if (strcmp(SERVER_NAME, name) != 0)
-            return;
-
-        // A server runs as root or shell. Anything else that calls itself so is an app that
-        // renamed one of its processes, and must not stop this start.
-        int proc_uid = get_proc_uid(pid);
-        if (proc_uid < 0) return;
-        if (proc_uid != 0 && proc_uid != 2000) {
-            printf("warn: skipped %d (%s), uid %d is not a server's\n", pid, name, proc_uid);
-            return;
-        }
-
-        if (kill(pid, SIGKILL) == 0)
-            printf("info: killed %d (%s)\n", pid, name);
-        else if (errno == EPERM) {
-            perrorf("fatal: can't kill %d, please try to stop existing Shizuku from app first.\n", pid);
-            exit(EXIT_FATAL_KILL);
-        } else {
-            printf("warn: failed to kill %d (%s)\n", pid, name);
-        }
-    });
-
     // The server is loaded from this apk and runs as root or shell, so it must be the installed
     // manager's: anything that can run this starter could name its own apk otherwise. The
     // package manager says which; a path from argv is taken when it agrees, or, when it cannot
@@ -611,6 +579,39 @@ int main(int argc, char *argv[]) {
         perrorf("fatal: can't access manager %s\n", apk_path.c_str());
         exit(EXIT_FATAL_PM_PATH);
     }
+
+    // Kill the old server, only now that there is a new one to start: ended before, a start that
+    // could not find the manager left none.
+    printf("info: killing old process...\n");
+    fflush(stdout);
+
+    foreach_proc([](pid_t pid) {
+        if (pid == getpid() || pid == getppid()) return;
+
+        char name[1024];
+        if (get_proc_name(pid, name, 1024) != 0) return;
+
+        if (strcmp(SERVER_NAME, name) != 0)
+            return;
+
+        // A server runs as root or shell. Anything else that calls itself so is an app that
+        // renamed one of its processes, and must not stop this start.
+        int proc_uid = get_proc_uid(pid);
+        if (proc_uid < 0) return;
+        if (proc_uid != 0 && proc_uid != 2000) {
+            printf("warn: skipped %d (%s), uid %d is not a server's\n", pid, name, proc_uid);
+            return;
+        }
+
+        if (kill(pid, SIGKILL) == 0)
+            printf("info: killed %d (%s)\n", pid, name);
+        else if (errno == EPERM) {
+            perrorf("fatal: can't kill %d, please try to stop existing Shizuku from app first.\n", pid);
+            exit(EXIT_FATAL_KILL);
+        } else {
+            printf("warn: failed to kill %d (%s)\n", pid, name);
+        }
+    });
 
     printf("info: starting server...\n");
     fflush(stdout);

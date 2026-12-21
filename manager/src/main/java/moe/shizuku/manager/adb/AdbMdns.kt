@@ -36,6 +36,8 @@ class AdbMdns(
     private val pendingResolves = ArrayDeque<NsdServiceInfo>()
     private var resolving = false
     private var resolveRetries = 0
+    /** Failed starts of the discovery, one after the other. */
+    private var startRetries = 0
 
     fun start() {
         synchronized(this) {
@@ -63,6 +65,7 @@ class AdbMdns(
     private fun onDiscoveryStart() {
         synchronized(this) {
             registered = true
+            startRetries = 0
             if (!running) {
                 runCatching { nsdManager.stopServiceDiscovery(listener) }
             }
@@ -84,7 +87,24 @@ class AdbMdns(
     private fun onStartDiscoveryFailed() {
         synchronized(this) {
             discovering = false
+            if (!running) return
+            if (startRetries >= MAX_START_RETRIES) {
+                // Given up on, and not running anymore: start() works again.
+                Log.w(TAG, "Discovery of $serviceType can't be started")
+                running = false
+                startRetries = 0
+                return
+            }
+            startRetries++
         }
+        handler.postDelayed({
+            synchronized(this) {
+                if (running && !discovering) {
+                    discovering = true
+                    nsdManager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
+                }
+            }
+        }, START_RETRY_MS)
     }
 
     private fun onServiceFound(info: NsdServiceInfo) {
@@ -240,6 +260,8 @@ class AdbMdns(
         const val TLS_CONNECT = "_adb-tls-connect._tcp"
         const val TLS_PAIRING = "_adb-tls-pairing._tcp"
         const val TAG = "AdbMdns"
+        private const val MAX_START_RETRIES = 5
+        private const val START_RETRY_MS = 2_000L
         private const val MAX_RESOLVE_RETRIES = 5
         private const val RESOLVE_RETRY_MS = 500L
     }

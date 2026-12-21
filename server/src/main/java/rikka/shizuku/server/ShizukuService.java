@@ -323,7 +323,39 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         // provider waits for that app, and the main thread runs the manager check and the user
         // service timeouts, which no app may hold up.
         BinderSender.sendToManager(this::sendBinderToManager);
-        new Thread(this::sendBinderToClient, "shizuku-binder-sender-start").start();
+        new Thread(() -> {
+            // Asked before the binder is sent: unlocked in between, it is sent once more in vain.
+            boolean locked = Boolean.FALSE.equals(UsersCompat.isUserUnlocked(0));
+            sendBinderToClient();
+            if (locked) {
+                sendBinderAfterUnlock();
+            }
+        }, "shizuku-binder-sender-start").start();
+    }
+
+    /**
+     * Sends the binder to the apps again once user 0 has unlocked the device. An app that runs
+     * before that, through a part of it that may, has no provider yet to send to, and
+     * [BinderSender] looks at an app when it starts and not again.
+     */
+    private void sendBinderAfterUnlock() {
+        LOGGER.i("user 0 is locked, apps that run already are sent the binder again after the unlock");
+        long wait = 1000;
+        while (!Boolean.TRUE.equals(UsersCompat.isUserUnlocked(0))) {
+            try {
+                Thread.sleep(wait);
+            } catch (InterruptedException e) {
+                return;
+            }
+            wait = Math.min(wait + 1000, 10_000);
+        }
+        // Their providers are made just after the unlock.
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            return;
+        }
+        sendBinderToClient();
     }
 
     /** How long to let an update or uninstall settle before the manager is looked up again. */

@@ -52,6 +52,10 @@ public class ServiceStarter {
         }
     }
 
+    /** How often to look for the manager's provider, and how long to wait in between. */
+    private static final int PROVIDER_ATTEMPTS = 5;
+    private static final long PROVIDER_RETRY_MS = 200;
+
     /** The uid of the manager the server started with, which alone may be given the binder. */
     private static final String ENV_MANAGER_UID = "SHIZUKU_MANAGER_UID";
 
@@ -189,7 +193,16 @@ public class ServiceStarter {
                 return false;
             }
 
-            provider = ActivityManagerApis.getContentProviderExternal(name, userId, null, name);
+            // None at first can mean that the manager's process is only just starting.
+            for (int i = 0; i < PROVIDER_ATTEMPTS; i++) {
+                if (i > 0) {
+                    Thread.sleep(PROVIDER_RETRY_MS);
+                }
+                provider = ActivityManagerApis.getContentProviderExternal(name, userId, null, name);
+                if (provider != null) {
+                    break;
+                }
+            }
             if (provider == null) {
                 Log.e(TAG, String.format("provider is null %s %d", name, userId));
                 return false;
