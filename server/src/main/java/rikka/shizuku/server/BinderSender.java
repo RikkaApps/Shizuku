@@ -267,7 +267,7 @@ public class BinderSender {
 
         @Override
         public void onUidActive(int uid) throws RemoteException {
-            LOGGER.d("onUidCachedChanged: uid=%d", uid);
+            LOGGER.d("onUidActive: uid=%d", uid);
 
             uidStarts(uid);
         }

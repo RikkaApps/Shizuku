@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import kotlin.collections.ArraysKt;
 import rikka.hidden.compat.PackageManagerApis;
@@ -272,6 +273,18 @@ public class ShizukuConfigManager extends ConfigManager {
 
     private final ShizukuConfig config;
 
+    /**
+     * The apps of each user that ask for the permission, as listed at the start: for the first
+     * hand-out of the binder, which follows at once and listed every installed app again.
+     */
+    private final Map<Integer, List<PackageInfo>> clientsAtStart = new ConcurrentHashMap<>();
+
+    /** [clientsAtStart] of [userId], the first time asked only; null after that. */
+    @Nullable
+    List<PackageInfo> takeClientsAtStart(int userId) {
+        return clientsAtStart.remove(userId);
+    }
+
     /** Set once the constructor is done with the config, which it changes without the lock. */
     private boolean ready;
 
@@ -342,6 +355,8 @@ public class ShizukuConfigManager extends ConfigManager {
         }
 
         for (int userId : UsersCompat.getUserIdsNoThrow()) {
+            List<PackageInfo> clients = new ArrayList<>();
+            clientsAtStart.put(userId, clients);
             for (PackageInfo pi : InstalledPackagesCompat.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null
                         || pi.applicationInfo == null
@@ -350,6 +365,7 @@ public class ShizukuConfigManager extends ConfigManager {
                     continue;
                 }
 
+                clients.add(pi);
                 int uid = pi.applicationInfo.uid;
                 boolean allowed;
                 try {

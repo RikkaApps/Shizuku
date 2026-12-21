@@ -501,7 +501,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
     @Override
     public void attachUserService(IBinder binder, Bundle options) {
-        enforceManagerPermission("func");
+        enforceManagerPermission("attachUserService");
 
         super.attachUserService(binder, options);
     }
@@ -1239,11 +1239,6 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         updateFlagsForUidInternal(uid, mask & ConfigManager.MASK_PERMISSION, value & ConfigManager.MASK_PERMISSION, true);
     }
 
-    /**
-     * [forceStop]: whether a revoke stops the app's packages too. Not for one made in the system
-     * settings, which Android has stopped the app for already, and which is found when the app
-     * attaches again: stopping it then would end every start of it.
-     */
     /** [packages], and the ones [uid]'s record names that it does not. */
     private List<String> packagesOfRevokedUid(int uid, List<String> packages) {
         List<String> all = new ArrayList<>(packages);
@@ -1260,7 +1255,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         return all;
     }
 
-        private void updateFlagsForUidInternal(int uid, int mask, int value, boolean forceStop) {
+    /**
+     * [forceStop]: whether a revoke stops the app's packages too. Not for one made in the system
+     * settings, which Android has stopped the app for already, and which is found when the app
+     * attaches again: stopping it then would end every start of it.
+     */
+    private void updateFlagsForUidInternal(int uid, int mask, int value, boolean forceStop) {
         int userId = UserHandleCompat.getUserId(uid);
 
         if ((mask & ConfigManager.MASK_PERMISSION) != 0) {
@@ -1425,7 +1425,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private static void sendBinderToClient(ShizukuService binder, int userId) {
         try {
             int nonexistent = processStateNonexistent();
-            for (PackageInfo pi : InstalledPackagesCompat.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId)) {
+            List<PackageInfo> packages = binder.configManager.takeClientsAtStart(userId);
+            if (packages == null || packages.isEmpty()) {
+                packages = InstalledPackagesCompat.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId);
+            }
+            for (PackageInfo pi : packages) {
                 if (pi == null || pi.requestedPermissions == null)
                     continue;
 
