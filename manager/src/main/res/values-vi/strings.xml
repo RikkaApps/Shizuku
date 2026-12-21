@@ -142,4 +142,5 @@
     <string name="notification_adb_pairing_stopped_text">Không có mã ghép nối nào được nhập trong 10 phút. Nhấn Thử lại để tìm kiếm lại.</string>
     <string name="terminal_export_done">Đã xuất tệp</string>
     <string name="terminal_export_failed">Không thể xuất tệp</string>
+    <string name="home_status_service_unverified">Shizuku không thể xác nhận đây là dịch vụ mà nó đã khởi động. Nếu bạn không tự khởi động, hãy dừng dịch vụ rồi khởi động lại từ đây.</string>
 </resources>

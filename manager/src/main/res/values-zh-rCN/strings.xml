@@ -143,4 +143,5 @@
     <string name="notification_adb_pairing_stopped_text">10 分钟内未输入配对码。点按“重试”以重新搜索。</string>
     <string name="terminal_export_done">文件已导出</string>
     <string name="terminal_export_failed">无法导出文件</string>
+    <string name="home_status_service_unverified">Shizuku 无法确认这是由它启动的服务。如果不是您自己启动的，请停止该服务，然后从这里重新启动。</string>
 </resources>

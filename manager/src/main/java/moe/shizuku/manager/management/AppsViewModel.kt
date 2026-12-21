@@ -21,7 +21,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
+import moe.shizuku.manager.application
 import moe.shizuku.manager.authorization.AuthorizationManager
+import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.utils.ShizukuSystemApis
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.lifecycle.Resource
@@ -44,6 +46,23 @@ class AppsViewModel(context: Context) : ViewModel() {
 
     private val _grantedCount = MutableLiveData<Resource<Int>>()
     val grantedCount = _grantedCount as LiveData<Resource<Int>>
+
+    private val _unverified = MutableLiveData(false)
+
+    /** The server is not known to be the one this app started: a change here may go nowhere. */
+    val unverified = _unverified as LiveData<Boolean>
+
+    /** Asks the server whether it is the one this app started. */
+    fun verifyServer() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val mismatch = try {
+                Shizuku.pingBinder() && StartToken.verify(application) == StartToken.Verification.MISMATCH
+            } catch (e: Throwable) {
+                false
+            }
+            _unverified.postValue(mismatch)
+        }
+    }
 
     /**
      * Whether each uid of the list is allowed, read with the list: the rows read it from here,

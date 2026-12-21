@@ -165,6 +165,10 @@ private class ViewModel(
     @Volatile
     private var starterSpoke = false
 
+    /** The token given to the port tried last. Used by the start's own thread only. */
+    @Volatile
+    private var lastToken: String? = null
+
     override fun onCleared() {
         cleared = true
         // A port that took the connection and says nothing is not adbd: it is let go with the
@@ -256,8 +260,12 @@ private class ViewModel(
             val tried = mutableSetOf<Int>()
             var port: Int? = firstPort
             var lastError: Throwable? = null
+            lastToken = null
             while (port != null) {
                 tried += port
+                // Two ports, and the first was given the start: it is likely not adbd's.
+                lastToken?.let { StartToken.discard(appContext, it) }
+                lastToken = null
                 synchronized(sb) { sb.append("Starting with wireless adb in port $port...").append('\n').append('\n') }
                 postResult()
 
@@ -291,8 +299,9 @@ private class ViewModel(
                 // Bounded as at boot: also once the screen is closed, the start that goes on
                 // over a port that spoke ends by then.
                 // A new token for each port: one that is not adbd's gets one that no start uses.
-                val (command, stdin) = StartToken.adbCommand(appContext)
-                shellCommand(command, timeoutMs = WirelessAdbStarter.STARTER_TIMEOUT_MS, stdin = stdin) {
+                val start = StartToken.adbStart(appContext)
+                lastToken = start.token
+                shellCommand(start.command, timeoutMs = WirelessAdbStarter.STARTER_TIMEOUT_MS, stdin = start.stdin) {
                     starterSpoke = true
                     synchronized(sb) { sb.append(String(it)) }
                     postResult()

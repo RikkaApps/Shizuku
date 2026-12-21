@@ -37,4 +37,5 @@
     <string name="notification_adb_pairing_stopped_text">Neniu pariga kodo estis enigita dum 10 minutoj. Tuŝu Reprovi por serĉi denove.</string>
     <string name="terminal_export_done">Dosieroj eksportitaj</string>
     <string name="terminal_export_failed">Ne eblis eksporti la dosierojn</string>
+    <string name="home_status_service_unverified">Shizuku ne povis konfirmi, ke ĉi tiu estas la servo, kiun ĝi lanĉis. Se vi ne lanĉis ĝin mem, haltigu ĝin kaj relanĉu ĝin de ĉi tie.</string>
 </resources>

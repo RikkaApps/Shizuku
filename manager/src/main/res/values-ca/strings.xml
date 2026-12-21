@@ -37,4 +37,5 @@
     <string name="notification_adb_pairing_stopped_text">No s\'ha introduït cap codi de vinculació en 10 minuts. Toca Torna-ho a provar per cercar de nou.</string>
     <string name="terminal_export_done">Fitxers exportats</string>
     <string name="terminal_export_failed">No s\'han pogut exportar els fitxers</string>
+    <string name="home_status_service_unverified">Shizuku no ha pogut confirmar que aquest sigui el servei que va iniciar. Si no l\'heu iniciat vós, atureu-lo i torneu-lo a iniciar des d\'aquí.</string>
 </resources>

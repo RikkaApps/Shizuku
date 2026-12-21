@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 मिनट में कोई पेयरिंग कोड नहीं डाला गया। फिर से खोजने के लिए फिर से कोशिश करें पर टैप करें।</string>
     <string name="terminal_export_done">फ़ाइलें निर्यात हो गईं</string>
     <string name="terminal_export_failed">फ़ाइलें निर्यात नहीं हो सकीं</string>
+    <string name="home_status_service_unverified">Shizuku पुष्टि नहीं कर सका कि यह वही सेवा है जिसे उसने शुरू किया था। अगर आपने इसे खुद शुरू नहीं किया है, तो इसे रोकें और यहाँ से फिर शुरू करें।</string>
 </resources>

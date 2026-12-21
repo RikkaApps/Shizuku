@@ -148,4 +148,5 @@
     <string name="notification_adb_pairing_stopped_text">10 分以内にペア設定コードが入力されませんでした。[再試行] をタップすると再度検索します。</string>
     <string name="terminal_export_done">ファイルをエクスポートしました</string>
     <string name="terminal_export_failed">ファイルをエクスポートできませんでした</string>
+    <string name="home_status_service_unverified">これが Shizuku の開始したサービスであることを確認できませんでした。自分で開始した覚えがない場合は、停止してここからもう一度開始してください。</string>
 </resources>

@@ -72,6 +72,8 @@ class ApplicationManagementActivity : AppBarActivity() {
             adapter.notifyItemRangeChanged(0, adapter.itemCount, PAYLOAD_GRANTED)
         }
 
+        viewModel.unverified.observe(this) { adapter.setUnverified(it) }
+
         val recyclerView = binding.list
         recyclerView.adapter = adapter
         recyclerView.fixEdgeEffect()
@@ -93,6 +95,7 @@ class ApplicationManagementActivity : AppBarActivity() {
         super.onResume()
         // Read again, off the main thread: it may have changed elsewhere, from a request dialog.
         if (resumedOnce) viewModel.load(true)
+        if (Shizuku.pingBinder()) viewModel.verifyServer()
         resumedOnce = true
     }
 

@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">Не беше въведен код за сдвояване в рамките на 10 минути. Докоснете „Опитай отново“, за да търсите отново.</string>
     <string name="terminal_export_done">Файловете са експортирани</string>
     <string name="terminal_export_failed">Файловете не можаха да бъдат експортирани</string>
+    <string name="home_status_service_unverified">Shizuku не можа да потвърди, че това е услугата, която е стартирал. Ако не сте я стартирали вие, спрете я и я стартирайте отново оттук.</string>
 </resources>

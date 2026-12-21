@@ -149,4 +149,5 @@
     <string name="notification_adb_pairing_stopped_text">Nenhum código de pareamento foi inserido em 10 minutos. Toque em Tentar novamente para procurar de novo.</string>
     <string name="terminal_export_done">Arquivos exportados</string>
     <string name="terminal_export_failed">Não foi possível exportar os arquivos</string>
+    <string name="home_status_service_unverified">O Shizuku não conseguiu confirmar que este é o serviço que ele iniciou. Se você não o iniciou, pare-o e inicie-o novamente por aqui.</string>
 </resources>

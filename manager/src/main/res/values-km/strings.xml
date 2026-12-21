@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">គ្មានលេខកូដផ្គូផ្គងត្រូវបានបញ្ចូលក្នុងរយៈពេល 10 នាទីទេ។ សូមចុចព្យាយាមម្ដងទៀតដើម្បីស្វែងរកម្ដងទៀត។</string>
     <string name="terminal_export_done">បាននាំចេញឯកសារ</string>
     <string name="terminal_export_failed">មិនអាចនាំចេញឯកសារបានទេ</string>
+    <string name="home_status_service_unverified">Shizuku មិនអាចបញ្ជាក់ថានេះជាសេវាកម្មដែលវាបានចាប់ផ្ដើមទេ។ ប្រសិនបើអ្នកមិនបានចាប់ផ្ដើមវាដោយខ្លួនឯងទេ សូមបញ្ឈប់វា ហើយចាប់ផ្ដើមម្ដងទៀតពីទីនេះ។</string>
 </resources>

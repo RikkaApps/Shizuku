@@ -30,4 +30,5 @@
     <string name="notification_adb_pairing_stopped_text">לא הוזן קוד התאמה בתוך 10 דקות. יש להקיש על ניסיון חוזר כדי לחפש שוב.</string>
     <string name="terminal_export_done">הקבצים יוצאו</string>
     <string name="terminal_export_failed">לא ניתן לייצא את הקבצים</string>
+    <string name="home_status_service_unverified">Shizuku לא הצליח לאשר שזהו השירות שהוא הפעיל. אם לא הפעלת אותו בעצמך, יש לעצור אותו ולהפעיל אותו שוב מכאן.</string>
 </resources>

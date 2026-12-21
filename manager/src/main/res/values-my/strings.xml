@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">၁၀ မိနစ်အတွင်း တွဲချိတ်ကုဒ် မထည့်ခဲ့ပါ။ ထပ်ရှာရန် ထပ်စမ်းကြည့်ရန် ကို တို့ပါ။</string>
     <string name="terminal_export_done">ဖိုင်များ ထုတ်ယူပြီးပါပြီ</string>
     <string name="terminal_export_failed">ဖိုင်များ ထုတ်ယူ၍ မရပါ</string>
+    <string name="home_status_service_unverified">ဤသည်မှာ Shizuku စတင်ခဲ့သော ဝန်ဆောင်မှုဖြစ်ကြောင်း အတည်မပြုနိုင်ပါ။ သင်ကိုယ်တိုင် မစတင်ခဲ့ပါက ရပ်ပြီး ဤနေရာမှ ပြန်စတင်ပါ။</string>
 </resources>

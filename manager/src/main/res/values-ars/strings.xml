@@ -24,4 +24,5 @@
     <string name="notification_adb_pairing_stopped_text">لم يُدخل رمز إقران خلال 10 دقائق. انقر على إعادة المحاولة للبحث مجددًا.</string>
     <string name="terminal_export_done">تم تصدير الملفات</string>
     <string name="terminal_export_failed">تعذّر تصدير الملفات</string>
+    <string name="home_status_service_unverified">تعذّر على Shizuku التأكد من أن هذه هي الخدمة التي شغّلها. إذا ما شغّلتها بنفسك، أوقفها وشغّلها من هنا من جديد.</string>
 </resources>

@@ -162,4 +162,5 @@
     <string name="notification_adb_pairing_stopped_text">هیچ کد جفت‌سازی‌ای ظرف ۱۰ دقیقه وارد نشد. برای جستجوی دوباره روی «تلاش دوباره» بزنید.</string>
     <string name="terminal_export_done">فایل‌ها برون‌بری شدند</string>
     <string name="terminal_export_failed">برون‌بری فایل‌ها ممکن نشد</string>
+    <string name="home_status_service_unverified">Shizuku نتوانست تأیید کند که این همان سرویسی است که خودش شروع کرده است. اگر خودتان آن را شروع نکرده‌اید، متوقفش کنید و دوباره از اینجا شروع کنید.</string>
 </resources>

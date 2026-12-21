@@ -150,4 +150,5 @@
     <string name="notification_adb_pairing_stopped_text">Não foi introduzido nenhum código de sincronização em 10 minutos. Toque em Tentar novamente para procurar outra vez.</string>
     <string name="terminal_export_done">Ficheiros exportados</string>
     <string name="terminal_export_failed">Não foi possível exportar os ficheiros</string>
+    <string name="home_status_service_unverified">O Shizuku não conseguiu confirmar que este é o serviço que iniciou. Se não o iniciou, pare-o e volte a iniciá-lo a partir daqui.</string>
 </resources>

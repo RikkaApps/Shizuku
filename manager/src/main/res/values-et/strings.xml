@@ -20,4 +20,5 @@
     <string name="notification_adb_pairing_stopped_text">10 minuti jooksul ei sisestatud sidumiskoodi. Uuesti otsimiseks puuduta Proovi uuesti.</string>
     <string name="terminal_export_done">Failid eksporditud</string>
     <string name="terminal_export_failed">Faile ei õnnestunud eksportida</string>
+    <string name="home_status_service_unverified">Shizuku ei saanud kinnitada, et see on tema käivitatud teenus. Kui te seda ise ei käivitanud, peatage see ja käivitage siit uuesti.</string>
 </resources>

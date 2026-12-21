@@ -79,21 +79,25 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         RishConfig.setLibraryPath(System.getProperty("shizuku.library.path"));
 
         boolean debug = false;
+        String tokenFd = null;
         for (String arg : args) {
             if (arg.startsWith("--token-fd=")) {
-                sStartToken = readStartToken(arg.substring("--token-fd=".length()));
+                tokenFd = arg.substring("--token-fd=".length());
             } else if ("--debug".equals(arg)) {
                 debug = true;
             }
         }
         if (!debug) {
             // Not readable or traceable by other processes of the same uid, which an app's
-            // processes are: the start token is in this memory.
+            // processes are: the start token is in this memory from here on.
             try {
                 Os.prctl(4 /* PR_SET_DUMPABLE */, 0, 0, 0, 0);
             } catch (Throwable tr) {
                 LOGGER.w(tr, "prctl(PR_SET_DUMPABLE)");
             }
+        }
+        if (tokenFd != null) {
+            sStartToken = readStartToken(tokenFd);
         }
 
         Looper.prepareMainLooper();
@@ -119,24 +123,23 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
      */
     private static volatile byte[] sStartToken;
 
-    /** The 64 hex digits on the pipe [fd], which is closed after. Null when there are none. */
+    /**
+     * Asks the starter, at the other end of the socket [fd], for the token: 64 hex digits. It is
+     * given only when asked for, which is done once this process can't be looked into anymore. The
+     * socket has a time limit on it from the starter. Null when no token comes.
+     */
     private static byte[] readStartToken(String fd) {
-        java.io.File file = new java.io.File("/proc/self/fd/" + fd);
         byte[] buf = new byte[64];
         int len = 0;
-        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+        try (ParcelFileDescriptor pfd = ParcelFileDescriptor.adoptFd(Integer.parseInt(fd))) {
+            Os.write(pfd.getFileDescriptor(), new byte[]{1}, 0, 1);
             int n;
-            while (len < buf.length && (n = in.read(buf, len, buf.length - len)) > 0) {
+            while (len < buf.length && (n = Os.read(pfd.getFileDescriptor(), buf, len, buf.length - len)) > 0) {
                 len += n;
             }
         } catch (Throwable tr) {
             LOGGER.w(tr, "read start token");
             return null;
-        } finally {
-            try {
-                ParcelFileDescriptor.adoptFd(Integer.parseInt(fd)).close();
-            } catch (Throwable ignored) {
-            }
         }
         if (len != buf.length) {
             LOGGER.w("start token cut short");

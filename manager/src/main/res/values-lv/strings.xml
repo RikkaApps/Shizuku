@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 minūšu laikā netika ievadīts savienošanas pārī kods. Pieskarieties Mēģināt vēlreiz, lai meklētu vēlreiz.</string>
     <string name="terminal_export_done">Faili eksportēti</string>
     <string name="terminal_export_failed">Failus neizdevās eksportēt</string>
+    <string name="home_status_service_unverified">Shizuku nevarēja apstiprināt, ka šis ir tā palaistais pakalpojums. Ja to nepalaidāt jūs, apturiet to un palaidiet vēlreiz no šejienes.</string>
 </resources>

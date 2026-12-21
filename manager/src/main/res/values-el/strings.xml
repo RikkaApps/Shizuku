@@ -36,4 +36,5 @@
     <string name="notification_adb_pairing_stopped_text">Δεν εισήχθη κωδικός σύζευξης μέσα σε 10 λεπτά. Πατήστε Επανάληψη για νέα αναζήτηση.</string>
     <string name="terminal_export_done">Τα αρχεία εξήχθησαν</string>
     <string name="terminal_export_failed">Δεν ήταν δυνατή η εξαγωγή των αρχείων</string>
+    <string name="home_status_service_unverified">Το Shizuku δεν μπόρεσε να επιβεβαιώσει ότι αυτή είναι η υπηρεσία που ξεκίνησε. Αν δεν την ξεκινήσατε εσείς, διακόψτε την και ξεκινήστε την ξανά από εδώ.</string>
 </resources>

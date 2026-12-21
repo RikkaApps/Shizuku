@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 ମିନିଟ ମଧ୍ୟରେ କୌଣସି ପେୟାରିଂ କୋଡ୍ ଦିଆଯାଇନଥିଲା। ପୁଣି ଖୋଜିବାକୁ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ଟାପ୍ କରନ୍ତୁ।</string>
     <string name="terminal_export_done">ଫାଇଲଗୁଡ଼ିକ ରପ୍ତାନି ହେଲା</string>
     <string name="terminal_export_failed">ଫାଇଲଗୁଡ଼ିକ ରପ୍ତାନି କରାଯାଇପାରିଲା ନାହିଁ</string>
+    <string name="home_status_service_unverified">ଏହା Shizuku ଆରମ୍ଭ କରିଥିବା ସେବା ବୋଲି ନିଶ୍ଚିତ କରାଯାଇପାରିଲା ନାହିଁ। ଯଦି ଆପଣ ନିଜେ ଏହାକୁ ଆରମ୍ଭ କରିନାହାଁନ୍ତି, ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ ଏବଂ ଏଠାରୁ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ।</string>
 </resources>

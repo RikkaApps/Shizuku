@@ -143,4 +143,5 @@
     <string name="notification_adb_pairing_stopped_text">Aucun code d\'association n\'a été saisi en 10 minutes. Appuyez sur Réessayer pour relancer la recherche.</string>
     <string name="terminal_export_done">Fichiers exportés</string>
     <string name="terminal_export_failed">Impossible d\'exporter les fichiers</string>
+    <string name="home_status_service_unverified">Shizuku n\'a pas pu confirmer qu\'il s\'agit du service qu\'il a démarré. Si vous ne l\'avez pas démarré vous-même, arrêtez-le et redémarrez-le d\'ici.</string>
 </resources>

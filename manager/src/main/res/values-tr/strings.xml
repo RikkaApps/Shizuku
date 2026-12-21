@@ -151,4 +151,5 @@
     <string name="notification_adb_pairing_stopped_text">10 dakika içinde eşleme kodu girilmedi. Yeniden aramak için Tekrar dene\'ye dokunun.</string>
     <string name="terminal_export_done">Dosyalar dışa aktarıldı</string>
     <string name="terminal_export_failed">Dosyalar dışa aktarılamadı</string>
+    <string name="home_status_service_unverified">Shizuku, bunun kendi başlattığı hizmet olduğunu doğrulayamadı. Kendiniz başlatmadıysanız durdurun ve buradan yeniden başlatın.</string>
 </resources>

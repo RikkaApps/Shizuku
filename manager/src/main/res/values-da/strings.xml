@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">Der blev ikke indtastet nogen parringskode inden for 10 minutter. Tryk på Prøv igen for at søge igen.</string>
     <string name="terminal_export_done">Filer eksporteret</string>
     <string name="terminal_export_failed">Filerne kunne ikke eksporteres</string>
+    <string name="home_status_service_unverified">Shizuku kunne ikke bekræfte, at dette er den tjeneste, den startede. Hvis du ikke selv startede den, skal du stoppe den og starte den igen herfra.</string>
 </resources>

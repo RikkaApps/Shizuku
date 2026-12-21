@@ -148,4 +148,5 @@
     <string name="notification_adb_pairing_stopped_text">ไม่มีการป้อนรหัสจับคู่ภายใน 10 นาที แตะลองอีกครั้งเพื่อค้นหาอีกครั้ง</string>
     <string name="terminal_export_done">ส่งออกไฟล์แล้ว</string>
     <string name="terminal_export_failed">ส่งออกไฟล์ไม่ได้</string>
+    <string name="home_status_service_unverified">Shizuku ไม่สามารถยืนยันได้ว่านี่คือบริการที่ตนเริ่มไว้ หากคุณไม่ได้เริ่มเอง ให้หยุดแล้วเริ่มใหม่จากที่นี่</string>
 </resources>

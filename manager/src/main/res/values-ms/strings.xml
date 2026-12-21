@@ -22,4 +22,5 @@
     <string name="notification_adb_pairing_stopped_text">Tiada kod penggandingan dimasukkan dalam masa 10 minit. Ketik Cuba lagi untuk mencari semula.</string>
     <string name="terminal_export_done">Fail dieksport</string>
     <string name="terminal_export_failed">Tidak dapat mengeksport fail</string>
+    <string name="home_status_service_unverified">Shizuku tidak dapat mengesahkan bahawa ini ialah perkhidmatan yang dimulakannya. Jika anda tidak memulakannya sendiri, hentikannya dan mulakan semula dari sini.</string>
 </resources>

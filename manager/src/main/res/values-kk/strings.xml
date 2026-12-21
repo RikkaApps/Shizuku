@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 минут ішінде жұптау коды енгізілмеді. Қайта іздеу үшін Қайталау түймесін түртіңіз.</string>
     <string name="terminal_export_done">Файлдар экспортталды</string>
     <string name="terminal_export_failed">Файлдарды экспорттау мүмкін болмады</string>
+    <string name="home_status_service_unverified">Shizuku бұл өзі іске қосқан қызмет екенін растай алмады. Оны өзіңіз іске қоспасаңыз, тоқтатып, осы жерден қайта іске қосыңыз.</string>
 </resources>

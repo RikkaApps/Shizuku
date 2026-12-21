@@ -149,4 +149,5 @@
     <string name="notification_adb_pairing_stopped_text">Walang inilagay na pairing code sa loob ng 10 minuto. I-tap ang Subukang muli para maghanap ulit.</string>
     <string name="terminal_export_done">Na-export ang mga file</string>
     <string name="terminal_export_failed">Hindi ma-export ang mga file</string>
+    <string name="home_status_service_unverified">Hindi makumpirma ng Shizuku na ito ang serbisyong sinimulan nito. Kung hindi ikaw ang nagsimula nito, ihinto ito at simulan muli mula rito.</string>
 </resources>

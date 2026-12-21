@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">Ingen parkopplingskod angavs inom 10 minuter. Tryck på Försök igen för att söka igen.</string>
     <string name="terminal_export_done">Filer exporterade</string>
     <string name="terminal_export_failed">Det gick inte att exportera filerna</string>
+    <string name="home_status_service_unverified">Shizuku kunde inte bekräfta att detta är tjänsten som den startade. Om du inte startade den själv stoppar du den och startar den igen härifrån.</string>
 </resources>

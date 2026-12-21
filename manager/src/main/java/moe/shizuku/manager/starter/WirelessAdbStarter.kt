@@ -123,13 +123,18 @@ object WirelessAdbStarter {
         // Not final on the first port: whatever announced it may have refused the key on
         // purpose, to keep the start from reaching adbd on the next one.
         var keyRejections = 0
+        // Of a port that took the start and brought no server, while no other port is known.
+        var unanswered: String? = null
         while (tried.size < MAX_PORTS) {
             val port = discoverPort(
                 context, minOf(DISCOVERY_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()), tried
             ) ?: break
             tried += port
+            // Two ports, and the first was given the start: it is likely not adbd's.
+            unanswered?.let { StartToken.discard(context, it) }
+            unanswered = null
             lastError = try {
-                runStarter(context, key, port, deadline)
+                runStarter(context, key, port, deadline) { unanswered = it }
                 // A port that took the command is not proof of a start: one that is not adbd can
                 // answer like it and do nothing. The start counts once the server's binder came.
                 if (awaitBinder(minOf(BINDER_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime()))) {
@@ -182,7 +187,7 @@ object WirelessAdbStarter {
      * under them at [deadline] or on cancellation, whichever comes first: a start must not outlast
      * the time it was given (the watchdog's broadcast has a hard limit).
      */
-    private suspend fun runStarter(context: Context, key: AdbKey, port: Int, deadline: Long) = coroutineScope {
+    private suspend fun runStarter(context: Context, key: AdbKey, port: Int, deadline: Long, onToken: (String) -> Unit) = coroutineScope {
         // A port found over mDNS is wireless debugging's, which is TLS only.
         val client = AdbClient(LOCALHOST, port, key, requireTls = true)
         val guard = launch {
@@ -196,8 +201,9 @@ object WirelessAdbStarter {
             withContext(Dispatchers.IO) {
                 client.connect()
                 // A new token for each port: one that is not adbd's gets one that no start uses.
-                val (command, stdin) = StartToken.adbCommand(context)
-                client.shellCommand(command, timeoutMs = STARTER_TIMEOUT_MS, stdin = stdin, listener = null)
+                val start = StartToken.adbStart(context)
+                onToken(start.token)
+                client.shellCommand(start.command, timeoutMs = STARTER_TIMEOUT_MS, stdin = start.stdin, listener = null)
             }
         } finally {
             guard.cancel()

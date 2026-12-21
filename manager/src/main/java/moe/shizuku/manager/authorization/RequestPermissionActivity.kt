@@ -18,6 +18,7 @@ import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.databinding.ConfirmationDialogBinding
 import moe.shizuku.manager.ktx.asHtmlAppLabel
 import moe.shizuku.manager.ktx.toHtml
+import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.utils.Logger.LOGGER
 import moe.shizuku.manager.utils.ShizukuSystemApis
 import moe.shizuku.manager.utils.UserHandleCompat
@@ -220,6 +221,13 @@ class RequestPermissionActivity : AppActivity() {
                 .setOnDismissListener { finish() }
                 .create()
         dialog = shownDialog
+        // Off the main thread: the server asked is the one in question, and may not answer.
+        Thread({
+            val mismatch = runCatching {
+                StartToken.verify(applicationContext) == StartToken.Verification.MISMATCH
+            }.getOrDefault(false)
+            if (mismatch) handler.post { binding.unverified.visibility = android.view.View.VISIBLE }
+        }, "verify-server").start()
         shownDialog.setCanceledOnTouchOutside(false)
         shownDialog.show()
         // The dialog's own window has the focus: its changes start and stop the wait.

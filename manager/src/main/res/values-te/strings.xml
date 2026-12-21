@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 నిమిషాలలో పెయిరింగ్ కోడ్ ఏదీ నమోదు చేయలేదు. మళ్లీ వెతకడానికి మళ్లీ ప్రయత్నించు నొక్కండి.</string>
     <string name="terminal_export_done">ఫైల్‌లు ఎగుమతి అయ్యాయి</string>
     <string name="terminal_export_failed">ఫైల్‌లను ఎగుమతి చేయలేకపోయాము</string>
+    <string name="home_status_service_unverified">ఇది Shizuku ప్రారంభించిన సేవ అని నిర్ధారించడం సాధ్యపడలేదు. దీన్ని మీరే ప్రారంభించకపోతే, దీన్ని ఆపి ఇక్కడి నుండి మళ్లీ ప్రారంభించండి.</string>
 </resources>

@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">Laiteparikoodia ei syötetty 10 minuutin kuluessa. Napauta Yritä uudelleen etsiäksesi uudelleen.</string>
     <string name="terminal_export_done">Tiedostot viety</string>
     <string name="terminal_export_failed">Tiedostoja ei voitu viedä</string>
+    <string name="home_status_service_unverified">Shizuku ei voinut varmistaa, että tämä on sen käynnistämä palvelu. Jos et käynnistänyt sitä itse, pysäytä se ja käynnistä se uudelleen täältä.</string>
 </resources>

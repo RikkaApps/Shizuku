@@ -150,4 +150,5 @@
     <string name="notification_adb_pairing_stopped_text">Nu s-a introdus niciun cod de asociere în 10 minute. Atinge Reîncearcă pentru a căuta din nou.</string>
     <string name="terminal_export_done">Fișiere exportate</string>
     <string name="terminal_export_failed">Fișierele nu au putut fi exportate</string>
+    <string name="home_status_service_unverified">Shizuku nu a putut confirma că acesta este serviciul pe care l-a pornit. Dacă nu l-ați pornit dvs., opriți-l și porniți-l din nou de aici.</string>
 </resources>

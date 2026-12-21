@@ -26,4 +26,5 @@
     <string name="notification_adb_pairing_stopped_text">10 წუთის განმავლობაში დაწყვილების კოდი არ შეყვანილა. ხელახლა მოსაძებნად შეეხეთ ხელახლა ცდას.</string>
     <string name="terminal_export_done">ფაილები ექსპორტირებულია</string>
     <string name="terminal_export_failed">ფაილების ექსპორტი ვერ მოხერხდა</string>
+    <string name="home_status_service_unverified">Shizuku-მ ვერ დაადასტურა, რომ ეს მის მიერ გაშვებული სერვისია. თუ ის თქვენ არ გაგიშვიათ, შეაჩერეთ და აქედან ხელახლა გაუშვით.</string>
 </resources>

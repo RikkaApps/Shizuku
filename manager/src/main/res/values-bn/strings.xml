@@ -26,4 +26,5 @@
     <string name="notification_adb_pairing_stopped_text">১০ মিনিটের মধ্যে কোনো পেয়ারিং কোড দেওয়া হয়নি। আবার খুঁজতে আবার চেষ্টা করুন-এ ট্যাপ করুন।</string>
     <string name="terminal_export_done">ফাইল রপ্তানি হয়েছে</string>
     <string name="terminal_export_failed">ফাইল রপ্তানি করা যায়নি</string>
+    <string name="home_status_service_unverified">এটি যে Shizuku-র চালু করা পরিষেবা, তা Shizuku নিশ্চিত করতে পারেনি। আপনি নিজে এটি চালু না করে থাকলে, এটি বন্ধ করে এখান থেকে আবার চালু করুন।</string>
 </resources>

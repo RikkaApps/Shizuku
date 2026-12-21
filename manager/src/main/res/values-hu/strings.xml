@@ -162,4 +162,5 @@ A %1$s segítségével bármely terminálalkalmazásban csatlakozhat a Shizuku �
     <string name="notification_adb_pairing_stopped_text">10 percen belül nem adtál meg párosítókódot. Koppints az Újra gombra az újbóli kereséshez.</string>
     <string name="terminal_export_done">Fájlok exportálva</string>
     <string name="terminal_export_failed">Nem sikerült exportálni a fájlokat</string>
+    <string name="home_status_service_unverified">A Shizuku nem tudta megerősíteni, hogy ez az általa indított szolgáltatás. Ha nem Ön indította el, állítsa le, és indítsa el újra innen.</string>
 </resources>

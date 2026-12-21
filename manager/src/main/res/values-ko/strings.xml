@@ -148,4 +148,5 @@
     <string name="notification_adb_pairing_stopped_text">10분 안에 페어링 코드가 입력되지 않았습니다. 다시 검색하려면 재시도를 탭하세요.</string>
     <string name="terminal_export_done">파일을 내보냈습니다</string>
     <string name="terminal_export_failed">파일을 내보낼 수 없습니다</string>
+    <string name="home_status_service_unverified">Shizuku가 시작한 서비스인지 확인할 수 없습니다. 직접 시작하지 않았다면 중지한 후 여기에서 다시 시작하세요.</string>
 </resources>

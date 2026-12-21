@@ -20,4 +20,5 @@
     <string name="notification_adb_pairing_stopped_text">Er is binnen 10 minuten geen koppelingscode ingevoerd. Tik op Opnieuw proberen om opnieuw te zoeken.</string>
     <string name="terminal_export_done">Bestanden geëxporteerd</string>
     <string name="terminal_export_failed">Kan de bestanden niet exporteren</string>
+    <string name="home_status_service_unverified">Shizuku kon niet bevestigen dat dit de service is die het heeft gestart. Als je deze niet zelf hebt gestart, stop hem dan en start hem hier opnieuw.</string>
 </resources>

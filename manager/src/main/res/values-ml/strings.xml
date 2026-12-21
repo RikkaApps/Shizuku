@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 മിനിറ്റിനുള്ളിൽ ജോടിയാക്കൽ കോഡ് നൽകിയില്ല. വീണ്ടും തിരയാൻ വീണ്ടും ശ്രമിക്കുക ടാപ്പ് ചെയ്യുക.</string>
     <string name="terminal_export_done">ഫയലുകൾ എക്സ്പോർട്ട് ചെയ്തു</string>
     <string name="terminal_export_failed">ഫയലുകൾ എക്സ്പോർട്ട് ചെയ്യാനായില്ല</string>
+    <string name="home_status_service_unverified">ഇത് Shizuku ആരംഭിച്ച സേവനമാണെന്ന് സ്ഥിരീകരിക്കാനായില്ല. നിങ്ങൾ സ്വയം ആരംഭിച്ചതല്ലെങ്കിൽ, ഇത് നിർത്തി ഇവിടെ നിന്ന് വീണ്ടും ആരംഭിക്കുക.</string>
 </resources>

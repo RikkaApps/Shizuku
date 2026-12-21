@@ -101,7 +101,7 @@ class ServerWatchdog : BroadcastReceiver() {
 
         /** Whether there is a server to look after: started since this boot and not stopped. */
         private fun isWatching(context: Context): Boolean {
-            val prefs = ShizukuSettings.getPreferences() ?: return false
+            val prefs = ShizukuSettings.getState() ?: return false
             return !prefs.getBoolean(KEY_PAUSED, false)
                     && prefs.getInt(KEY_BOOT_COUNT, -2) == bootCount(context)
         }
@@ -110,7 +110,7 @@ class ServerWatchdog : BroadcastReceiver() {
         @JvmStatic
         fun onServerStarted(context: Context) {
             if (UserHandleCompat.myUserId() > 0) return
-            ShizukuSettings.getPreferences()?.edit {
+            ShizukuSettings.getState()?.edit {
                 putBoolean(KEY_PAUSED, false)
                 putInt(KEY_BOOT_COUNT, bootCount(context))
             }
@@ -120,7 +120,7 @@ class ServerWatchdog : BroadcastReceiver() {
         /** The user stopped the server: leave it stopped until it is next started. */
         @JvmStatic
         fun onStoppedByUser(context: Context) {
-            ShizukuSettings.getPreferences()?.edit(commit = true) { putBoolean(KEY_PAUSED, true) }
+            ShizukuSettings.getState()?.edit(commit = true) { putBoolean(KEY_PAUSED, true) }
             runCatching { context.getSystemService(AlarmManager::class.java)?.cancel(pendingIntent(context)) }
         }
 

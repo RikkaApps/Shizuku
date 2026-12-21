@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">Do 10 minút nebol zadaný žiadny párovací kód. Klepnutím na Skúsiť znova vyhľadáte znova.</string>
     <string name="terminal_export_done">Súbory exportované</string>
     <string name="terminal_export_failed">Súbory sa nepodarilo exportovať</string>
+    <string name="home_status_service_unverified">Shizuku nemohlo overiť, že ide o službu, ktorú spustilo. Ak ste ju nespustili sami, zastavte ju a spustite ju znova odtiaľto.</string>
 </resources>

@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">Bannent 10 Minutten gouf kee Koppelcode aginn. Tipp op Nach eng Kéier fir nei ze sichen.</string>
     <string name="terminal_export_done">Fichieren exportéiert</string>
     <string name="terminal_export_failed">D\'Fichiere konnten net exportéiert ginn</string>
+    <string name="home_status_service_unverified">Shizuku konnt net bestätegen, datt dëst de Service ass, deen et gestart huet. Wann Dir en net selwer gestart hutt, stoppt en a start en nei vun hei aus.</string>
 </resources>

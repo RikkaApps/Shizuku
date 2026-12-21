@@ -55,4 +55,5 @@
     <string name="notification_adb_pairing_stopped_text">Кôд за упаривање није унет у року од 10 минута. Додирните Покушај поново да бисте поново тражили.</string>
     <string name="terminal_export_done">Датотеке су извезене</string>
     <string name="terminal_export_failed">Датотеке није могуће извести</string>
+    <string name="home_status_service_unverified">Shizuku није могао да потврди да је ово услуга коју је покренуо. Ако је нисте сами покренули, зауставите је и поново покрените одавде.</string>
 </resources>

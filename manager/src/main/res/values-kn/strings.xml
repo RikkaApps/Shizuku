@@ -17,4 +17,5 @@
     <string name="notification_adb_pairing_stopped_text">10 ನಿಮಿಷಗಳಲ್ಲಿ ಯಾವುದೇ ಜೋಡಣೆ ಕೋಡ್ ನಮೂದಿಸಲಾಗಿಲ್ಲ. ಮತ್ತೆ ಹುಡುಕಲು ಮರುಪ್ರಯತ್ನಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="terminal_export_done">ಫೈಲ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಲಾಗಿದೆ</string>
     <string name="terminal_export_failed">ಫೈಲ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಲಾಗಲಿಲ್ಲ</string>
+    <string name="home_status_service_unverified">ಇದು Shizuku ಪ್ರಾರಂಭಿಸಿದ ಸೇವೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಲು ಅದಕ್ಕೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನೀವೇ ಅದನ್ನು ಪ್ರಾರಂಭಿಸಿಲ್ಲದಿದ್ದರೆ, ಅದನ್ನು ನಿಲ್ಲಿಸಿ ಇಲ್ಲಿಂದ ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.</string>
 </resources>

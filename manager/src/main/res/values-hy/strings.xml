@@ -102,4 +102,5 @@
     <string name="notification_adb_pairing_stopped_text">10 րոպեի ընթացքում զուգակցման կոդ չմուտքագրվեց։ Կրկին որոնելու համար հպեք Կրկնել։</string>
     <string name="terminal_export_done">Ֆայլերն արտահանվեցին</string>
     <string name="terminal_export_failed">Չհաջողվեց արտահանել ֆայլերը</string>
+    <string name="home_status_service_unverified">Shizuku-ն չկարողացավ հաստատել, որ սա իր գործարկած ծառայությունն է։ Եթե դուք չեք գործարկել այն, կանգնեցրեք և նորից գործարկեք այստեղից։</string>
 </resources>

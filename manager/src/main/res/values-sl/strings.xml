@@ -67,4 +67,5 @@
     <string name="notification_adb_pairing_stopped_text">V 10 minutah ni bila vnesena nobena koda za seznanjanje. Dotaknite se Poskusi znova za vnovično iskanje.</string>
     <string name="terminal_export_done">Datoteke izvožene</string>
     <string name="terminal_export_failed">Datotek ni bilo mogoče izvoziti</string>
+    <string name="home_status_service_unverified">Shizuku ni mogel potrditi, da je to storitev, ki jo je zagnal. Če je niste zagnali sami, jo ustavite in jo znova zaženite od tukaj.</string>
 </resources>
