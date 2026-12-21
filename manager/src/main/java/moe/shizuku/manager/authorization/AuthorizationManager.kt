@@ -3,6 +3,9 @@ package moe.shizuku.manager.authorization
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Parcel
+import androidx.annotation.MainThread
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.Manifest
 import moe.shizuku.manager.utils.Logger.LOGGER
@@ -13,6 +16,9 @@ import rikka.shizuku.Shizuku
 import java.util.*
 
 object AuthorizationManager {
+
+    private val _permissionRevision = MutableLiveData(0)
+    val permissionRevision: LiveData<Int> = _permissionRevision
 
     private const val FLAG_ALLOWED = 1 shl 1
     private const val FLAG_DENIED = 1 shl 2
@@ -70,19 +76,23 @@ object AuthorizationManager {
         }
     }
 
+    @MainThread
     fun grant(packageName: String, uid: Int) {
         if (Shizuku.isPreV11()) {
             ShizukuSystemApis.grantRuntimePermission(packageName, Manifest.permission.API_V23, uid / 100000)
         } else {
             Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, FLAG_ALLOWED)
         }
+        _permissionRevision.value = _permissionRevision.value!! + 1
     }
 
+    @MainThread
     fun revoke(packageName: String, uid: Int) {
         if (Shizuku.isPreV11()) {
             ShizukuSystemApis.revokeRuntimePermission(packageName, Manifest.permission.API_V23, uid / 100000)
         } else {
             Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, 0)
         }
+        _permissionRevision.value = _permissionRevision.value!! + 1
     }
 }

@@ -13,6 +13,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.app.AppBarActivity
+import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AboutDialogBinding
 import moe.shizuku.manager.databinding.HomeActivityBinding
 import moe.shizuku.manager.ktx.toHtml
@@ -29,9 +30,16 @@ import rikka.shizuku.Shizuku
 
 abstract class HomeActivity : AppBarActivity() {
 
+    private var countedRevision: Int? = null
+
+    private fun refreshGrantedCount() {
+        countedRevision = AuthorizationManager.permissionRevision.value
+        appsModel.load(onlyCount = true)
+    }
+
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
-        appsModel.load()
+        refreshGrantedCount()
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
@@ -53,6 +61,12 @@ abstract class HomeActivity : AppBarActivity() {
                 val status = homeModel.serviceStatus.value?.data ?: return@observe
                 adapter.updateData()
                 ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+            }
+        }
+        // Changes made while Home is stopped are delivered together when it starts again.
+        AuthorizationManager.permissionRevision.observe(this) { revision ->
+            if (countedRevision != null && revision != countedRevision && Shizuku.pingBinder()) {
+                refreshGrantedCount()
             }
         }
         appsModel.grantedCount.observe(this) {
