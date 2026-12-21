@@ -52,9 +52,26 @@ jobs:
           set -e
           if [ "$gradle_status" -ne 0 ]; then
             echo "Gradle build failed with exit code $gradle_status"
-            grep -E "error:|FAILED|What went wrong|e: |Execution failed|A failure occurred|Android resource linking failed|Could not|failed to compile" build.log | head -n 60 | while IFS= read -r line; do echo "::error::$line"; done
-            echo "----- last 80 lines -----"
-            tail -n 80 build.log | while IFS= read -r line; do echo "::error::LOG: $line"; done
+            python3 - << 'PYEOF'
+            import re
+            lines = open("build.log", errors="replace").read().splitlines()
+            out = []
+            picked = set()
+            for i, l in enumerate(lines):
+                if ("What went wrong" in l or "FAILED" in l or "error:" in l
+                        or l.strip().startswith("e: ") or "Execution failed" in l
+                        or "Android resource linking failed" in l or "A failure occurred" in l):
+                    for j in range(max(0, i - 2), min(len(lines), i + 16)):
+                        if j not in picked:
+                            picked.add(j)
+                            out.append(lines[j])
+                    out.append("---")
+            out.append("=== LAST 30 LINES ===")
+            out.extend(lines[-30:])
+            msg = "\n".join(out)[:9000]
+            msg = msg.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+            print(f"::error title=Gradle failure::{msg}")
+            PYEOF
             exit "$gradle_status"
           fi
           apk=$(ls manager/build/outputs/apk/release/shizuku-plus-v*-release.apk | head -n 1)
