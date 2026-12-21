@@ -46,12 +46,29 @@ jobs:
           echo 'android.native.buildOutput=verbose' >> gradle.properties
           echo 'org.gradle.caching=true' >> gradle.properties
           echo 'org.gradle.parallel=true' >> gradle.properties
-          ./gradlew :manager:assembleRelease
+          set +e
+          ./gradlew :manager:assembleRelease 2>&1 | tee build.log
+          gradle_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$gradle_status" -ne 0 ]; then
+            echo "Gradle build failed with exit code $gradle_status"
+            grep -E "error:|FAILED|What went wrong|e: |Execution failed|A failure occurred|Android resource linking failed|Could not|failed to compile" build.log | head -n 60 | while IFS= read -r line; do echo "::error::$line"; done
+            echo "----- last 80 lines -----"
+            tail -n 80 build.log | while IFS= read -r line; do echo "::error::LOG: $line"; done
+            exit "$gradle_status"
+          fi
           apk=$(ls manager/build/outputs/apk/release/shizuku-plus-v*-release.apk | head -n 1)
           releaseName=$(basename "$apk" .apk)
           echo "releaseName=$releaseName" >> $GITHUB_OUTPUT
           echo "### Shizuku Plus release APK" >> $GITHUB_STEP_SUMMARY
           echo "Built \`$releaseName.apk\` — download it from the workflow artifacts below." >> $GITHUB_STEP_SUMMARY
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: "build.log"
+          if-no-files-found: ignore
       - name: Upload release APK
         if: success()
         uses: actions/upload-artifact@v4
