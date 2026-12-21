@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="notification">#3F51B5</color>
+    <color name="notification">#4F46E5</color>
 
-    <color name="app_color_light">#3F51B5</color>
-    <color name="app_color_dark">#B1B8DF</color>
+    <color name="app_color_light">#4F46E5</color>
+    <color name="app_color_dark">#B6BCFF</color>
+
+    <!-- Shizuku Plus launcher icon -->
+    <color name="ic_launcher_background">#4F46E5</color>
+    <color name="plus_accent">#22D3EE</color>
 </resources>

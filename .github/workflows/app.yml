@@ -4,6 +4,7 @@ on:
   push:
     paths-ignore:
       - '.github/ISSUE_TEMPLATE'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -21,7 +22,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - name: Write key
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        if: github.event_name != 'pull_request' && env.HAS_KEYSTORE_SECRET == 'true'
+        env:
+          HAS_KEYSTORE_SECRET: ${{ secrets.KEYSTORE_PASSWORD != '' }}
         run: |
           echo KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} > signing.properties
           echo KEYSTORE_ALIAS=${{ secrets.KEYSTORE_ALIAS }} >> signing.properties
@@ -35,7 +38,7 @@ jobs:
           build-scan-publish: true
           build-scan-terms-of-use-url: "https://gradle.com/terms-of-service"
           build-scan-terms-of-use-agree: "yes"
-      - name: Build with Gradle
+      - name: Build release APK with Gradle
         id: buildWithGradle
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
@@ -43,12 +46,16 @@ jobs:
           echo 'android.native.buildOutput=verbose' >> gradle.properties
           echo 'org.gradle.caching=true' >> gradle.properties
           echo 'org.gradle.parallel=true' >> gradle.properties
-          ./gradlew :manager:assemble
-          releaseName=`ls manager/build/outputs/apk/release/shizuku*-v*-release.apk | awk -F '(/|-release.apk)' '{print $6}'` && echo "releaseName=$releaseName" >> $GITHUB_OUTPUT
-      - name: Upload release
+          ./gradlew :manager:assembleRelease
+          apk=$(ls manager/build/outputs/apk/release/shizuku-plus-v*-release.apk | head -n 1)
+          releaseName=$(basename "$apk" .apk)
+          echo "releaseName=$releaseName" >> $GITHUB_OUTPUT
+          echo "### Shizuku Plus release APK" >> $GITHUB_STEP_SUMMARY
+          echo "Built \`$releaseName.apk\` — download it from the workflow artifacts below." >> $GITHUB_STEP_SUMMARY
+      - name: Upload release APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.buildWithGradle.outputs.releaseName }}
-          path: "manager/build/outputs"
+          path: "manager/build/outputs/apk/release"
           compression-level: 9

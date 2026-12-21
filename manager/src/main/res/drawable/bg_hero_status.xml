@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tinted hero card background for the server-status header, matching the
+     large status card on the KernelSU-Next home screen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="32dp" />
+    <solid android:color="?attr/colorPrimaryContainer" />
+</shape>

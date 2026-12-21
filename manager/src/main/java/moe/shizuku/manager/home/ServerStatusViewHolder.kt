@@ -5,17 +5,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import com.google.android.material.R as MaterialR
 import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeServerStatusBinding
 import moe.shizuku.manager.model.ServiceStatus
+import rikka.core.res.resolveColor
 import rikka.html.text.HtmlCompat
 import rikka.html.text.toHtml
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants
-import rikka.shizuku.server.ServerConstants
 
 class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root: View) :
     BaseViewHolder<ServiceStatus>(root) {
@@ -31,6 +32,10 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
     private inline val textView get() = binding.text1
     private inline val summaryView get() = binding.text2
     private inline val iconView get() = binding.icon
+    private inline val statusPill get() = binding.statusPill
+    private inline val managerVersionView get() = binding.detailManagerVersion
+    private inline val runningAsView get() = binding.detailRunningAs
+    private inline val seLinuxView get() = binding.detailSelinux
 
     override fun onBind() {
         val context = itemView.context
@@ -41,8 +46,14 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
         val patchVersion = status.patchVersion
         if (ok) {
             iconView.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_server_ok_24dp))
+            statusPill.setBackgroundResource(R.drawable.bg_status_pill_running)
+            statusPill.setText(R.string.home_status_running)
+            statusPill.setTextColor(context.theme.resolveColor(MaterialR.attr.colorOnPrimary))
         } else {
             iconView.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_server_error_24dp))
+            statusPill.setBackgroundResource(R.drawable.bg_status_pill_stopped)
+            statusPill.setText(R.string.home_status_stopped)
+            statusPill.setTextColor(context.theme.resolveColor(MaterialR.attr.colorOnError))
         }
         val user = if (isRoot) "root" else "adb"
         val title = if (ok) {
@@ -70,5 +81,19 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
         } else {
             summaryView.visibility = View.VISIBLE
         }
+
+        managerVersionView.text = try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "—"
+        } catch (e: Throwable) {
+            "—"
+        }
+        runningAsView.text = if (!ok) {
+            "—"
+        } else if (isRoot) {
+            context.getString(R.string.home_status_mode_root)
+        } else {
+            context.getString(R.string.home_status_mode_adb)
+        }
+        seLinuxView.text = status.seContext?.takeIf { it.isNotBlank() } ?: "—"
     }
 }

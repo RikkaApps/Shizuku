@@ -47,12 +47,14 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button2"
+        android:layout_marginTop="8dp"
         style="@style/CardButton"
         android:text="@string/adb_pairing"
         app:icon="@drawable/ic_baseline_link_24" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button1"
+        android:layout_marginTop="8dp"
         style="@style/CardButton"
         android:text="@string/home_root_button_start"
         app:icon="@drawable/ic_server_start_24dp" />

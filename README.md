@@ -1,4 +1,20 @@
-# Shizuku
+# Shizuku Plus
+
+A fork of [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) with a
+redesigned, [KernelSU-Next](https://github.com/rifsxd/KernelSU-Next)-inspired
+Material 3 manager UI, rebranded as **Shizuku Plus**: violet seed color,
+large rounded (32dp) filled cards, a tinted hero status card with a
+Running/Stopped pill and server info rows, squircle icon chips, rounded
+list rows for authorized apps, and a new "+" launcher icon.
+
+The internal package name, `applicationId` (`moe.shizuku.privileged.api`),
+permission/provider identifiers, and the server protocol are intentionally
+kept compatible with upstream Shizuku so existing apps that use the
+Shizuku API keep working. Only the user-visible branding changed.
+
+Release APKs are built by GitHub Actions (`.github/workflows/app.yml`) on
+every push to this repository, or manually via **Run workflow**; download
+`shizuku-plus-v*-release.apk` from the workflow run's artifacts.
 
 ## Background
 
@@ -80,6 +96,10 @@ All code files in this project are licensed under Apache 2.0
 
 Under Apache 2.0 section 6, specifically:
 
-* You are **FORBIDDEN** to use `manager/src/main/res/mipmap*/ic_launcher*.png` image files, unless for displaying Shizuku itself.
+* You are **FORBIDDEN** to use upstream Shizuku's `manager/src/main/res/mipmap*/ic_launcher*.png` image files, unless for displaying Shizuku itself. This fork ships its own "Plus" launcher icon instead.
 
-* You are **FORBIDDEN** to use `Shizuku` as app name or use `moe.shizuku.privileged.api` as application id or declare `moe.shizuku.manager.permission.*` permission.
+* Upstream requires redistributors that are not Shizuku itself to not use the
+  `Shizuku` name, the `moe.shizuku.privileged.api` application id, or the
+  `moe.shizuku.manager.permission.*` permissions. Shizuku Plus keeps those
+  internal identifiers solely for wire/API compatibility with existing
+  Shizuku clients; see the note at the top of this file.
