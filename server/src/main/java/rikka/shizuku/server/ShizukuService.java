@@ -378,6 +378,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         int userId = UserHandleCompat.getUserId(uid);
 
+        List<String> packages = new ArrayList<>();
         if ((mask & ConfigManager.MASK_PERMISSION) != 0) {
             boolean allowed = (value & ConfigManager.FLAG_ALLOWED) != 0;
             boolean denied = (value & ConfigManager.FLAG_DENIED) != 0;
@@ -406,11 +407,16 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                     PermissionManagerApis.revokeRuntimePermission(packageName, PERMISSION, userId);
                 }
 
+                // Apps installed after startup may not have a config entry yet.
+                if (pi.applicationInfo != null && pi.applicationInfo.uid == uid) {
+                    packages.add(packageName);
+                }
+
                 // TODO kill user service using
             }
         }
 
-        configManager.update(uid, null, mask, value);
+        configManager.update(uid, packages, mask, value);
     }
 
     private void onPermissionRevoked(String packageName) {
