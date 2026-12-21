@@ -3,7 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_app_list_item"
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
@@ -32,8 +33,9 @@
             android:id="@android:id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
             android:textAppearance="?textAppearanceBodyLarge"
-            tools:text="Shizuku" />
+            tools:text="Shizuku Plus" />
 
         <TextView
             android:id="@android:id/summary"
@@ -41,7 +43,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="?textAppearanceBodyMedium"
             android:layout_marginTop="2sp"
-            android:textColor="?textColorOnSurfaceHighEmphasis"
+            android:textColor="?colorOnSurfaceVariant"
             android:textSize="14sp"
             tools:text="moe.shizuku.manager" />
 

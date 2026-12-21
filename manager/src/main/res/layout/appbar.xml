@@ -16,8 +16,10 @@
         android:layout_gravity="bottom"
         android:background="@null"
         android:elevation="0dp"
+        android:minHeight="64dp"
         android:theme="@style/ThemeOverlay.MaterialComponents.ActionBar"
         app:layout_collapseMode="pin"
+        app:titleTextAppearance="@style/TextAppearance.ShizukuPlus.ToolbarTitle"
         tools:title="Title" />
 
 </com.google.android.material.appbar.AppBarLayout>

@@ -12,9 +12,10 @@
         android:src="@drawable/ic_settings_outline_24dp" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/home_icon_padding"
+        android:layout_weight="1"
         android:duplicateParentState="true"
         android:orientation="vertical">
 
@@ -35,5 +36,15 @@
             android:text="@string/home_app_management_view_authorized_apps" />
 
     </LinearLayout>
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right_24dp"
+        android:tint="?colorOnSurfaceVariant"
+        android:tintMode="src_in" />
 
 </LinearLayout>

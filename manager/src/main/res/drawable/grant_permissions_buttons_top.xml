@@ -6,10 +6,10 @@
         <shape android:shape="rectangle">
             <solid android:color="?colorPrimaryContainer" />
             <corners
-                android:bottomLeftRadius="4dp"
-                android:bottomRightRadius="4dp"
-                android:topLeftRadius="12dp"
-                android:topRightRadius="12dp" />
+                android:bottomLeftRadius="6dp"
+                android:bottomRightRadius="6dp"
+                android:topLeftRadius="24dp"
+                android:topRightRadius="24dp" />
         </shape>
     </item>
 
