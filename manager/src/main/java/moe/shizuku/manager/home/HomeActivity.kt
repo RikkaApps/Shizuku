@@ -65,7 +65,9 @@ abstract class HomeActivity : AppBarActivity() {
         }
         // Changes made while Home is stopped are delivered together when it starts again.
         AuthorizationManager.permissionRevision.observe(this) { revision ->
-            if (revision != countedRevision && Shizuku.pingBinder()) refreshGrantedCount()
+            if (countedRevision != null && revision != countedRevision && Shizuku.pingBinder()) {
+                refreshGrantedCount()
+            }
         }
         appsModel.grantedCount.observe(this) {
             if (it.status == Status.SUCCESS) {
