@@ -32,20 +32,45 @@ class ShellTutorialActivity : AppBarActivity() {
             val child =
                 DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
 
-            cr.query(
+            // Check both names before replacing either file. A matching folder may contain user data.
+            val filesToReplace = mutableListOf<Uri>()
+            val children = cr.query(
                 child,
-                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                arrayOf(
+                    DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE
+                ),
                 null,
                 null,
                 null
-            )?.use {
-                while (it.moveToNext()) {
-                    val id = it.getString(0)
-                    val name = it.getString(1)
+            ) ?: return@registerForActivityResult
+            children.use { cursor ->
+                val extras = cursor.extras
+                if (extras.getBoolean(DocumentsContract.EXTRA_LOADING) ||
+                    extras.getString(DocumentsContract.EXTRA_ERROR) != null
+                ) return@registerForActivityResult
+
+                val idColumn = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameColumn = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val typeColumn = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                if (idColumn < 0 || nameColumn < 0 || typeColumn < 0) return@registerForActivityResult
+
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(nameColumn)
                     if (name == SH_NAME || name == DEX_NAME) {
-                        DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+                        val mimeType = cursor.getString(typeColumn)
+                        if (mimeType.isNullOrBlank() || mimeType == DocumentsContract.Document.MIME_TYPE_DIR) {
+                            return@registerForActivityResult
+                        }
+                        val id = cursor.getString(idColumn) ?: return@registerForActivityResult
+                        filesToReplace.add(DocumentsContract.buildDocumentUriUsingTree(tree, id))
                     }
                 }
+            }
+
+            for (file in filesToReplace) {
+                DocumentsContract.deleteDocument(cr, file)
             }
 
             fun writeToDocument(name: String) {
