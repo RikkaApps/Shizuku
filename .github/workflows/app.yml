@@ -46,6 +46,14 @@ jobs:
           echo 'android.native.buildOutput=verbose' >> gradle.properties
           echo 'org.gradle.caching=true' >> gradle.properties
           echo 'org.gradle.parallel=true' >> gradle.properties
+          if [ ! -f signing.properties ]; then
+            echo "No signing secrets configured - generating a throwaway CI keystore for the release APK"
+            keytool -genkeypair -alias ci -keyalg RSA -keysize 2048 -validity 10000 -keystore ci.keystore -storepass ci-release -keypass ci-release -dname "CN=Shizuku Plus CI,O=Shizuku Plus,C=US"
+            echo "KEYSTORE_PASSWORD=ci-release" > signing.properties
+            echo "KEYSTORE_ALIAS=ci" >> signing.properties
+            echo "KEYSTORE_ALIAS_PASSWORD=ci-release" >> signing.properties
+            echo "KEYSTORE_FILE=../ci.keystore" >> signing.properties
+          fi
           set +e
           ./gradlew :manager:assembleRelease 2>&1 | tee build.log
           gradle_status=${PIPESTATUS[0]}
