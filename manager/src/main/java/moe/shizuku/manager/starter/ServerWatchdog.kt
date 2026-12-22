@@ -11,6 +11,9 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
 import com.topjohnwu.superuser.Shell
+import java.io.Closeable
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +34,9 @@ import rikka.shizuku.Shizuku
  *  - a repeating alarm, held by the system so that it fires even when this app's process is
  *    gone. It does not wake the device: a server nobody can use while the screen is off can wait
  *    for the next time the device is awake;
- *  - the server's binder dying while this app's process is alive, which is noticed at once.
+ *  - the server's binder dying while this app's process is alive. It is noticed at once only
+ *    while the process also runs: a frozen one, as apps in the background are from Android 11
+ *    on, is told once it is thawed, or by the alarm before that.
  *
  * It only looks after a server that has run since this boot (start on boot decides whether one
  * runs after a reboot), and the Stop button pauses it until the server is next started.
@@ -62,8 +67,8 @@ class ServerWatchdog : BroadcastReceiver() {
 
         /**
          * One binder ping, at most this often, and only while the device is awake. Each one
-         * starts this app's process when it is not running; a death while it runs is seen at
-         * once (see [checkSoon]), so this only catches the ones while it does not.
+         * starts this app's process when it is not running, or thaws it: a death while it runs
+         * is seen at once (see [checkSoon]), so this is for the others.
          */
         private const val INTERVAL_MS = 15 * 60_000L
 
@@ -89,6 +94,36 @@ class ServerWatchdog : BroadcastReceiver() {
 
         @Volatile
         private var lastRestartAt = 0L
+
+        /** The starts the user has made from this app that are not done yet. */
+        private val startsUnderWay = AtomicInteger()
+
+        /** When the last of them was done, in elapsed realtime, or 0. */
+        @Volatile
+        private var lastStartDoneAt = 0L
+
+        /**
+         * A start the user has made begins, until what is returned is closed. The old server's
+         * death is part of it, and is no reason for a second start on top: that one would
+         * replace the server the first has just started.
+         */
+        fun startUnderWay(): Closeable {
+            startsUnderWay.incrementAndGet()
+            val done = AtomicBoolean()
+            return Closeable {
+                if (done.compareAndSet(false, true)) {
+                    lastStartDoneAt = SystemClock.elapsedRealtime()
+                    startsUnderWay.decrementAndGet()
+                }
+            }
+        }
+
+        /** Whether one is being made, or its server may still be on its way here. */
+        private fun isStartUnderWay(): Boolean {
+            if (startsUnderWay.get() > 0) return true
+            val doneAt = lastStartDoneAt
+            return doneAt != 0L && SystemClock.elapsedRealtime() - doneAt < BINDER_GRACE_MS
+        }
 
         private fun pendingIntent(context: Context): PendingIntent =
             PendingIntent.getBroadcast(
@@ -162,6 +197,7 @@ class ServerWatchdog : BroadcastReceiver() {
             // A process that has just started holds no binder yet; a running server sends it.
             if (WirelessAdbStarter.awaitBinder(BINDER_GRACE_MS)) return@run
             if (!isWatching(context)) return@run // stopped meanwhile
+            if (isStartUnderWay()) return@run // the user's own; the next alarm sees how it went
 
             val now = SystemClock.elapsedRealtime()
             if (lastRestartAt != 0L && now - lastRestartAt < MIN_RESTART_GAP_MS) return@run

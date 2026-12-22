@@ -15,16 +15,23 @@ import moe.shizuku.manager.adb.AdbProtocol.A_STLS_VERSION
 import moe.shizuku.manager.adb.AdbProtocol.A_VERSION
 import moe.shizuku.manager.adb.AdbProtocol.A_WRTE
 import moe.shizuku.manager.ktx.logd
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import rikka.core.util.BuildUtils
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
-import android.os.SystemClock
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.SSLProtocolException
 import javax.net.ssl.SSLSocket
 
@@ -122,19 +129,46 @@ class AdbClient(
     }
 
     /**
-     * Runs [command], giving its output to [listener]. At most [maxOutput] bytes of output and
-     * [timeoutMs] in all: what answers on the port may not be adbd, and could otherwise send
-     * output without end, or slowly enough that no single read times out.
+     * Runs [block], which connects and runs a command, and closes this client. Ended once
+     * [limitMs] has passed, or when the caller is cancelled: what answers on the port may not be
+     * adbd, and one that sends a byte now and then keeps every single read from timing out. The
+     * calls in [block] block on the socket, so it is closed under them.
+     */
+    suspend fun <T> runWithin(limitMs: Long, block: () -> T): T = coroutineScope {
+        val expired = AtomicBoolean()
+        // Undispatched, so that it is there to close the socket before the block begins.
+        val guard = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) {
+            try {
+                delay(limitMs)
+                expired.set(true)
+            } finally {
+                abort()
+            }
+        }
+        try {
+            withContext(Dispatchers.IO) { block() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            throw if (expired.get()) IOException("port $port: not done after $limitMs ms", e) else e
+        } finally {
+            guard.cancel()
+            close()
+        }
+    }
+
+    /**
+     * Runs [command], giving its output to [listener]. At most [maxOutput] bytes of output: what
+     * answers on the port may not be adbd, and could otherwise send it without end. The time it
+     * takes is limited by [runWithin].
      */
     fun shellCommand(
         command: String,
         maxOutput: Int = 256 * 1024,
-        timeoutMs: Long = 2 * 60 * 1000,
         stdin: ByteArray? = null,
         listener: ((ByteArray) -> Unit)?
     ) {
         val localId = 1
-        val deadline = SystemClock.elapsedRealtime() + timeoutMs
         var output = 0L
         write(A_OPEN, localId, 0, "shell:$command")
 
@@ -150,9 +184,6 @@ class AdbClient(
                         output += message.data_length
                         if (output > maxOutput) {
                             throw IOException("more than $maxOutput bytes of output")
-                        }
-                        if (SystemClock.elapsedRealtime() > deadline) {
-                            throw IOException("no end after $timeoutMs ms")
                         }
                         if (message.data_length > 0) {
                             listener?.invoke(message.data!!)

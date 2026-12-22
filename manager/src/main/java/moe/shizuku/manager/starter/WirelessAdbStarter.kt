@@ -16,9 +16,6 @@ import androidx.lifecycle.Observer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -59,8 +56,8 @@ object WirelessAdbStarter {
     internal const val MAX_PORTS = 6
 
     /**
-     * How long the starter may run over one port. It starts the server and exits in a few
-     * seconds; adb's own two minutes let a port announced by another app, which answers a byte
+     * How long one port may take, connecting included. The starter starts the server and exits in
+     * a few seconds; adb's own two minutes let a port announced by another app, which answers a byte
      * now and then, hold each start, and the boot start's whole time, before adbd was tried.
      */
     internal const val STARTER_TIMEOUT_MS = 30_000L
@@ -181,33 +178,19 @@ object WirelessAdbStarter {
     private class NoBinderException(port: Int) : Exception("the server did not come after a start over port $port")
 
     /**
-     * Connects to [port] and runs the starter.
-     *
-     * The socket calls block and do not notice a cancelled coroutine, so the socket is closed
-     * under them at [deadline] or on cancellation, whichever comes first: a start must not outlast
-     * the time it was given (the watchdog's broadcast has a hard limit).
+     * Connects to [port] and runs the starter, within what is left until [deadline] and within
+     * [STARTER_TIMEOUT_MS]: a start must not outlast the time it was given (the watchdog's
+     * broadcast has a hard limit), and one port must not take the time of the others.
      */
-    private suspend fun runStarter(context: Context, key: AdbKey, port: Int, deadline: Long, onToken: (String) -> Unit) = coroutineScope {
+    private suspend fun runStarter(context: Context, key: AdbKey, port: Int, deadline: Long, onToken: (String) -> Unit) {
         // A port found over mDNS is wireless debugging's, which is TLS only.
         val client = AdbClient(LOCALHOST, port, key, requireTls = true)
-        val guard = launch {
-            try {
-                delay(deadline - SystemClock.elapsedRealtime())
-            } finally {
-                client.abort()
-            }
-        }
-        try {
-            withContext(Dispatchers.IO) {
-                client.connect()
-                // A new token for each port: one that is not adbd's gets one that no start uses.
-                val start = StartToken.adbStart(context)
-                onToken(start.token)
-                client.shellCommand(start.command, timeoutMs = STARTER_TIMEOUT_MS, stdin = start.stdin, listener = null)
-            }
-        } finally {
-            guard.cancel()
-            client.close()
+        client.runWithin(minOf(STARTER_TIMEOUT_MS, deadline - SystemClock.elapsedRealtime())) {
+            client.connect()
+            // A new token for each port: one that is not adbd's gets one that no start uses.
+            val start = StartToken.adbStart(context)
+            onToken(start.token)
+            client.shellCommand(start.command, stdin = start.stdin, listener = null)
         }
     }
 

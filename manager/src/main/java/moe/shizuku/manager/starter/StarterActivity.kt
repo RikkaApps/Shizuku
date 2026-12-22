@@ -214,6 +214,7 @@ private class ViewModel(
         postResult()
 
         GlobalScope.launch(Dispatchers.IO) {
+            val underWay = ServerWatchdog.startUnderWay()
             if (!Shell.getShell().isRoot) {
                 Shell.getCachedShell()?.close()
                 synchronized(sb) { sb.append('\n').append("Can't open root shell, try again...").append('\n') }
@@ -222,6 +223,7 @@ private class ViewModel(
                 if (!Shell.getShell().isRoot) {
                     synchronized(sb) { sb.append('\n').append("Still not :(").append('\n') }
                     postResult(NotRootedException())
+                    underWay.close()
                     return@launch
                 }
             }
@@ -232,6 +234,7 @@ private class ViewModel(
                     postResult()
                 }
             }).submit {
+                underWay.close()
                 if (it.code != 0) {
                     synchronized(sb) { sb.append('\n').append("Send this to developer may help solve the problem.") }
                     postResult()
@@ -243,73 +246,75 @@ private class ViewModel(
     private fun startAdb(host: String, firstPort: Int) {
         // Not the screen's scope: a start that has begun finishes after the screen is gone, or
         // there may be no server at all. What can be ended with it is, in onCleared.
-        GlobalScope.launch(Dispatchers.IO) {
-            val key = try {
-                AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
-            } catch (e: Throwable) {
-                e.printStackTrace()
-                synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(e)) }
+        GlobalScope.launch(Dispatchers.IO) { ServerWatchdog.startUnderWay().use { startAdbOver(host, firstPort) } }
+    }
 
-                postResult(AdbKeyException(e))
-                return@launch
-            }
+    private suspend fun startAdbOver(host: String, firstPort: Int) {
+        val key = try {
+            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+        } catch (e: Throwable) {
+            e.printStackTrace()
+            synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(e)) }
 
-            // A port found announced may be another app's, which answers like adbd and does
-            // nothing, or fails on purpose. The other announced ones are tried then, as on boot,
-            // and a start counts once the server's binder has come.
-            val tried = mutableSetOf<Int>()
-            var port: Int? = firstPort
-            var lastError: Throwable? = null
-            lastToken = null
-            while (port != null) {
-                tried += port
-                // Two ports, and the first was given the start: it is likely not adbd's.
-                lastToken?.let { StartToken.discard(appContext, it) }
-                lastToken = null
-                synchronized(sb) { sb.append("Starting with wireless adb in port $port...").append('\n').append('\n') }
-                postResult()
-
-                lastError = runStarter(host, port, key)
-                // Announced ports, and the search for more, are what wireless debugging has from
-                // Android 11 on. None tried once the screen is gone: the start under way finishes
-                // (stopping it halfway could leave no server at all), but no other port is tried.
-                if (!discovered || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || cleared) break
-                if (lastError == null) {
-                    if (withTimeoutOrNull(BINDER_TIMEOUT_MS) { startedSignal.await() } != null) break
-                    lastError = IllegalStateException("the server did not come after a start over port $port")
-                }
-                if (tried.size >= WirelessAdbStarter.MAX_PORTS) break
-                synchronized(sb) { sb.append('\n').append("No start over port $port: ${lastError?.message}").append('\n') }
-                postResult()
-                port = WirelessAdbStarter.discoverPort(appContext, DISCOVERY_TIMEOUT_MS, tried)
-            }
-            lastError?.let { postResult(it) }
+            postResult(AdbKeyException(e))
+            return
         }
+
+        // A port found announced may be another app's, which answers like adbd and does
+        // nothing, or fails on purpose. The other announced ones are tried then, as on boot,
+        // and a start counts once the server's binder has come.
+        val tried = mutableSetOf<Int>()
+        var port: Int? = firstPort
+        var lastError: Throwable? = null
+        lastToken = null
+        while (port != null) {
+            tried += port
+            // Two ports, and the first was given the start: it is likely not adbd's.
+            lastToken?.let { StartToken.discard(appContext, it) }
+            lastToken = null
+            synchronized(sb) { sb.append("Starting with wireless adb in port $port...").append('\n').append('\n') }
+            postResult()
+
+            lastError = runStarter(host, port, key)
+            // Announced ports, and the search for more, are what wireless debugging has from
+            // Android 11 on. None tried once the screen is gone: the start under way finishes
+            // (stopping it halfway could leave no server at all), but no other port is tried.
+            if (!discovered || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || cleared) break
+            if (lastError == null) {
+                if (withTimeoutOrNull(BINDER_TIMEOUT_MS) { startedSignal.await() } != null) break
+                lastError = IllegalStateException("the server did not come after a start over port $port")
+            }
+            if (tried.size >= WirelessAdbStarter.MAX_PORTS) break
+            synchronized(sb) { sb.append('\n').append("No start over port $port: ${lastError?.message}").append('\n') }
+            postResult()
+            port = WirelessAdbStarter.discoverPort(appContext, DISCOVERY_TIMEOUT_MS, tried)
+        }
+        lastError?.let { postResult(it) }
     }
 
     /** Runs the starter over [port]; returns what failed, or null. */
-    private fun runStarter(host: String, port: Int, key: AdbKey): Throwable? {
+    private suspend fun runStarter(host: String, port: Int, key: AdbKey): Throwable? {
         val client = AdbClient(host, port, key, requireTls)
         starterSpoke = false
         activeClient = client
         if (cleared) client.abort()
-        return client.runCatching {
+        return runCatching {
             try {
-                connect()
                 // Bounded as at boot: also once the screen is closed, the start that goes on
                 // over a port that spoke ends by then.
-                // A new token for each port: one that is not adbd's gets one that no start uses.
-                val start = StartToken.adbStart(appContext)
-                lastToken = start.token
-                shellCommand(start.command, timeoutMs = WirelessAdbStarter.STARTER_TIMEOUT_MS, stdin = start.stdin) {
-                    starterSpoke = true
-                    synchronized(sb) { sb.append(String(it)) }
-                    postResult()
+                client.runWithin(WirelessAdbStarter.STARTER_TIMEOUT_MS) {
+                    client.connect()
+                    // A new token for each port: one that is not adbd's gets one that no start uses.
+                    val start = StartToken.adbStart(appContext)
+                    lastToken = start.token
+                    client.shellCommand(start.command, stdin = start.stdin) {
+                        starterSpoke = true
+                        synchronized(sb) { sb.append(String(it)) }
+                        postResult()
+                    }
                 }
             } finally {
                 activeClient = null
-                // Also when it fails, or its socket stays open.
-                close()
             }
         }.exceptionOrNull()?.also {
             it.printStackTrace()
