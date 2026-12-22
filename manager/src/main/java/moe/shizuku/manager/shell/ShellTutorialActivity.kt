@@ -37,34 +37,62 @@ class ShellTutorialActivity : AppBarActivity() {
             lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) { runCatching { exportTo(tree) } }
                 result.exceptionOrNull()?.let { Log.w("ShellTutorial", "export", it) }
-                Toast.makeText(
-                    this@ShellTutorialActivity,
-                    if (result.isSuccess) R.string.terminal_export_done else R.string.terminal_export_failed,
-                    Toast.LENGTH_LONG
-                ).show()
+                val error = result.exceptionOrNull()
+                val text = when (error) {
+                    null -> getString(R.string.terminal_export_done)
+                    is FolderInTheWayException -> getString(R.string.terminal_export_folder, error.name)
+                    else -> getString(R.string.terminal_export_failed)
+                }
+                Toast.makeText(this@ShellTutorialActivity, text, Toast.LENGTH_LONG).show()
             }
         }
 
-    /** Writes rish and its dex to [tree], in place of files of the same names. */
+    /** A folder has the name of a file to write. */
+    private class FolderInTheWayException(val name: String) : java.io.IOException("$name is a folder")
+
+    /**
+     * Writes rish and its dex to [tree], in place of files of the same names. Nothing is deleted
+     * before the whole listing was looked at: a folder with one of the names stops the export,
+     * as deleting it would take everything in it along.
+     */
     private fun exportTo(tree: Uri) {
         val cr = contentResolver
         val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val child =
             DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
 
-        cr.query(
+        val replaced = mutableListOf<String>()
+        val listing = cr.query(
             child,
-            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+            arrayOf(
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE
+            ),
             null,
             null,
             null
-        )?.use {
+        ) ?: throw java.io.IOException("could not list the folder")
+        listing.use {
+            // Incomplete, as a cloud provider's may be at first: a file it does not name yet
+            // would be left beside the new one.
+            val extras = it.extras
+            if (extras?.getBoolean(DocumentsContract.EXTRA_LOADING) == true
+                || extras?.getString(DocumentsContract.EXTRA_ERROR) != null) {
+                throw java.io.IOException("the folder's listing is not complete")
+            }
             while (it.moveToNext()) {
-                val id = it.getString(0)
                 val name = it.getString(1)
-                if (name == SH_NAME || name == DEX_NAME) {
-                    DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+                if (name != SH_NAME && name != DEX_NAME) continue
+                if (it.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) {
+                    throw FolderInTheWayException(name)
                 }
+                replaced += it.getString(0)
+            }
+        }
+        for (id in replaced) {
+            if (!DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, id))) {
+                throw java.io.IOException("could not replace $id")
             }
         }
 
