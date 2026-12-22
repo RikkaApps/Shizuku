@@ -340,10 +340,7 @@ class AdbPairingService : Service() {
             this,
             stopRequestId,
             stopIntent(this),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-                PendingIntent.FLAG_IMMUTABLE
-            else
-                0
+            PendingIntent.FLAG_IMMUTABLE
         )
 
         Notification.Action.Builder(
@@ -361,10 +358,7 @@ class AdbPairingService : Service() {
             this,
             retryRequestId,
             startIntent(this),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-                PendingIntent.FLAG_IMMUTABLE
-            else
-                0
+            PendingIntent.FLAG_IMMUTABLE
         )
 
         Notification.Action.Builder(
