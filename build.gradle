@@ -1,3 +1,18 @@
+buildscript {
+    dependencies {
+        // Newer than what the Android Gradle plugin asks for, which have known vulnerabilities.
+        // Used while building only: none of them is in the APK.
+        constraints {
+            classpath("org.jdom:jdom2:2.0.6.1")
+            classpath("org.bitbucket.b_c:jose4j:0.9.6")
+            classpath("org.apache.commons:commons-lang3:3.18.0")
+            classpath("org.bouncycastle:bcprov-jdk18on:1.82")
+            classpath("org.bouncycastle:bcpkix-jdk18on:1.82")
+            classpath("org.bouncycastle:bcutil-jdk18on:1.82")
+        }
+    }
+}
+
 plugins {
     id("idea")
     // Loaded once here for every subproject: the Kotlin plugin breaks when each one loads its own.
