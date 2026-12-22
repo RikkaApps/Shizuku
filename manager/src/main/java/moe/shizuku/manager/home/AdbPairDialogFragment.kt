@@ -30,6 +30,7 @@ import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.*
 import moe.shizuku.manager.databinding.AdbPairDialogBinding
 import rikka.lifecycle.viewModels
+import java.io.IOException
 import java.net.ConnectException
 
 @RequiresApi(VERSION_CODES.R)
@@ -156,6 +157,12 @@ class AdbPairDialogFragment : DialogFragment() {
                         Toast.makeText(context, context.getString(R.string.adb_error_key_store), Toast.LENGTH_LONG)
                             .apply { setGravity(Gravity.CENTER, 0, 0) }.show()
                     }
+                    else -> {
+                        // Anything else, a dropped connection among them: said, as the dialog
+                        // otherwise stayed as it was and the tap on OK seemed to do nothing.
+                        Toast.makeText(context, R.string.notification_adb_pairing_failed_title, Toast.LENGTH_LONG)
+                            .apply { setGravity(Gravity.CENTER, 0, 0) }.show()
+                    }
                 }
             }
         }
@@ -229,9 +236,7 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
                 _result.postValue(it)
                 it.printStackTrace()
             }.onSuccess {
-                if (it) {
-                    _result.postValue(null)
-                }
+                _result.postValue(if (it) null else IOException("the peer did not go through with the pairing"))
             }
         }
     }

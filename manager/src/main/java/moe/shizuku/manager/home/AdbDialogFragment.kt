@@ -43,7 +43,8 @@ class AdbDialogFragment : DialogFragment() {
             setNegativeButton(android.R.string.cancel, null)
             setPositiveButton(R.string.development_settings, null)
 
-            if (port != -1) {
+            // 0 is a device where the port was turned off, not one to connect to.
+            if (port > 0) {
                 setNeutralButton("$port", null)
             }
         }
