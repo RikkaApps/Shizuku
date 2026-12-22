@@ -27,7 +27,7 @@ public class ShizukuSettings {
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
 
-    /** Not in the backup rules: what holds for this device and this boot only. */
+    /** Not in the backup rules: what holds for this device, or this boot, only. */
     private static final String STATE_NAME = "state";
 
     private static SharedPreferences sPreferences;
@@ -37,7 +37,7 @@ public class ShizukuSettings {
         return sPreferences;
     }
 
-    /** What this app keeps for itself about this boot, which is not a setting and not backed up. */
+    /** What this app keeps for itself on this device, which is not a setting and not backed up. */
     public static SharedPreferences getState() {
         return sState;
     }
@@ -78,6 +78,12 @@ public class ShizukuSettings {
 
     /** Takes the state earlier versions kept among the settings out of them. */
     private static void moveState() {
+        // The key adbd was paired with, for this device only, was backed up with the settings.
+        String adbKey = sPreferences.getString("adbkey", null);
+        if (adbKey != null && (sState.contains("adbkey")
+                || sState.edit().putString("adbkey", adbKey).commit())) {
+            sPreferences.edit().remove("adbkey").apply();
+        }
         if (sPreferences.contains("watchdog_boot_count")) {
             sState.edit()
                     .putBoolean("watchdog_paused", sPreferences.getBoolean("watchdog_paused", false))

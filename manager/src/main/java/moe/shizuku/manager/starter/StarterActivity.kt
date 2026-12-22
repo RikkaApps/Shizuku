@@ -251,7 +251,7 @@ private class ViewModel(
 
     private suspend fun startAdbOver(host: String, firstPort: Int) {
         val key = try {
-            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getState()), "shizuku")
         } catch (e: Throwable) {
             e.printStackTrace()
             synchronized(sb) { sb.append('\n').append(Log.getStackTraceString(e)) }

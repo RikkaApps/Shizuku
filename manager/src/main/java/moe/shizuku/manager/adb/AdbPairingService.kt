@@ -249,7 +249,7 @@ class AdbPairingService : Service() {
             val host = "127.0.0.1"
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+                    val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getState()), "shizuku")
                     // Stopped while the key was made, when there was no client yet to abort: it
                     // would still connect and spend the code.
                     ensureActive()

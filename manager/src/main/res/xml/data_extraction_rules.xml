@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings live in device-protected storage (ShizukuSettings). The paired ADB key in them is
-     encrypted with a Keystore key that never leaves the device: restored elsewhere it cannot be
-     read, and a new one is made, which is what pairing again needs anyway. -->
+<!-- The settings only, which live in device-protected storage (ShizukuSettings). What belongs to this
+     device, the paired ADB key among it, is in state.xml beside them and is not backed up. -->
 <data-extraction-rules>
     <cloud-backup>
         <include

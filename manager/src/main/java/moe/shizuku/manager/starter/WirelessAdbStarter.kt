@@ -77,7 +77,7 @@ object WirelessAdbStarter {
     fun isSupported(context: Context): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
-                && ShizukuSettings.getPreferences()?.contains("adbkey") == true
+                && ShizukuSettings.getState()?.contains("adbkey") == true
 
     /**
      * One start, given up on once [deadline] (elapsed realtime) has passed.
@@ -111,7 +111,7 @@ object WirelessAdbStarter {
         // start is set aside, and the next one announced is tried.
         // Built once for all the ports: it is decrypted with the keystore, and its certificate made.
         val key = try {
-            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getState()), "shizuku")
         } catch (e: Exception) {
             return Result.Failed(e.message ?: e.javaClass.simpleName)
         }
