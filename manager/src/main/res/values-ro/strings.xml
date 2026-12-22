@@ -89,11 +89,6 @@
     <string name="toast_copied_to_clipboard">%s
 \na fost copiat în clipboard.</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> a fost copiat în clipboard.</string>
-    <string name="dialog_legacy_not_support_title">%1$s nu suportă Shizuku modern</string>
-    <string name="dialog_legacy_not_support_message">Vechea versiune Shizuku a fost retrasă din martie 2019. De asemenea, vechea versiune Shizuku nu funcționează pe sisteme Android mai noi.&lt;p&gt;Cere dezvoltatorului &lt;b&gt;%1$s&lt;/b&gt; să actualizeze.</string>
-    <string name="dialog_requesting_legacy_title">%1$s solicită Shizuku vechi</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; are suport Shizuku modern, dar solicită Shizuku vechi. Acest lucru se poate datora faptului că Shizuku nu rulează, verifică în aplicația Shizuku.&lt;p&gt;Versiunea veche a Shizuku a fost retrasă din martie 2019.</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Deschide Shizuku</string>
     <string name="translation_contributors">Igor</string>
     <string name="home_status_service_version">Versiune %2$s, %1$s</string>
     <string name="home_adb_description">Pentru dispozitivele fără root, trebuie să utilizezi adb pentru a porni Shizuku (necesită conexiune la computer). Acest proces trebuie repetat de fiecare dată când dispozitivul este repornit. <b><a href="%1$s">Citește ajutorul</a></b>.</string>

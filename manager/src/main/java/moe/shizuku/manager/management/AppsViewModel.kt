@@ -154,7 +154,7 @@ class AppsViewModel(context: Context) : ViewModel() {
                 val uid = pi.applicationInfo!!.uid
                 // Sent with the list by a current server; asked one by one of an older one.
                 val allowed = applications.flags?.let { AuthorizationManager.isAllowed(it[i]) }
-                    ?: AuthorizationManager.granted(pi.packageName, uid)
+                    ?: AuthorizationManager.granted(uid)
                 allowedByUid[uid] = allowed
                 if (allowed) count++
             }
@@ -207,7 +207,7 @@ class AppsViewModel(context: Context) : ViewModel() {
      *
      * [onAdbLimited] is called, on the main thread, when the server is not allowed to change it.
      */
-    fun setAllowed(packageName: String, uid: Int, allowed: Boolean, onAdbLimited: () -> Unit) {
+    fun setAllowed(uid: Int, allowed: Boolean, onAdbLimited: () -> Unit) {
         synchronized(grantedLock) {
             pendingChanges.incrementAndGet()
             granted[uid] = allowed
@@ -217,9 +217,9 @@ class AppsViewModel(context: Context) : ViewModel() {
                 withContext(Dispatchers.IO) {
                     try {
                         if (allowed) {
-                            AuthorizationManager.grant(packageName, uid)
+                            AuthorizationManager.grant(uid)
                         } else {
-                            AuthorizationManager.revoke(packageName, uid)
+                            AuthorizationManager.revoke(uid)
                         }
                         false
                     } catch (e: SecurityException) {

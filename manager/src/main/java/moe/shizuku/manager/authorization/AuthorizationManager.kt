@@ -1,16 +1,10 @@
 package moe.shizuku.manager.authorization
 
 import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.os.Parcel
-import moe.shizuku.manager.BuildConfig
-import moe.shizuku.manager.Manifest
-import moe.shizuku.manager.utils.Logger.LOGGER
-import moe.shizuku.manager.utils.ShizukuSystemApis
 import rikka.shizuku.server.ServerConstants
 import rikka.parcelablelist.ParcelableListSlice
 import rikka.shizuku.Shizuku
-import java.util.*
 
 object AuthorizationManager {
 
@@ -49,57 +43,15 @@ object AuthorizationManager {
         }
     }
 
-    fun getPackages(): List<PackageInfo> = getPackagesWithFlags().packages
-
     /** The apps that use Shizuku, with whether each is allowed when the server can say at once. */
-    fun getPackagesWithFlags(): Applications {
-        val packages: MutableList<PackageInfo> = ArrayList()
-        if (Shizuku.isPreV11() || (Shizuku.getVersion() == 11 && Shizuku.getServerPatchVersion() < 3)) {
-            val allPackages: MutableList<PackageInfo> = ArrayList()
-            for (user in ShizukuSystemApis.getUsers(useCache = false)) {
-                try {
-                    allPackages.addAll(ShizukuSystemApis.getInstalledPackages((PackageManager.GET_META_DATA or PackageManager.GET_PERMISSIONS).toLong(), user.id))
-                } catch (e: Throwable) {
-                    LOGGER.w(e, "getInstalledPackages")
-                }
-            }
-            for (pi in allPackages) {
-                if (BuildConfig.APPLICATION_ID == pi.packageName) continue
-                if (pi.applicationInfo?.metaData?.getBoolean("moe.shizuku.client.V3_SUPPORT") != true) continue
-                if (pi.requestedPermissions?.contains(Manifest.permission.API_V23) != true) continue
-
-                packages.add(pi)
-            }
-        } else {
-            return getApplications(-1)
-        }
-        return Applications(packages, null)
-    }
+    fun getPackagesWithFlags(): Applications = getApplications(-1)
 
     /** Whether [flags], as getFlagsForUid gives them, say allowed. */
     fun isAllowed(flags: Int) = (flags and FLAG_ALLOWED) == FLAG_ALLOWED
 
-    fun granted(packageName: String, uid: Int): Boolean {
-        return if (Shizuku.isPreV11()) {
-            ShizukuSystemApis.checkPermission(Manifest.permission.API_V23, packageName, uid / 100000) == PackageManager.PERMISSION_GRANTED
-        } else {
-            (Shizuku.getFlagsForUid(uid, MASK_PERMISSION) and FLAG_ALLOWED) == FLAG_ALLOWED
-        }
-    }
+    fun granted(uid: Int): Boolean = isAllowed(Shizuku.getFlagsForUid(uid, MASK_PERMISSION))
 
-    fun grant(packageName: String, uid: Int) {
-        if (Shizuku.isPreV11()) {
-            ShizukuSystemApis.grantRuntimePermission(packageName, Manifest.permission.API_V23, uid / 100000)
-        } else {
-            Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, FLAG_ALLOWED)
-        }
-    }
+    fun grant(uid: Int) = Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, FLAG_ALLOWED)
 
-    fun revoke(packageName: String, uid: Int) {
-        if (Shizuku.isPreV11()) {
-            ShizukuSystemApis.revokeRuntimePermission(packageName, Manifest.permission.API_V23, uid / 100000)
-        } else {
-            Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, 0)
-        }
-    }
+    fun revoke(uid: Int) = Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, 0)
 }

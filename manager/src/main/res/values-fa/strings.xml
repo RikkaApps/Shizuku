@@ -140,12 +140,6 @@
     <string name="dialog_cannot_open_browser_title">نمی توان مرورگر را راه اندازی کرد</string>
     <string name="toast_copied_to_clipboard">%s\nدر بریده‌دان رونوشت شده است.</string>
     <string name="toast_copied_to_clipboard_with_text"><![CDATA[<b>%s</b> در بریده‌دان رونوشت شده است.]]></string>
-    <!-- Messages for legacy -->
-    <string name="dialog_legacy_not_support_title">%1$s از شیزوکوی جدید پشتیبانی نمی کند</string>
-    <string name="dialog_legacy_not_support_message"><![CDATA[شیزوکوی قدیمی از مارس ۲۰۱۹ منسوخ شده است. همچنین، Shizuku قدیمی در دستگاه‌های اندروید جدید کار نمی‌کند.<p>لطفاً از توسعه‌دهنده <b>%1$s</b> بخواهید که به‌روزرسانی کند.]]></string>
-    <string name="dialog_requesting_legacy_title">%1$s در حال درخواست Shizuku قدیمی است</string>
-    <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> پشتیبانی نسخه جدید شیزوکو دارد، اما شیزوکو قدیمی را درخواست می‌کند. این ممکن است به این دلیل باشد که Shizuku در حال اجرا نیست، لطفاً در برنامه Shizuku بررسی کنید.<p>Shizuku قدیمی از مارس ۲۰۱۹ منسوخ شده است.]]></string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">باز کردن Shizuku</string>
     <string name="settings_start_on_boot_summary">شروع خودکار Shizuku پس از راه‌اندازی مجدد، با روت یا بدون روت از طریق اشکال‌زدایی بی‌سیم (Android 13 یا بالاتر، نیاز به Wi-Fi)</string>
     <string name="settings_start_on_boot_summary_no_root">شروع خودکار Shizuku پس از راه‌اندازی مجدد از طریق اشکال‌زدایی بی‌سیم (Android 13 یا بالاتر، نیاز به Wi-Fi)</string>
     <string name="settings_start_on_boot_needs_wireless">بدون روت، Shizuku را یک بار از طریق اشکال‌زدایی بی‌سیم شروع کنید (Android 13 یا بالاتر) تا بتواند هنگام راه‌اندازی خودش شروع شود.</string>

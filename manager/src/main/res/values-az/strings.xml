@@ -2,11 +2,6 @@
 <resources>
     <string name="translation_contributors">By3lish</string>
     <string name="home_adb_dialog_view_command_copy_button">Kopyala</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Shizukunu aç</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; müasir Shizuku dəstəyinə malikdir, lakin o, köhnə Şizuku tələb edir. Bu, Shizuku işləmədiyinə görə ola bilər, lütfən, Shizuku proqramında yoxlayın.&lt;p&gt;Legacy Shizuku 2019-cu ilin mart ayından etibarən köhnəlib</string>
-    <string name="dialog_requesting_legacy_title">%1$s köhnə Şizuku tələb edir</string>
-    <string name="dialog_legacy_not_support_message">Köhnə Shizuku 2019-cu ilin mart ayından ləğv edilib. Həmçinin, köhnə Shizuku daha yeni Android sistemlərində işləmir.&lt;p&gt;Lütfən, &lt;b&gt;%1$s&lt;/b&gt; tərtibatçısından yeniləməsini xahiş edin.</string>
-    <string name="dialog_legacy_not_support_title">%1$s müasir Shizukunu dəstəkləmir</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> kopyalandı.</string>
     <string name="toast_copied_to_clipboard">%s
 \nkopyalandı.</string>

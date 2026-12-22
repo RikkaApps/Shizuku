@@ -76,8 +76,6 @@
     <string name="home_terminal_title">Utilizza Shizuku nell\'app terminale</string>
     <string name="translation_contributors">Dany-coder778, xDonatello, cladiotto</string>
     <string name="action_stop">Interrompi Shizuku</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; ha il supporto al Shizuku moderno, ma sta richiedendo Shizuku legacy. Questo potrebbe essere perché Shizuku non è in esecuzione, controlla nell\'app Shizuku.&lt;p&gt;Shizuku legacy è stato deprecato a marzo 2019.</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Apri Shizuku</string>
     <string name="adb_pairing_tutorial_content_left_is_clickable">Tieni presente che la parte a sinistra dell\'opzione \"Debug wireless\" è selezionabile, toccandola si aprirà una nuova pagina. Solo la pressione dell\'interruttore a destra non è corretta.</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_language">Lingua</string>
@@ -87,7 +85,6 @@
     <string name="notification_channel_service_status">Stato di avvio del servizio</string>
     <string name="grant_dialog_button_allow_always">Consenti sempre</string>
     <string name="notification_service_starting">Il servizio Shizuku si sta avviando…</string>
-    <string name="dialog_requesting_legacy_title">%1$s sta richiedendo Shizuku legacy</string>
     <string name="permission_warning_template">Consentire a <b>%1$s</b> di %2$s\?</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> è stato copiato negli appunti.</string>
     <string name="rish_description">Con %1$s, in qualsiasi app terminale, puoi connetterti e interagire con la shell eseguita da Shizuku. &lt;p&gt;Per info sull\'utilizzo dettagliato di %1$s, tocca per visualizzare il documento.</string>
@@ -124,8 +121,6 @@
     <string name="notification_adb_pairing_failed_title">Accoppiamento non riuscito</string>
     <string name="start_with_root_failed">Impossibile avviare il servizio poiché i permessi di root non sono stati concessi o questo dispositivo non è rootato.</string>
     <string name="dialog_cannot_open_browser_title">Impossibile avviare il browser</string>
-    <string name="dialog_legacy_not_support_title">%1$s non supporta il moderno Shizuku</string>
-    <string name="dialog_legacy_not_support_message">Shizuku legacy è stato deprecato a marzo 2019. Inoltre, Shizuku legacy non funziona sui sistemi Android più recenti.&lt;p&gt;Chiedi allo sviluppatore&lt;b&gt;%1$s&lt;/b&gt; di aggiornare.</string>
     <string name="home_adb_is_limited_title">Devi fare un passo in più</string>
     <string name="home_adb_is_limited_description">Il produttore del dispositivo dispone di autorizzazioni adb limitate e le app che utilizzano Shizuku non funzioneranno correttamente.
 \n

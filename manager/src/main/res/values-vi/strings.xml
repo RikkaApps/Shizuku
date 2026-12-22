@@ -75,11 +75,6 @@
     <string name="toast_copied_to_clipboard">%s
 \nđã được sao chép vào khay nhớ tạm.</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> đã được sao chép vào khay nhớ tạm.</string>
-    <string name="dialog_legacy_not_support_title">%1$s không hỗ trợ Shizuku hiện đại</string>
-    <string name="dialog_legacy_not_support_message">Shizuku cũ không được dùng nữa kể từ tháng 3 năm 2019. Ngoài ra, Shizuku cũ không hoạt động trên các hệ thống Android mới hơn.&lt;p&gt;Vui lòng yêu cầu nhà phát triển của &lt;b&gt;%1$s&lt;/b&gt; cập nhật.</string>
-    <string name="dialog_requesting_legacy_title">%1$s đang yêu cầu Shizuku cũ</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; có hỗ trợ Shizuku hiện đại, nhưng nó yêu cầu Shizuku cũ. Điều này có thể do Shizuku đang không chạy, vui lòng kiểm tra ứng dụng Shizuku.&lt;p&gt;Shizuku cũ không được dùng nữa kể từ tháng 3 năm 2019.</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Mở Shizuku</string>
     <string name="translation_contributors">The Primal Pea, ngatngay</string>
     <string name="home_status_service_version_update">Phiên bản %2$s, %1$s&lt;br&gt;Bắt đầu lại để cập nhật lên phiên bản %3$s</string>
     <string name="home_adb_description">Đối với thiết bị không có root, bạn cần sử dụng adb để khởi động Shizuku (yêu cầu kết nối máy tính). Quá trình này cần được lặp lại mỗi khi thiết bị được khởi động lại. Vui lòng <b><a href="%1$s">đọc phần trợ giúp</a></b>.</string>

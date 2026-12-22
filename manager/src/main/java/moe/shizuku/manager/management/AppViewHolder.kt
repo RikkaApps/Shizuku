@@ -55,7 +55,7 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
         val viewModel = viewModel ?: return
         val allowed = !isGranted
         switchWidget.isChecked = allowed
-        viewModel.setAllowed(packageName, uid, allowed) {
+        viewModel.setAllowed(uid, allowed) {
             val dialog = MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.app_management_dialog_adb_is_limited_title)
                     .setMessage(context.getString(R.string.app_management_dialog_adb_is_limited_message, Helps.ADB.get()).toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE))

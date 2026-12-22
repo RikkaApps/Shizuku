@@ -128,11 +128,6 @@
     <string name="toast_copied_to_clipboard">Nakopya sa clipboard ang
 \n%s</string>
     <string name="toast_copied_to_clipboard_with_text">Nakopya ang <b>%s</b> sa clipboard.</string>
-    <string name="dialog_legacy_not_support_title">Hindi sinusuportahan ng %1$s ang makabagong Shizuku (API v11+)</string>
-    <string name="dialog_legacy_not_support_message">Inihinto na ang suporta sa makalumang Shizuku (API v10-). Hindi na rin gagana ang makalumang Shizuku sa mga mas bagong bersyon ng Android.&lt;p&gt;Mangyaring ipaalam sa may-akda ng &lt;b&gt;%1$s&lt;/b&gt; na kailangan na nitong mag-update.</string>
-    <string name="dialog_requesting_legacy_title">Humihiling ng makalumang Shizuku ang %1$s</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Buksan ang Shizuku</string>
-    <string name="dialog_requesting_legacy_message">Suportado ng &lt;b&gt;%1$s&lt;/b&gt; ang makabagong Shizuku, pero humihiling ito nang makalumang Shizuku. Pakitingnan sa Shizuku app kung tumatakbo ba nang maayos ang Shizuku dahil baka ito ay dahil nagkakaproblema ang Shizuku.&lt;p&gt;Hindi na suportado ang makalumang Shizuku simula Marso 2019.</string>
     <string name="settings_start_on_boot_summary">Awtomatikong simulan ang Shizuku pagkatapos mag-reboot, gamit ang root, o walang root sa pamamagitan ng wireless debugging (Android 13 o mas bago, kailangan ng Wi-Fi)</string>
     <string name="settings_start_on_boot_summary_no_root">Awtomatikong simulan ang Shizuku pagkatapos mag-reboot sa pamamagitan ng wireless debugging (Android 13 o mas bago, kailangan ng Wi-Fi)</string>
     <string name="settings_start_on_boot_needs_wireless">Kung walang root, simulan ang Shizuku nang isang beses sa pamamagitan ng wireless debugging (Android 13 o mas bago) para makapagsimula ito nang mag-isa sa pag-boot.</string>
