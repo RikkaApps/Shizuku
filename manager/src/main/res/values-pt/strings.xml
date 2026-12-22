@@ -3,11 +3,6 @@
     <string name="terminal_tutorial_1_description">Se houver arquivos com o mesmo nome na pasta selecionada, eles serão excluídos.
 \n
 \nA função de exportação usa SAF (Storage Access Framework). É relatado que o MIUI quebra as funções do SAF. Se você estiver usando o MIUI, talvez seja necessário extrair o arquivo do Shizuku em apk para download no Github.</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Abrir Shizuku</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; tem suporte moderno para Shizuku, mas está solicitando Shizuku legado. Isso pode acontecer porque o Shizuku não está em execução. Verifique no aplicativo Shizuku.&lt;p&gt;O uso do Shizuku legado foi suspenso desde março de 2019.</string>
-    <string name="dialog_requesting_legacy_title">%1$s está solicitando Shizuku</string>
-    <string name="dialog_legacy_not_support_message">O Shizuku legado está obsoleto desde março de 2019. Além disso, o Shizuku legado não funciona em sistemas Android mais recentes.&lt;p&gt;Peça ao desenvolvedor de &lt;b&gt;%1$s&lt;/b&gt; para atualizar.</string>
-    <string name="dialog_legacy_not_support_title">%1$s não é compatível com Shizuku</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> foi copiado para a área de transferência.</string>
     <string name="toast_copied_to_clipboard">%s
 \nfoi copiado para a área de transferência.</string>
@@ -39,8 +34,7 @@
     <string name="about_view_source_code">Veja o código-fonte em %s</string>
     <string name="action_about">Sobre</string>
     <string name="settings_use_system_color">Use o tema do sistema</string>
-    <string name="settings_start_on_boot_summary">Para dispositivos com root, o Shizuku pode iniciar automaticamente na inicialização</string>
-    <string name="settings_start_on_boot">Iniciar na inicialização (root)</string>
+    <string name="settings_start_on_boot">Iniciar na inicialização</string>
     <string name="settings_translation_summary">Ajude-nos a traduzir %s para o seu idioma</string>
     <string name="settings_translation">Participe da tradução</string>
     <string name="settings_translation_contributors">Colaboradores de tradução</string>
@@ -135,4 +129,21 @@
     <string name="home_adb_is_limited_title">Você precisa dar um passo extra</string>
     <string name="home_app_management_empty">Os aplicativos que solicitaram ou declararem Shizuku serão exibidos aqui.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Por favor, tente desabilitar e habilitar \"Depuração sem fio\" se continuar procurando.</string>
+    <string name="settings_start_on_boot_summary">Iniciar o Shizuku automaticamente após reiniciar, com root, ou sem root através da depuração sem fios (Android 13 ou posterior, requer Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Iniciar o Shizuku automaticamente após reiniciar através da depuração sem fios (Android 13 ou posterior, requer Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sem root, inicie o Shizuku uma vez através da depuração sem fios (Android 13 ou posterior) para que possa iniciar-se sozinho no arranque.</string>
+    <string name="notification_channel_boot_start">Iniciar no arranque</string>
+    <string name="notification_boot_start_title">A iniciar o Shizuku</string>
+    <string name="notification_boot_start_working">A iniciar através da depuração sem fios</string>
+    <string name="notification_boot_start_failed_title">Não foi possível iniciar o Shizuku no arranque</string>
+    <string name="notification_boot_start_failed_wifi">Nenhuma rede Wi-Fi estava disponível. Inicie o Shizuku a partir da aplicação depois de se ligar.</string>
+    <string name="notification_boot_start_failed_permission">O Shizuku não tem permissão para ativar a depuração sem fios. Inicie-o uma vez através da depuração sem fios a partir da aplicação.</string>
+    <string name="notification_boot_start_failed_key">A depuração sem fios não aceitou a chave do Shizuku. Sincronize novamente a partir da aplicação.</string>
+    <string name="notification_boot_start_failed_no_port">A depuração sem fios não foi ativada. Verifique se as Opções de programador estão ativadas.</string>
+    <string name="notification_boot_start_failed_no_binder">O servidor foi iniciado, mas não respondeu.</string>
+    <string name="notification_adb_pairing_stopped_title">Sincronização parada</string>
+    <string name="notification_adb_pairing_stopped_text">Não foi introduzido nenhum código de sincronização em 10 minutos. Toque em Tentar novamente para procurar outra vez.</string>
+    <string name="terminal_export_done">Ficheiros exportados</string>
+    <string name="terminal_export_failed">Não foi possível exportar os ficheiros</string>
+    <string name="home_status_service_unverified">O Shizuku não conseguiu confirmar que este é o serviço que iniciou. Se não o iniciou, pare-o e volte a iniciá-lo a partir daqui.</string>
 </resources>

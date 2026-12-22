@@ -4,7 +4,6 @@
     <string name="toast_copied_to_clipboard">%s
 \nはクリップボードにコピーされました。</string>
     <string name="toast_copied_to_clipboard_with_text">&lt;b&gt;%s&lt;/b&gt; はクリップボードにコピーされました。</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Shizukuを開く</string>
     <string name="home_status_service_is_running">%1$s は実行中</string>
     <string name="home_adb_dialog_view_command_copy_button">コピー</string>
     <string name="home_adb_title">コンピュータに接続して開始する</string>
@@ -14,8 +13,6 @@
     <plurals name="home_app_management_authorized_apps_count">
         <item quantity="other">承認された %d 個のアプリケーション</item>
     </plurals>
-    <string name="dialog_requesting_legacy_title">%1$s は古いバージョンのShizukuを要求しています</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt;は最新のShizukuをサポートしていますが、古いバージョンのShizukuを要求しています。これは、Shizukuが実行されていない可能性があります。Shizukuアプリで確認してください。&lt;p&gt;古いバージョンのShizukuは2019年3月から非推奨となっています。</string>
     <string name="terminal_tutorial_3_description">ヒント: %1$s に実行権限を与え、それを %2$s に追加すると、%1$s を直接使用できるようになります。</string>
     <string name="terminal_tutorial_3">最後に、ファイルをターミナルアプリがアクセスできる場所に移動させると、%1$sを使ってShizukuでコマンドを実行できるようになります。</string>
     <string name="terminal_tutorial_2_description">例えば、%1$sでShizukuを使いたい場合は、%2$sを%3$sに置き換えてください（%4$sは%1$sのパッケージ名です）。</string>
@@ -64,8 +61,6 @@
     <string name="dialog_adb_discovery_message">「開発者向けオプション」で「ワイヤレスデバッグ」を有効にしてください。ネットワークが変更されると、「ワイヤレスデバッグ」は自動的に無効になります。
 \n
 \n注意:「開発者向けオプション」や「USBデバッグ」を無効にしないでください。無効にすると、Shizukuが停止してしまいます。</string>
-    <string name="dialog_legacy_not_support_title">%1$s は最新の Shizuku をサポートしていません</string>
-    <string name="dialog_legacy_not_support_message">古いバージョンのShizukuは2019年3月より非推奨となりました。また、古いバージョンのShizukuは新しいAndroidシステムでは動作しません。&lt;p&gt;&lt;b&gt;%1$s&lt;/b&gt;の開発者にアップデートを依頼してください。</string>
     <string name="home_status_service_not_running">%1$s は停止中</string>
     <string name="home_status_service_version_update">バージョン %2$s, %1$s&lt;br&gt;バージョン %3$s にアップデートするには、再度起動してください</string>
     <string name="translation_contributors">IMES-mitutti</string>
@@ -84,8 +79,7 @@
     <string name="settings_translation_contributors">翻訳協力者</string>
     <string name="settings_translation">翻訳作業に参加</string>
     <string name="settings_translation_summary">%sをあなたの言語に翻訳するのを手伝ってください</string>
-    <string name="settings_start_on_boot">起動時にスタート（要root)</string>
-    <string name="settings_start_on_boot_summary">root化された端末では、起動時に自動的にShizukuを起動できます</string>
+    <string name="settings_start_on_boot">起動時にスタート</string>
     <string name="action_about">このアプリについて</string>
     <string name="dialog_stop_message">Shizukuのサービスを停止します。</string>
     <string name="notification_channel_service_status">サービス開始状況</string>
@@ -133,4 +127,21 @@
 \n
 \n操作を有効にするために､ Shizukuを再起動する必要がある場合があります。</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">検索され続ける場合は、「ワイヤレスデバッグ」の無効化と有効化をしてみてください。</string>
+    <string name="settings_start_on_boot_summary">再起動後に Shizuku を自動的に開始します。root を使うか、root なしでワイヤレス デバッグを使います (Android 13 以降、Wi-Fi が必要)</string>
+    <string name="settings_start_on_boot_summary_no_root">再起動後にワイヤレス デバッグで Shizuku を自動的に開始します (Android 13 以降、Wi-Fi が必要)</string>
+    <string name="settings_start_on_boot_needs_wireless">root がない場合は、一度ワイヤレス デバッグで Shizuku を開始してください (Android 13 以降)。起動時に自動で開始できるようになります。</string>
+    <string name="notification_channel_boot_start">起動時に開始</string>
+    <string name="notification_boot_start_title">Shizuku を開始しています</string>
+    <string name="notification_boot_start_working">ワイヤレス デバッグで開始しています</string>
+    <string name="notification_boot_start_failed_title">起動時に Shizuku を開始できませんでした</string>
+    <string name="notification_boot_start_failed_wifi">使用できる Wi-Fi ネットワークがありませんでした。接続後にアプリから Shizuku を開始してください。</string>
+    <string name="notification_boot_start_failed_permission">Shizuku にはワイヤレス デバッグを ON にする権限がありません。アプリから一度ワイヤレス デバッグで開始してください。</string>
+    <string name="notification_boot_start_failed_key">ワイヤレス デバッグが Shizuku のキーを受け入れませんでした。アプリからもう一度ペア設定してください。</string>
+    <string name="notification_boot_start_failed_no_port">ワイヤレス デバッグが開始されませんでした。開発者向けオプションが ON になっているか確認してください。</string>
+    <string name="notification_boot_start_failed_no_binder">サーバーは開始されましたが、応答がありませんでした。</string>
+    <string name="notification_adb_pairing_stopped_title">ペア設定を停止しました</string>
+    <string name="notification_adb_pairing_stopped_text">10 分以内にペア設定コードが入力されませんでした。[再試行] をタップすると再度検索します。</string>
+    <string name="terminal_export_done">ファイルをエクスポートしました</string>
+    <string name="terminal_export_failed">ファイルをエクスポートできませんでした</string>
+    <string name="home_status_service_unverified">これが Shizuku の開始したサービスであることを確認できませんでした。自分で開始した覚えがない場合は、停止してここからもう一度開始してください。</string>
 </resources>

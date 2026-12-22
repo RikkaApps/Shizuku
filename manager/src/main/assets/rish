@@ -7,13 +7,31 @@ if [ ! -f "$DEX" ]; then
   exit 1
 fi
 
-if [ $(getprop ro.build.version.sdk) -ge 34 ]; then
-  if [ -w $DEX ]; then
+# In shared storage, any app with storage access could replace the dex, and the next rish would
+# run its code with this terminal's Shizuku access. Android 14 refuses writable dex files;
+# older versions do not, so it is checked here on every version.
+DEX_REAL=$(realpath "$DEX" 2>/dev/null || readlink -f "$DEX" 2>/dev/null)
+# Unknown is not safe: without the real path, shared storage cannot be ruled out.
+if [ -z "$DEX_REAL" ]; then
+  echo "Cannot resolve the real path of $DEX."
+  exit 1
+fi
+case "$DEX_REAL" in
+  /storage/*|/sdcard/*|/mnt/*|/data/media/*)
+    echo "$DEX is in shared storage, where other apps can replace it."
+    echo "Copy rish and rish_shizuku.dex to the terminal app's private directory (/data/data/<package>) and run it from there."
+    exit 1
+    ;;
+esac
+
+SDK=$(getprop ro.build.version.sdk)
+if [ "${SDK:-0}" -ge 34 ] 2>/dev/null; then
+  if [ -w "$DEX_REAL" ]; then
     echo "On Android 14+, app_process cannot load writable dex."
     echo "Attempting to remove the write permission..."
-    chmod 400 $DEX
+    chmod 400 "$DEX_REAL"
   fi
-  if [ -w $DEX ]; then
+  if [ -w "$DEX_REAL" ]; then
     echo "Cannot remove the write permission of $DEX."
     echo "You can copy to file to terminal app's private directory (/data/data/<package>, so that remove write permission is possible"
     exit 1
@@ -22,4 +40,4 @@ fi
 
 # Replace "PKG" with the application id of your terminal app
 [ -z "$RISH_APPLICATION_ID" ] && export RISH_APPLICATION_ID="PKG"
-/system/bin/app_process -Djava.class.path="$DEX" /system/bin --nice-name=rish rikka.shizuku.shell.ShizukuShellLoader "$@"
+/system/bin/app_process -Djava.class.path="$DEX_REAL" /system/bin --nice-name=rish rikka.shizuku.shell.ShizukuShellLoader "$@"

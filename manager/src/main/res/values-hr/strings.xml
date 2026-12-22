@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Pokreni pri pokretanju sustava</string>
+    <string name="settings_start_on_boot_summary">Automatski pokreni Shizuku nakon ponovnog pokretanja, s rootom ili bez roota putem bežičnog otklanjanja pogrešaka (Android 13 ili noviji, potreban Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automatski pokreni Shizuku nakon ponovnog pokretanja putem bežičnog otklanjanja pogrešaka (Android 13 ili noviji, potreban Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez roota jednom pokrenite Shizuku putem bežičnog otklanjanja pogrešaka (Android 13 ili noviji) kako bi se mogao sam pokretati pri pokretanju sustava.</string>
+    <string name="notification_channel_boot_start">Pokreni pri pokretanju sustava</string>
+    <string name="notification_boot_start_title">Pokretanje Shizukua</string>
+    <string name="notification_boot_start_working">Pokretanje putem bežičnog otklanjanja pogrešaka</string>
+    <string name="notification_boot_start_failed_title">Shizuku se nije mogao pokrenuti pri pokretanju sustava</string>
+    <string name="notification_boot_start_failed_wifi">Nije bila dostupna nijedna Wi-Fi mreža. Pokrenite Shizuku iz aplikacije nakon povezivanja.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nema dopuštenje za uključivanje bežičnog otklanjanja pogrešaka. Pokrenite ga jednom putem bežičnog otklanjanja pogrešaka iz aplikacije.</string>
+    <string name="notification_boot_start_failed_key">Bežično otklanjanje pogrešaka nije prihvatilo Shizukuov ključ. Ponovno uparite iz aplikacije.</string>
+    <string name="notification_boot_start_failed_no_port">Bežično otklanjanje pogrešaka nije se pokrenulo. Provjerite jesu li uključene opcije za razvojne programere.</string>
+    <string name="notification_boot_start_failed_no_binder">Poslužitelj je pokrenut, ali nije odgovorio.</string>
+    <string name="notification_adb_pairing_stopped_title">Uparivanje zaustavljeno</string>
+    <string name="notification_adb_pairing_stopped_text">Kod za uparivanje nije unesen unutar 10 minuta. Dodirnite Pokušaj ponovno za novo traženje.</string>
+    <string name="terminal_export_done">Datoteke izvezene</string>
+    <string name="terminal_export_failed">Datoteke nije bilo moguće izvesti</string>
+    <string name="home_status_service_unverified">Shizuku nije mogao potvrditi da je ovo usluga koju je pokrenuo. Ako je niste sami pokrenuli, zaustavite je i ponovno pokrenite odavde.</string>
+</resources>

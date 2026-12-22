@@ -52,18 +52,15 @@
     <string name="settings_user_interface">화면</string>
     <string name="permission_label">Shizuku에 접근</string>
     <string name="notification_service_start_no_root">루트 권한을 요청하지 못했습니다.</string>
-    <string name="settings_start_on_boot">부팅 시 시작 (루팅)</string>
-    <string name="settings_start_on_boot_summary">루팅된 기기의 경우, Shizuku는 부팅 시 자동으로 시작할 수 있습니다</string>
+    <string name="settings_start_on_boot">부팅 시 시작</string>
     <string name="settings_translation_summary">%s를 당신의 언어로 번역할 수 있도록 도와주세요</string>
     <string name="start_with_root_failed">루트 권한이 부여되지 않았거나 이 기기가 루팅되지 않아서 서비스를 시작할 수 없습니다.</string>
     <string name="dialog_cannot_open_browser_title">브라우저를 실행할 수 없음</string>
     <string name="toast_copied_to_clipboard">%s
 \n클립보드로 복사됨.</string>
     <string name="toast_copied_to_clipboard_with_text">&lt;b&gt;%s&lt;/b&gt;가 클립보드로 복사되었습니다.</string>
-    <string name="dialog_requesting_legacy_title">%1$s가 구형 Shizuku를 요청하고 있음</string>
     <string name="settings_black_night_theme">검은 테마</string>
     <string name="starter">실행기</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Shizuku 열기</string>
     <string name="home_status_service_is_running">%1$s가 실행 중입니다</string>
     <string name="home_adb_title">컴퓨터에 연결하여 시작</string>
     <string name="dialog_adb_discovery_message">\"개발자 옵션\"에서 \"무선 디버깅\"을 사용으로 설정하세요. \"무선 디버깅\"은 네트워크가 변경될 때 자동으로 사용 안 함으로 변경됩니다.
@@ -79,9 +76,6 @@
     <string name="home_status_service_version_update">%1$s, 버전 %2$s&lt;br&gt;다시 시작하여 버전 %3$s로 업데이트</string>
     <string name="app_management_dialog_adb_is_limited_title">ADB의 권한이 제한됨</string>
     <string name="app_management_dialog_adb_is_limited_message">기기 제조사에서 ADB의 권한을 제한하고 있을 가능성이 높습니다.&lt;p&gt;&lt;b&gt;&lt;a href=\"%1$s\"&gt;이 문서&lt;/a&gt;&lt;/b&gt;에 시스템에 대한 해결 방안이 있을 수 있습니다.</string>
-    <string name="dialog_legacy_not_support_title">%1$s는 최신 Shizuku를 지원하지 않음</string>
-    <string name="dialog_legacy_not_support_message">구형 Shizuku는 2019년 3월에 지원이 중단되었습니다. 또한, 구형 Shizuku는 새로운 안드로이드 시스템에서 동작하지 않습니다.&lt;p&gt;&lt;b&gt;%1$s&lt;/b&gt; 개발자에게 업데이트를 문의하세요.</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt;가 최신 Shizuku를 지원하지만, 구형 Shizuku를 요청하고 있습니다. Shizuku가 실행 중이지 않아서 발생할 수 있으니 Shizuku 앱에서 확인하세요.&lt;p&gt;구형 Shizuku는 2019년 3월 부터 지원이 중단되었습니다.</string>
     <string name="grant_dialog_button_allow_always">항상 허용</string>
     <string name="grant_dialog_button_deny">거부</string>
     <string name="permission_warning_template"><b>%1$s</b>을(를) %2$s에 허용하시겠습니까\?</string>
@@ -133,4 +127,21 @@
     <string name="home_adb_is_limited_title">추가 단계를 진행해야 합니다</string>
     <string name="home_app_management_empty">Shizuku에 요청 또는 선언한 앱들이 여기에 표시됩니다.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">\"무선 디버깅\"이 검색중으로 유지된다면 비활성화했다가 다시 활성화해 보세요.</string>
+    <string name="settings_start_on_boot_summary">재부팅 후 Shizuku를 자동으로 시작합니다. 루트를 사용하거나, 루트 없이 무선 디버깅을 통해 시작합니다 (Android 13 이상, Wi-Fi 필요)</string>
+    <string name="settings_start_on_boot_summary_no_root">재부팅 후 무선 디버깅을 통해 Shizuku를 자동으로 시작합니다 (Android 13 이상, Wi-Fi 필요)</string>
+    <string name="settings_start_on_boot_needs_wireless">루트가 없다면 무선 디버깅을 통해 Shizuku를 한 번 시작하세요 (Android 13 이상). 그러면 부팅 시 스스로 시작할 수 있습니다.</string>
+    <string name="notification_channel_boot_start">부팅 시 시작</string>
+    <string name="notification_boot_start_title">Shizuku 시작 중</string>
+    <string name="notification_boot_start_working">무선 디버깅을 통해 시작 중</string>
+    <string name="notification_boot_start_failed_title">부팅 시 Shizuku를 시작하지 못했습니다</string>
+    <string name="notification_boot_start_failed_wifi">사용 가능한 Wi-Fi 네트워크가 없었습니다. 연결된 후 앱에서 Shizuku를 시작하세요.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku에 무선 디버깅을 켤 권한이 없습니다. 앱에서 무선 디버깅을 통해 한 번 시작하세요.</string>
+    <string name="notification_boot_start_failed_key">무선 디버깅이 Shizuku의 키를 받아들이지 않았습니다. 앱에서 다시 페어링하세요.</string>
+    <string name="notification_boot_start_failed_no_port">무선 디버깅이 시작되지 않았습니다. 개발자 옵션이 켜져 있는지 확인하세요.</string>
+    <string name="notification_boot_start_failed_no_binder">서버가 시작되었지만 응답하지 않았습니다.</string>
+    <string name="notification_adb_pairing_stopped_title">페어링이 중지됨</string>
+    <string name="notification_adb_pairing_stopped_text">10분 안에 페어링 코드가 입력되지 않았습니다. 다시 검색하려면 재시도를 탭하세요.</string>
+    <string name="terminal_export_done">파일을 내보냈습니다</string>
+    <string name="terminal_export_failed">파일을 내보낼 수 없습니다</string>
+    <string name="home_status_service_unverified">Shizuku가 시작한 서비스인지 확인할 수 없습니다. 직접 시작하지 않았다면 중지한 후 여기에서 다시 시작하세요.</string>
 </resources>

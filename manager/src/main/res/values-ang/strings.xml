@@ -5,4 +5,22 @@
         <item quantity="other"></item>
     </plurals>
     <string name="notification_service_start_failed">Webmaster araçlan</string>
+    <string name="settings_start_on_boot">Onginnan æt onginne</string>
+    <string name="settings_start_on_boot_summary">Onginn Shizuku self æfter edstealle, mid root, oþþe būtan root þurh wīrlēase dēbugunge (Android 13 oþþe æfter, Wi-Fi nēodlic)</string>
+    <string name="settings_start_on_boot_summary_no_root">Onginn Shizuku self æfter edstealle þurh wīrlēase dēbugunge (Android 13 oþþe æfter, Wi-Fi nēodlic)</string>
+    <string name="settings_start_on_boot_needs_wireless">Būtan root, onginn Shizuku ǣne þurh wīrlēase dēbugunge (Android 13 oþþe æfter) þæt hit mæge hit self onginnan æt onginne.</string>
+    <string name="notification_channel_boot_start">Onginnan æt onginne</string>
+    <string name="notification_boot_start_title">Shizuku onginþ</string>
+    <string name="notification_boot_start_working">Onginþ þurh wīrlēase dēbugunge</string>
+    <string name="notification_boot_start_failed_title">Shizuku ne mihte onginnan æt onginne</string>
+    <string name="notification_boot_start_failed_wifi">Nān Wi-Fi nett wæs gearu. Onginn Shizuku of þǣm cræfte siþþan þū geþēod bist.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nis ālȳfed wīrlēase dēbugunge tō onginnenne. Onginn hit ǣne þurh wīrlēase dēbugunge of þǣm cræfte.</string>
+    <string name="notification_boot_start_failed_key">Wīrlēas dēbugung ne underfēng Shizukues cǣge. Gesamna eft of þǣm cræfte.</string>
+    <string name="notification_boot_start_failed_no_port">Wīrlēas dēbugung ne cōm ūp. Sceawa þæt Developer options sindon on.</string>
+    <string name="notification_boot_start_failed_no_binder">Se þegn wæs onginnen ac ne andswarode.</string>
+    <string name="notification_adb_pairing_stopped_title">Gesamnung ālǣten</string>
+    <string name="notification_adb_pairing_stopped_text">Nān gesamnungtācn wæs ingeset binnan 10 minutum. Hrīn Retry tō sēcenne eft.</string>
+    <string name="terminal_export_done">Ymelu ūtgesend</string>
+    <string name="terminal_export_failed">Ne mihte þā ymelu ūtsendan</string>
+    <string name="home_status_service_unverified">Shizuku ne mihte āsēðan þæt þis is sēo þegnung þe hit ongann. Gif þū hīe self ne ongunne, stoppa hīe and onginn hīe eft heonan.</string>
 </resources>

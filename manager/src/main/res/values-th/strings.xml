@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dialog_requesting_legacy_title">%1$s กำลังขอร้อง Shizuku รุ่นเก่า</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">เปิด Shizuku</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; รองรับ Shizuku รุ่นใหม่ แต่กำลังขอร้อง Shizuku รุ่นเก่า นี่อาจเป็นเพราะ Shizuku ไม่ทำงาน โปรดตรวจสอบในแอป Shizuku &lt;p&gt;Shizuku รุ่นเก่าได้ถูกเลิกใช้ไปแล้วตั้งแต่เดือนมีนาคมปี 2019</string>
-    <string name="dialog_legacy_not_support_message">Shizuku รุ่นเก่าได้ถูกเลิกใช้ไปแล้วตั้งแต่เดือนมีนาคม 2019 นอกจากนี้ Shizuku รุ่นเก่ายังใช้งานไม่ได้กับระบบ Android ที่ใหม่กว่า &lt;p&gt;โปรดติดต่อผู้พัฒนาของ &lt;b&gt;%1$s&lt;/b&gt; เพื่ออัปเดตเป็นเวอร์ชันใหม่</string>
-    <string name="dialog_legacy_not_support_title">%1$s ไม่รองรับ Shizuku รุ่นใหม่</string>
     <string name="toast_copied_to_clipboard">%s
 \nได้ถูกคัดลอกไปยังคลิปบอร์ด</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> ได้ถูกคัดลอกไปยังคลิปบอร์ด</string>
@@ -36,8 +31,7 @@
     <string name="about_view_source_code">ดูซอร์สโค้ดใน %s</string>
     <string name="action_about">เกี่ยวกับ</string>
     <string name="settings_use_system_color">ใช้สีของธีมระบบ</string>
-    <string name="settings_start_on_boot_summary">สำหรับอุปกรณ์ที่รูทแล้ว Shizuku จะสามารถเริ่มได้โดยอัตโนมัติเมื่อเปิดเครื่อง</string>
-    <string name="settings_start_on_boot">เริ่มเมื่อเปิดเครื่อง (รูท)</string>
+    <string name="settings_start_on_boot">เริ่มเมื่อเปิดเครื่อง</string>
     <string name="settings_translation_summary">ช่วยเราแปล %s เป็นภาษาของคุณ</string>
     <string name="settings_translation">มีส่วนร่วมในการแปล</string>
     <string name="settings_translation_contributors">ผู้มีส่วนร่วมในการแปลภาษา</string>
@@ -133,4 +127,21 @@
     <string name="home_adb_is_limited_title">คุณต้องทำขั้นตอนเพิ่มเติม</string>
     <string name="home_app_management_empty">แอปที่ขอร้องหรือขอใช้ Shizuku จะแสดงที่นี่</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">โปรดลองปิดและเปิดใช้งาน \"การแก้ไขข้อบกพร่องผ่าน Wi-Fi\" ใหม่ หากระบบยังคงค้นหาอยู่</string>
+    <string name="settings_start_on_boot_summary">เริ่ม Shizuku อัตโนมัติหลังรีบูต โดยใช้รูท หรือไม่ใช้รูทผ่านการแก้ไขข้อบกพร่องแบบไร้สาย (Android 13 ขึ้นไป ต้องใช้ Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">เริ่ม Shizuku อัตโนมัติหลังรีบูตผ่านการแก้ไขข้อบกพร่องแบบไร้สาย (Android 13 ขึ้นไป ต้องใช้ Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">หากไม่มีรูท ให้เริ่ม Shizuku หนึ่งครั้งผ่านการแก้ไขข้อบกพร่องแบบไร้สาย (Android 13 ขึ้นไป) เพื่อให้เริ่มเองได้เมื่อบูต</string>
+    <string name="notification_channel_boot_start">เริ่มเมื่อบูต</string>
+    <string name="notification_boot_start_title">กำลังเริ่ม Shizuku</string>
+    <string name="notification_boot_start_working">กำลังเริ่มผ่านการแก้ไขข้อบกพร่องแบบไร้สาย</string>
+    <string name="notification_boot_start_failed_title">Shizuku เริ่มเมื่อบูตไม่สำเร็จ</string>
+    <string name="notification_boot_start_failed_wifi">ไม่มีเครือข่าย Wi-Fi ให้ใช้ เริ่ม Shizuku จากแอปเมื่อเชื่อมต่อแล้ว</string>
+    <string name="notification_boot_start_failed_permission">Shizuku ไม่ได้รับอนุญาตให้เปิดการแก้ไขข้อบกพร่องแบบไร้สาย เริ่มหนึ่งครั้งผ่านการแก้ไขข้อบกพร่องแบบไร้สายจากแอป</string>
+    <string name="notification_boot_start_failed_key">การแก้ไขข้อบกพร่องแบบไร้สายไม่ยอมรับคีย์ของ Shizuku จับคู่ใหม่จากแอป</string>
+    <string name="notification_boot_start_failed_no_port">การแก้ไขข้อบกพร่องแบบไร้สายไม่ทำงาน ตรวจสอบว่าเปิดตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์อยู่</string>
+    <string name="notification_boot_start_failed_no_binder">เริ่มเซิร์ฟเวอร์แล้วแต่ไม่ตอบสนอง</string>
+    <string name="notification_adb_pairing_stopped_title">หยุดการจับคู่แล้ว</string>
+    <string name="notification_adb_pairing_stopped_text">ไม่มีการป้อนรหัสจับคู่ภายใน 10 นาที แตะลองอีกครั้งเพื่อค้นหาอีกครั้ง</string>
+    <string name="terminal_export_done">ส่งออกไฟล์แล้ว</string>
+    <string name="terminal_export_failed">ส่งออกไฟล์ไม่ได้</string>
+    <string name="home_status_service_unverified">Shizuku ไม่สามารถยืนยันได้ว่านี่คือบริการที่ตนเริ่มไว้ หากคุณไม่ได้เริ่มเอง ให้หยุดแล้วเริ่มใหม่จากที่นี่</string>
 </resources>

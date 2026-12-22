@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dialog_legacy_not_support_title">%1$s-ը չի ընդունում այժմյան Shizuku-ն</string>
     <string name="toast_copied_to_clipboard_with_text">&lt;b&gt;%s&lt;/b&gt;-ն պատճենվել է կցատարում։</string>
     <string name="toast_copied_to_clipboard">%s-ն
 \nպատճենվել է կցատարում։</string>
@@ -19,8 +18,7 @@
     <string name="dialog_stop_message">Shizuku-ի ծառայությունը կանջատվի։</string>
     <string name="about_view_source_code">Տեսնել կոդի աղբյուրը %s-ում</string>
     <string name="action_about">Ծրագրի մասին</string>
-    <string name="settings_start_on_boot_summary">Root թույլտվություն ունեցող սարքերում Shizuku-ն ավտոմատացված ձևով կարող է միանալ սարքի հետ</string>
-    <string name="settings_start_on_boot">Միանալ սարքի հետ (root-ով)</string>
+    <string name="settings_start_on_boot">Միանալ սարքի հետ</string>
     <string name="settings_translation_summary">Օգնեք մեզ թարգմանել %s-ը Ձեր լեզվով</string>
     <string name="settings_translation">Մասնակցել թարգմանության մեջ</string>
     <string name="settings_translation_contributors">Թարգմանության աջակցողներ</string>
@@ -80,11 +78,24 @@
     <string name="home_status_service_not_running">%1$s-ը միացված չէ</string>
     <string name="home_status_service_is_running">%1$s-ը միացված է</string>
     <string name="translation_contributors">Tigran Khachatryan</string>
-    <string name="dialog_requesting_legacy_title">%1$s-ն առաջարկում է օգտվել հին Shizuku-ից</string>
-    <string name="dialog_legacy_not_support_message">Հին Shizuku-ն համարվում է հնացած 2019-ի մարտից։ Հին Shizuku-ն չի աշխատում նոր Android-ի փոփոխակներում։&lt;p&gt;Դիմեք &lt;b&gt;%1$s&lt;/b&gt;-ի ծրագրավորողին և ասեք, որ ծրագիրը թարմացնի։</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Բացել Shizuku-ն</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt;-ն օժտված է նոր Shizuku-ից օգտվելու հատկությունից, բայց այն փորձում է օգտվել հին Shizuku-ից։ Հնարավոր է, որ Shizuku-ն միացված չէ, ստուգեք Shizuku ծրագիրը։&lt;p&gt;Հին Shizuku-ն համարվում է հնացած 2019-ի մարտից։</string>
     <string name="grant_dialog_button_deny">Մերժել</string>
     <string name="grant_dialog_button_allow_always">Միշտ թույլատրել</string>
     <string name="permission_warning_template">Թույլատրե՞լ <b>%1$s</b> հավելվածին %2$s:</string>
+    <string name="settings_start_on_boot_summary">Ավտոմատ գործարկել Shizuku-ն վերագործարկումից հետո՝ root-ով, կամ առանց root-ի անլար վրիպազերծման միջոցով (Android 13 կամ ավելի նոր, անհրաժեշտ է Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Ավտոմատ գործարկել Shizuku-ն վերագործարկումից հետո անլար վրիպազերծման միջոցով (Android 13 կամ ավելի նոր, անհրաժեշտ է Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Առանց root-ի մեկ անգամ գործարկեք Shizuku-ն անլար վրիպազերծման միջոցով (Android 13 կամ ավելի նոր), որպեսզի այն կարողանա ինքնուրույն գործարկվել միացման ժամանակ։</string>
+    <string name="notification_channel_boot_start">Գործարկել միացման ժամանակ</string>
+    <string name="notification_boot_start_title">Shizuku-ն գործարկվում է</string>
+    <string name="notification_boot_start_working">Գործարկվում է անլար վրիպազերծման միջոցով</string>
+    <string name="notification_boot_start_failed_title">Shizuku-ն չկարողացավ գործարկվել միացման ժամանակ</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi ցանց հասանելի չէր։ Միանալուց հետո գործարկեք Shizuku-ն հավելվածից։</string>
+    <string name="notification_boot_start_failed_permission">Shizuku-ին թույլատրված չէ միացնել անլար վրիպազերծումը։ Մեկ անգամ գործարկեք այն անլար վրիպազերծման միջոցով հավելվածից։</string>
+    <string name="notification_boot_start_failed_key">Անլար վրիպազերծումը չընդունեց Shizuku-ի բանալին։ Կրկին զուգակցեք հավելվածից։</string>
+    <string name="notification_boot_start_failed_no_port">Անլար վրիպազերծումը չմիացավ։ Ստուգեք, որ մշակողի ընտրանքները միացված են։</string>
+    <string name="notification_boot_start_failed_no_binder">Սերվերը գործարկվեց, բայց չպատասխանեց։</string>
+    <string name="notification_adb_pairing_stopped_title">Զուգակցումը դադարեցվեց</string>
+    <string name="notification_adb_pairing_stopped_text">10 րոպեի ընթացքում զուգակցման կոդ չմուտքագրվեց։ Կրկին որոնելու համար հպեք Կրկնել։</string>
+    <string name="terminal_export_done">Ֆայլերն արտահանվեցին</string>
+    <string name="terminal_export_failed">Չհաջողվեց արտահանել ֆայլերը</string>
+    <string name="home_status_service_unverified">Shizuku-ն չկարողացավ հաստատել, որ սա իր գործարկած ծառայությունն է։ Եթե դուք չեք գործարկել այն, կանգնեցրեք և նորից գործարկեք այստեղից։</string>
 </resources>

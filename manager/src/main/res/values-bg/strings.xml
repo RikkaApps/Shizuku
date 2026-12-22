@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Стартиране при зареждане</string>
+    <string name="settings_start_on_boot_summary">Автоматично стартиране на Shizuku след рестарт, с root или без root чрез безжично отстраняване на грешки (Android 13 или по-нова версия, нужен е Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Автоматично стартиране на Shizuku след рестарт чрез безжично отстраняване на грешки (Android 13 или по-нова версия, нужен е Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Без root стартирайте Shizuku веднъж чрез безжично отстраняване на грешки (Android 13 или по-нова версия), за да може да се стартира сам при зареждане.</string>
+    <string name="notification_channel_boot_start">Стартиране при зареждане</string>
+    <string name="notification_boot_start_title">Shizuku се стартира</string>
+    <string name="notification_boot_start_working">Стартиране чрез безжично отстраняване на грешки</string>
+    <string name="notification_boot_start_failed_title">Shizuku не успя да се стартира при зареждане</string>
+    <string name="notification_boot_start_failed_wifi">Нямаше налична Wi-Fi мрежа. Стартирайте Shizuku от приложението, след като се свържете.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku няма разрешение да включва безжичното отстраняване на грешки. Стартирайте го веднъж чрез безжично отстраняване на грешки от приложението.</string>
+    <string name="notification_boot_start_failed_key">Безжичното отстраняване на грешки не прие ключа на Shizuku. Сдвоете отново от приложението.</string>
+    <string name="notification_boot_start_failed_no_port">Безжичното отстраняване на грешки не се включи. Проверете дали опциите за програмисти са включени.</string>
+    <string name="notification_boot_start_failed_no_binder">Сървърът беше стартиран, но не отговори.</string>
+    <string name="notification_adb_pairing_stopped_title">Сдвояването е спряно</string>
+    <string name="notification_adb_pairing_stopped_text">Не беше въведен код за сдвояване в рамките на 10 минути. Докоснете „Опитай отново“, за да търсите отново.</string>
+    <string name="terminal_export_done">Файловете са експортирани</string>
+    <string name="terminal_export_failed">Файловете не можаха да бъдат експортирани</string>
+    <string name="home_status_service_unverified">Shizuku не можа да потвърди, че това е услугата, която е стартирал. Ако не сте я стартирали вие, спрете я и я стартирайте отново оттук.</string>
+</resources>

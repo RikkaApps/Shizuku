@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">బూట్ అయినప్పుడు ప్రారంభించు</string>
+    <string name="settings_start_on_boot_summary">రీబూట్ తర్వాత Shizukuను ఆటోమేటిక్‌గా ప్రారంభించు, రూట్‌తో, లేదా రూట్ లేకుండా వైర్‌లెస్ డీబగ్గింగ్ ద్వారా (Android 13 లేదా తర్వాతిది, Wi-Fi అవసరం)</string>
+    <string name="settings_start_on_boot_summary_no_root">రీబూట్ తర్వాత వైర్‌లెస్ డీబగ్గింగ్ ద్వారా Shizukuను ఆటోమేటిక్‌గా ప్రారంభించు (Android 13 లేదా తర్వాతిది, Wi-Fi అవసరం)</string>
+    <string name="settings_start_on_boot_needs_wireless">రూట్ లేకుండా, వైర్‌లెస్ డీబగ్గింగ్ ద్వారా Shizukuను ఒకసారి ప్రారంభించండి (Android 13 లేదా తర్వాతిది), అప్పుడు అది బూట్ అయినప్పుడు తనంతట తానే ప్రారంభమవుతుంది.</string>
+    <string name="notification_channel_boot_start">బూట్ అయినప్పుడు ప్రారంభించు</string>
+    <string name="notification_boot_start_title">Shizuku ప్రారంభమవుతోంది</string>
+    <string name="notification_boot_start_working">వైర్‌లెస్ డీబగ్గింగ్ ద్వారా ప్రారంభమవుతోంది</string>
+    <string name="notification_boot_start_failed_title">బూట్ అయినప్పుడు Shizuku ప్రారంభం కాలేదు</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi నెట్‌వర్క్ ఏదీ అందుబాటులో లేదు. కనెక్ట్ అయిన తర్వాత యాప్ నుండి Shizukuను ప్రారంభించండి.</string>
+    <string name="notification_boot_start_failed_permission">వైర్‌లెస్ డీబగ్గింగ్‌ను ఆన్ చేయడానికి Shizukuకు అనుమతి లేదు. యాప్ నుండి ఒకసారి వైర్‌లెస్ డీబగ్గింగ్ ద్వారా దాన్ని ప్రారంభించండి.</string>
+    <string name="notification_boot_start_failed_key">వైర్‌లెస్ డీబగ్గింగ్ Shizuku కీని అంగీకరించలేదు. యాప్ నుండి మళ్లీ పెయిర్ చేయండి.</string>
+    <string name="notification_boot_start_failed_no_port">వైర్‌లెస్ డీబగ్గింగ్ ప్రారంభం కాలేదు. డెవలపర్ ఆప్షన్‌లు ఆన్‌లో ఉన్నాయో లేదో చెక్ చేయండి.</string>
+    <string name="notification_boot_start_failed_no_binder">సర్వర్ ప్రారంభమైంది కానీ స్పందించలేదు.</string>
+    <string name="notification_adb_pairing_stopped_title">పెయిరింగ్ ఆపివేయబడింది</string>
+    <string name="notification_adb_pairing_stopped_text">10 నిమిషాలలో పెయిరింగ్ కోడ్ ఏదీ నమోదు చేయలేదు. మళ్లీ వెతకడానికి మళ్లీ ప్రయత్నించు నొక్కండి.</string>
+    <string name="terminal_export_done">ఫైల్‌లు ఎగుమతి అయ్యాయి</string>
+    <string name="terminal_export_failed">ఫైల్‌లను ఎగుమతి చేయలేకపోయాము</string>
+    <string name="home_status_service_unverified">ఇది Shizuku ప్రారంభించిన సేవ అని నిర్ధారించడం సాధ్యపడలేదు. దీన్ని మీరే ప్రారంభించకపోతే, దీన్ని ఆపి ఇక్కడి నుండి మళ్లీ ప్రారంభించండి.</string>
+</resources>

@@ -4,7 +4,11 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17: finding wireless debugging over mDNS without a device picker each time. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -27,6 +31,7 @@
         android:name="moe.shizuku.manager.permission.MANAGER"
         android:protectionLevel="signature" />
     <uses-permission android:name="moe.shizuku.manager.permission.MANAGER" />
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
     <permission
         android:name="moe.shizuku.manager.permission.API_V23"
@@ -112,9 +117,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Both hand the server's connection to any app that asks, for rish. Off until the user turns
+             it on (RishAccess). -->
         <activity
             android:name=".legacy.ShellRequestHandlerActivity"
             android:directBootAware="true"
+            android:enabled="false"
             android:excludeFromRecents="true"
             android:exported="true"
             android:theme="@style/GrantPermissions">
@@ -124,24 +132,37 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".legacy.LegacyIsNotSupportedActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:permission="moe.shizuku.manager.permission.API"
-            android:theme="@style/GrantPermissions">
-            <intent-filter>
-                <action android:name="${applicationId}.intent.action.REQUEST_AUTHORIZATION" />
 
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
+        <!-- Not a short service: those get about 3 minutes, and pairing waits for the user to find
+             the pairing code in Settings, which often takes longer. It has a limit of its own. -->
         <service
             android:name=".adb.AdbPairingService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="shortService" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="While the user pairs this app with the device's own wireless debugging, this service looks for the local pairing port and shows a notification the pairing code is typed into, then pairs. It stops when pairing ends, when the user stops it, or after 10 minutes." />
+        </service>
+
+        <receiver
+            android:name=".starter.ServerWatchdog"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".starter.WirelessBootStartService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="When the user turns on Start on boot and the device has no root, this service starts the Shizuku API server after a reboot through the device's own wireless debugging: it waits for Wi-Fi, connects to the local debugging port and runs the server's starter once, then stops itself. It shows a notification for as long as it runs." />
+        </service>
 
         <receiver
             android:name=".receiver.BootCompleteReceiver"
@@ -159,7 +180,7 @@
         <receiver
             android:name=".receiver.ShizukuReceiver"
             android:directBootAware="true"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             tools:ignore="ExportedReceiver">
             <intent-filter>

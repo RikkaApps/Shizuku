@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Start ved opstart</string>
+    <string name="settings_start_on_boot_summary">Start Shizuku automatisk efter genstart, med root eller uden root via trådløs fejlretning (Android 13 eller nyere, kræver Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Start Shizuku automatisk efter genstart via trådløs fejlretning (Android 13 eller nyere, kræver Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Uden root skal du starte Shizuku én gang via trådløs fejlretning (Android 13 eller nyere), så den kan starte af sig selv ved opstart.</string>
+    <string name="notification_channel_boot_start">Start ved opstart</string>
+    <string name="notification_boot_start_title">Starter Shizuku</string>
+    <string name="notification_boot_start_working">Starter via trådløs fejlretning</string>
+    <string name="notification_boot_start_failed_title">Shizuku kunne ikke starte ved opstart</string>
+    <string name="notification_boot_start_failed_wifi">Intet Wi-Fi-netværk var tilgængeligt. Start Shizuku fra appen, når du er forbundet.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku har ikke tilladelse til at slå trådløs fejlretning til. Start den én gang via trådløs fejlretning fra appen.</string>
+    <string name="notification_boot_start_failed_key">Trådløs fejlretning accepterede ikke Shizukus nøgle. Par igen fra appen.</string>
+    <string name="notification_boot_start_failed_no_port">Trådløs fejlretning startede ikke. Tjek, at Indstillinger for udviklere er slået til.</string>
+    <string name="notification_boot_start_failed_no_binder">Serveren blev startet, men svarede ikke.</string>
+    <string name="notification_adb_pairing_stopped_title">Parring stoppet</string>
+    <string name="notification_adb_pairing_stopped_text">Der blev ikke indtastet nogen parringskode inden for 10 minutter. Tryk på Prøv igen for at søge igen.</string>
+    <string name="terminal_export_done">Filer eksporteret</string>
+    <string name="terminal_export_failed">Filerne kunne ikke eksporteres</string>
+    <string name="home_status_service_unverified">Shizuku kunne ikke bekræfte, at dette er den tjeneste, den startede. Hvis du ikke selv startede den, skal du stoppe den og starte den igen herfra.</string>
+</resources>

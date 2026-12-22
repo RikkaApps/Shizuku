@@ -8,11 +8,6 @@
     <string name="grant_dialog_button_deny">Negar</string>
     <string name="grant_dialog_button_allow_always">Permitir o tempo todo</string>
     <string name="permission_warning_template">Permitir que o app &lt;b&gt;%1$s&lt;/b&gt; %2$s\?</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Abrir Shizuku</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; tem suporte a Shizuku moderno, mas está solicitando o Shizuku legado. Isso pode acontecer porque o Shizuku não está funcionando, verifique no aplicativo Shizuku.&lt;p&gt;O Shizuku legado foi descontinuado desde março de 2019.</string>
-    <string name="dialog_requesting_legacy_title">%1$s está pedindo o Shizuku legado</string>
-    <string name="dialog_legacy_not_support_message">O Shizuku legado está obsoleto desde março de 2019. Além disso, o Shizuku legado não funciona em sistemas Android mais recentes.&lt;p&gt;Peça ao desenvolvedor de &lt;b&gt;%1$s&lt;/b&gt; para atualizar.</string>
-    <string name="dialog_legacy_not_support_title">%1$s não suporta as versões novas do Shizuku</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> copiado com sucesso.</string>
     <string name="toast_copied_to_clipboard">%s
 \nfoi copiado com sucesso.</string>
@@ -30,8 +25,7 @@
     <string name="action_stop">Parar o Shizuku</string>
     <string name="about_view_source_code">Ver o código-fonte no %s</string>
     <string name="action_about">Sobre</string>
-    <string name="settings_start_on_boot_summary">Para dispositivos com acesso root, o Shizuku é capaz de abrir automaticamente na inicialização do sistema</string>
-    <string name="settings_start_on_boot">Iniciar APP no boot (apenas com root)</string>
+    <string name="settings_start_on_boot">Iniciar APP no boot</string>
     <string name="settings_translation_summary">Ajude-nos à traduzir %s para o seu idioma</string>
     <string name="settings_translation">Contribua com a tradução</string>
     <string name="settings_translation_contributors">Tradutores deste APP</string>
@@ -134,4 +128,21 @@
 \nNormalmente, essa limitação pode ser eliminada ajustando algumas opções nas “Opções do desenvolvedor”. Por favor, leia a ajuda para obter detalhes sobre como fazer isso.
 \n
 \nPode ser necessário reiniciar o Shizuku para que a operação tenha efeito.</string>
+    <string name="settings_start_on_boot_summary">Iniciar o Shizuku automaticamente após reiniciar, com root, ou sem root pela depuração por Wi-Fi (Android 13 ou mais recente, Wi-Fi necessário)</string>
+    <string name="settings_start_on_boot_summary_no_root">Iniciar o Shizuku automaticamente após reiniciar pela depuração por Wi-Fi (Android 13 ou mais recente, Wi-Fi necessário)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sem root, inicie o Shizuku uma vez pela depuração por Wi-Fi (Android 13 ou mais recente) para que ele possa iniciar sozinho na inicialização.</string>
+    <string name="notification_channel_boot_start">Iniciar na inicialização</string>
+    <string name="notification_boot_start_title">Iniciando o Shizuku</string>
+    <string name="notification_boot_start_working">Iniciando pela depuração por Wi-Fi</string>
+    <string name="notification_boot_start_failed_title">Não foi possível iniciar o Shizuku na inicialização</string>
+    <string name="notification_boot_start_failed_wifi">Nenhuma rede Wi-Fi estava disponível. Inicie o Shizuku pelo app depois de se conectar.</string>
+    <string name="notification_boot_start_failed_permission">O Shizuku não tem permissão para ativar a depuração por Wi-Fi. Inicie-o uma vez pela depuração por Wi-Fi no app.</string>
+    <string name="notification_boot_start_failed_key">A depuração por Wi-Fi não aceitou a chave do Shizuku. Pareie novamente pelo app.</string>
+    <string name="notification_boot_start_failed_no_port">A depuração por Wi-Fi não foi ativada. Verifique se as Opções do desenvolvedor estão ativadas.</string>
+    <string name="notification_boot_start_failed_no_binder">O servidor foi iniciado, mas não respondeu.</string>
+    <string name="notification_adb_pairing_stopped_title">Pareamento interrompido</string>
+    <string name="notification_adb_pairing_stopped_text">Nenhum código de pareamento foi inserido em 10 minutos. Toque em Tentar novamente para procurar de novo.</string>
+    <string name="terminal_export_done">Arquivos exportados</string>
+    <string name="terminal_export_failed">Não foi possível exportar os arquivos</string>
+    <string name="home_status_service_unverified">O Shizuku não conseguiu confirmar que este é o serviço que ele iniciou. Se você não o iniciou, pare-o e inicie-o novamente por aqui.</string>
 </resources>

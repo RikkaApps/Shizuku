@@ -9,11 +9,22 @@ import android.os.Looper;
 import android.util.Log;
 import android.util.Pair;
 
-import java.util.Locale;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+
+import java.io.BufferedReader;
+import java.io.FileDescriptor;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import moe.shizuku.api.BinderContainer;
 import moe.shizuku.starter.util.IContentProviderCompat;
 import rikka.hidden.compat.ActivityManagerApis;
+import rikka.hidden.compat.PackageManagerApis;
 import rikka.shizuku.ShizukuApiConstants;
 import rikka.shizuku.server.UserService;
 
@@ -41,21 +52,91 @@ public class ServiceStarter {
         }
     }
 
-    private static final String USER_SERVICE_CMD_FORMAT = "(CLASSPATH='%s' %s%s /system/bin " +
-            "--nice-name='%s' moe.shizuku.starter.ServiceStarter " +
-            "--token='%s' --package='%s' --class='%s' --uid=%d%s)&";
+    /** How often to look for the manager's provider, and how long to wait in between. */
+    private static final int PROVIDER_ATTEMPTS = 5;
+    private static final long PROVIDER_RETRY_MS = 200;
 
-    // DeathRecipient will automatically be unlinked when all references to the
-    // binder is dropped, so we hold the reference here.
-    @SuppressWarnings("FieldCanBeLocal")
+    /** The uid of the manager the server started with, which alone may be given the binder. */
+    private static final String ENV_MANAGER_UID = "SHIZUKU_MANAGER_UID";
+
+    /** What service to make: see [processForUserService]. */
+    private static final String ENV_PACKAGE = "SHIZUKU_SERVICE_PACKAGE";
+    private static final String ENV_CLASS = "SHIZUKU_SERVICE_CLASS";
+    private static final String ENV_UID = "SHIZUKU_SERVICE_UID";
+    private static final String ENV_DEBUG_NAME = "SHIZUKU_SERVICE_DEBUG_NAME";
+
+    /**
+     * The server's binder. The platform unlinks a binder's death recipients once nothing holds the
+     * binder, and this field is what holds it: R8 removed it while it was only written, and after
+     * the next garbage collection the server's death went unnoticed and the service ran on with
+     * nothing left to stop it. Read by [SERVER_DEATH], and kept by the manager's R8 rules too.
+     */
     private static IBinder shizukuBinder;
 
-    public static String commandForUserService(String appProcess, String managerApkPath, String token, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
+    /** Ends this process with the server. */
+    private static final IBinder.DeathRecipient SERVER_DEATH = new IBinder.DeathRecipient() {
+        @Override
+        public void binderDied() {
+            Log.i(TAG, "server " + shizukuBinder + " died, exiting...");
+            System.exit(0);
+        }
+    };
+
+    /**
+     * The process of a user service: app_process run as it is, with no shell in between, so what
+     * the app named (its class, its process name) is never parsed as a command. Without the
+     * token, which the server writes to the process's input: see [readToken].
+     *
+     * What to make goes through the environment, not the command line: names of a usual length
+     * took that past 256 bytes, which the media libraries of some devices do not take.
+     */
+    public static ProcessBuilder processForUserService(String appProcess, String managerApkPath, int managerUid, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
         String processName = String.format("%s:%s", packageName, processNameSuffix);
-        return String.format(Locale.ENGLISH, USER_SERVICE_CMD_FORMAT,
-                managerApkPath, appProcess, debug ? (" " + DEBUG_ARGS) : "",
-                processName,
-                token, packageName, classname, callingUid, debug ? (" " + "--debug-name=" + processName) : "");
+        List<String> command = new ArrayList<>();
+        command.add(appProcess);
+        if (debug) {
+            command.addAll(Arrays.asList(DEBUG_ARGS.trim().split(" +")));
+        }
+        command.add("/system/bin");
+        command.add("--nice-name=" + processName);
+        command.add("moe.shizuku.starter.ServiceStarter");
+        ProcessBuilder builder = new ProcessBuilder(command);
+        builder.environment().put("CLASSPATH", managerApkPath);
+        builder.environment().put(ENV_MANAGER_UID, String.valueOf(managerUid));
+        builder.environment().put(ENV_PACKAGE, packageName);
+        builder.environment().put(ENV_CLASS, classname);
+        builder.environment().put(ENV_UID, String.valueOf(callingUid));
+        if (debug) {
+            builder.environment().put(ENV_DEBUG_NAME, processName);
+        } else {
+            // Not the one of a debugged service this server may itself have been started from.
+            builder.environment().remove(ENV_DEBUG_NAME);
+        }
+        return builder;
+    }
+
+    /**
+     * The token, read from this process's input, which is then closed. Not an argument: those
+     * are on the command line, which any process may read while this one starts.
+     */
+    private static String readToken() {
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            String token = reader.readLine();
+            // The pipe is replaced with /dev/null, not just closed: a closed input is a free
+            // number the next file or socket opened would be given, and code that reads its input
+            // would then read that.
+            FileDescriptor devNull = Os.open("/dev/null", OsConstants.O_RDONLY | OsConstants.O_CLOEXEC, 0);
+            try {
+                Os.dup2(devNull, 0);
+            } finally {
+                Os.close(devNull);
+            }
+            return token == null || token.isEmpty() ? null : token;
+        } catch (IOException | ErrnoException e) {
+            Log.e(TAG, "can't read the token", e);
+            return null;
+        }
     }
 
     public static void main(String[] args) {
@@ -67,7 +148,22 @@ public class ServiceStarter {
         String token;
 
         UserService.setTag(TAG);
-        Pair<IBinder, String> result = UserService.create(args);
+        String inputToken = readToken();
+        if (inputToken == null) {
+            Log.e(TAG, "no token");
+            System.exit(1);
+            return;
+        }
+        List<String> serviceArgs = new ArrayList<>(Arrays.asList(args));
+        serviceArgs.add("--package=" + System.getenv(ENV_PACKAGE));
+        serviceArgs.add("--class=" + System.getenv(ENV_CLASS));
+        serviceArgs.add("--uid=" + System.getenv(ENV_UID));
+        String debugName = System.getenv(ENV_DEBUG_NAME);
+        if (debugName != null) {
+            serviceArgs.add("--debug-name=" + debugName);
+        }
+        serviceArgs.add("--token=" + inputToken);
+        Pair<IBinder, String> result = UserService.create(serviceArgs.toArray(new String[0]));
 
         if (result == null) {
             System.exit(1);
@@ -91,6 +187,17 @@ public class ServiceStarter {
         return sendBinder(binder, token, true);
     }
 
+    /** Whether [packageName] in user 0 has the uid the server gave in the environment. */
+    private static boolean isStartedManager(String packageName) {
+        int uid;
+        try {
+            uid = Integer.parseInt(System.getenv(ENV_MANAGER_UID));
+        } catch (Throwable e) {
+            return false;
+        }
+        return PackageManagerApis.getPackagesForUidNoThrow(uid).contains(packageName);
+    }
+
     private static boolean sendBinder(IBinder binder, String token, boolean retry) {
         String packageName = "moe.shizuku.privileged.api";
         String name = packageName + ".shizuku";
@@ -98,7 +205,23 @@ public class ServiceStarter {
         IContentProvider provider = null;
 
         try {
-            provider = ActivityManagerApis.getContentProviderExternal(name, userId, null, name);
+            // The service's binder goes to whoever holds the manager's provider: it must be the
+            // manager the server started with, not an app installed under its name since.
+            if (!isStartedManager(packageName)) {
+                Log.e(TAG, String.format("%s is not the manager the server started with", packageName));
+                return false;
+            }
+
+            // None at first can mean that the manager's process is only just starting.
+            for (int i = 0; i < PROVIDER_ATTEMPTS; i++) {
+                if (i > 0) {
+                    Thread.sleep(PROVIDER_RETRY_MS);
+                }
+                provider = ActivityManagerApis.getContentProviderExternal(name, userId, null, name);
+                if (provider != null) {
+                    break;
+                }
+            }
             if (provider == null) {
                 Log.e(TAG, String.format("provider is null %s %d", name, userId));
                 return false;
@@ -124,6 +247,8 @@ public class ServiceStarter {
             Bundle extra = new Bundle();
             extra.putParcelable(EXTRA_BINDER, new BinderContainer(binder));
             extra.putString(ShizukuApiConstants.USER_SERVICE_ARG_TOKEN, token);
+            // So that the server can end this process if the app's code does not exit when told.
+            extra.putInt(ShizukuApiConstants.USER_SERVICE_ARG_PID, android.os.Process.myPid());
 
             Bundle reply = IContentProviderCompat.call(provider, null, null, name, "sendUserService", null, extra);
 
@@ -135,10 +260,7 @@ public class ServiceStarter {
 
                 if (container != null && container.binder != null && container.binder.pingBinder()) {
                     shizukuBinder = container.binder;
-                    shizukuBinder.linkToDeath(() -> {
-                        Log.i(TAG, "exiting...");
-                        System.exit(0);
-                    }, 0);
+                    shizukuBinder.linkToDeath(SERVER_DEATH, 0);
                     return true;
                 } else {
                     Log.w(TAG, "server binder not received");

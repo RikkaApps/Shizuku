@@ -2,11 +2,6 @@
 <resources>
     <string name="translation_contributors">By3lish</string>
     <string name="home_adb_dialog_view_command_copy_button">Kopyala</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Shizukunu aç</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; müasir Shizuku dəstəyinə malikdir, lakin o, köhnə Şizuku tələb edir. Bu, Shizuku işləmədiyinə görə ola bilər, lütfən, Shizuku proqramında yoxlayın.&lt;p&gt;Legacy Shizuku 2019-cu ilin mart ayından etibarən köhnəlib</string>
-    <string name="dialog_requesting_legacy_title">%1$s köhnə Şizuku tələb edir</string>
-    <string name="dialog_legacy_not_support_message">Köhnə Shizuku 2019-cu ilin mart ayından ləğv edilib. Həmçinin, köhnə Shizuku daha yeni Android sistemlərində işləmir.&lt;p&gt;Lütfən, &lt;b&gt;%1$s&lt;/b&gt; tərtibatçısından yeniləməsini xahiş edin.</string>
-    <string name="dialog_legacy_not_support_title">%1$s müasir Shizukunu dəstəkləmir</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> kopyalandı.</string>
     <string name="toast_copied_to_clipboard">%s
 \nkopyalandı.</string>
@@ -38,8 +33,7 @@
     <string name="about_view_source_code">Qaynaq kodlarına buradan baxın %s</string>
     <string name="action_about">Haqqında</string>
     <string name="settings_use_system_color">Sistem teması rəngindən istifadə edin</string>
-    <string name="settings_start_on_boot_summary">Rootlu cihazlar üçün, Shizuku boot zamanı avtomatik başlaya bilir</string>
-    <string name="settings_start_on_boot">Boot anında başlatın (Root lazımdır)</string>
+    <string name="settings_start_on_boot">Boot anında başlatın</string>
     <string name="settings_translation_summary">%s dilini öz dilinizə tərcümə etməkdə bizə kömək edin</string>
     <string name="settings_translation">Tərcümədə iştirak et</string>
     <string name="settings_translation_contributors">Tərcümədə iştirak edənlər</string>
@@ -126,4 +120,21 @@
     <string name="home_status_service_version">Versiya %2$s, %1$s</string>
     <string name="home_status_service_not_running">%1$s davam etmir</string>
     <string name="home_status_service_is_running">%1$s davam edir</string>
+    <string name="settings_start_on_boot_summary">Yenidən başladıqdan sonra Shizuku-nu avtomatik başlat: root ilə, ya da root olmadan simsiz sazlama vasitəsilə (Android 13 və ya daha yeni, Wi-Fi lazımdır)</string>
+    <string name="settings_start_on_boot_summary_no_root">Yenidən başladıqdan sonra Shizuku-nu simsiz sazlama vasitəsilə avtomatik başlat (Android 13 və ya daha yeni, Wi-Fi lazımdır)</string>
+    <string name="settings_start_on_boot_needs_wireless">Root olmadan, Shizuku-nu bir dəfə simsiz sazlama ilə başladın (Android 13 və ya daha yeni) ki, başlanğıcda özü başlaya bilsin.</string>
+    <string name="notification_channel_boot_start">Başlanğıcda başlat</string>
+    <string name="notification_boot_start_title">Shizuku başladılır</string>
+    <string name="notification_boot_start_working">Simsiz sazlama ilə başladılır</string>
+    <string name="notification_boot_start_failed_title">Shizuku başlanğıcda başlaya bilmədi</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi şəbəkəsi yox idi. Qoşulduqdan sonra Shizuku-nu tətbiqdən başladın.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku-ya simsiz sazlamanı açmaq icazəsi yoxdur. Onu tətbiqdən bir dəfə simsiz sazlama ilə başladın.</string>
+    <string name="notification_boot_start_failed_key">Simsiz sazlama Shizuku-nun açarını qəbul etmədi. Tətbiqdən yenidən cütləşdirin.</string>
+    <string name="notification_boot_start_failed_no_port">Simsiz sazlama işə düşmədi. Developer seçimlərinin açıq olduğunu yoxlayın.</string>
+    <string name="notification_boot_start_failed_no_binder">Server başladıldı, amma cavab vermədi.</string>
+    <string name="notification_adb_pairing_stopped_title">Cütləşmə dayandırıldı</string>
+    <string name="notification_adb_pairing_stopped_text">10 dəqiqə ərzində cütləşmə kodu daxil edilmədi. Yenidən axtarmaq üçün Yenidən cəhd et-ə toxunun.</string>
+    <string name="terminal_export_done">Fayllar ixrac edildi</string>
+    <string name="terminal_export_failed">Faylları ixrac etmək mümkün olmadı</string>
+    <string name="home_status_service_unverified">Shizuku bunun özünün başlatdığı xidmət olduğunu təsdiqləyə bilmədi. Onu özünüz başlatmamısınızsa, dayandırın və buradan yenidən başladın.</string>
 </resources>

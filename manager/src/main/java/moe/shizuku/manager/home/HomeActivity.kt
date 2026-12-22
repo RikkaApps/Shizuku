@@ -1,6 +1,10 @@
 package moe.shizuku.manager.home
 
+import android.Manifest
 import android.content.DialogInterface
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
@@ -10,6 +14,8 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import moe.shizuku.manager.starter.StartToken
+import moe.shizuku.manager.starter.ServerWatchdog
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.app.AppBarActivity
@@ -30,17 +36,39 @@ import rikka.shizuku.Shizuku
 abstract class HomeActivity : AppBarActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        checkServerStatus()
-        appsModel.load()
+        checkServerStatus(newServer = true)
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        checkServerStatus()
+        checkServerStatus(newServer = true)
     }
 
     private val homeModel by viewModels { HomeViewModel() }
     private val appsModel by appsViewModel()
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
+
+    private var afterLocalNetworkRequest: (() -> Unit)? = null
+
+    private val localNetworkRequest =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // Go on either way: without the permission, Android shows its device picker instead.
+            afterLocalNetworkRequest?.also { afterLocalNetworkRequest = null }?.invoke()
+        }
+
+    /**
+     * Runs [action], first asking for the local network permission where Android 17 wants it:
+     * without it, each search for wireless debugging opens a picker of every adb device on the
+     * network, and a search with no screen, as on boot, finds nothing.
+     */
+    fun withLocalNetworkPermission(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT < 37 || checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK)
+            == PackageManager.PERMISSION_GRANTED) {
+            action()
+            return
+        }
+        afterLocalNetworkRequest = action
+        localNetworkRequest.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +80,12 @@ abstract class HomeActivity : AppBarActivity() {
             if (it.status == Status.SUCCESS) {
                 val status = homeModel.serviceStatus.value?.data ?: return@observe
                 adapter.updateData()
-                ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+                // Only from a server that runs: a stopped one has no uid, and opening the app then
+                // turned a root setup into an ADB one, which broke the start on boot and the
+                // watchdog, which start the way it says.
+                if (status.uid != -1) {
+                    ShizukuSettings.setLastLaunchMode(if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB)
+                }
             }
         }
         appsModel.grantedCount.observe(this) {
@@ -76,8 +109,15 @@ abstract class HomeActivity : AppBarActivity() {
         checkServerStatus()
     }
 
-    private fun checkServerStatus() {
+    private fun checkServerStatus(newServer: Boolean = false) {
         homeModel.reload()
+        // Each time the screen shows, not only when the binder comes: the apps may have changed
+        // in the list since, and a read that failed, as one made while a new server is still
+        // starting, would show 0 until the next binder. The count lists every installed app on
+        // the server, so a recent one is kept when nothing was allowed or denied since.
+        if (Shizuku.pingBinder()) {
+            if (newServer) appsModel.load(onlyCount = true) else appsModel.loadCountIfStale()
+        }
     }
 
     override fun onDestroy() {
@@ -122,6 +162,9 @@ abstract class HomeActivity : AppBarActivity() {
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
                         try {
+                            // A stop the user asked for is not one to undo.
+                            ServerWatchdog.onStoppedByUser(this)
+                            StartToken.forget()
                             Shizuku.exit()
                         } catch (e: Throwable) {
                         }

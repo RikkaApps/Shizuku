@@ -15,41 +15,85 @@ import moe.shizuku.manager.adb.AdbProtocol.A_STLS_VERSION
 import moe.shizuku.manager.adb.AdbProtocol.A_VERSION
 import moe.shizuku.manager.adb.AdbProtocol.A_WRTE
 import moe.shizuku.manager.ktx.logd
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import rikka.core.util.BuildUtils
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.IOException
+import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.SSLProtocolException
 import javax.net.ssl.SSLSocket
 
 private const val TAG = "AdbClient"
 
-class AdbClient(private val host: String, private val port: Int, private val key: AdbKey) : Closeable {
+private const val SOCKET_TIMEOUT_MS = 15_000
+private const val MAX_PACKET_DATA = 1024 * 1024
 
-    private lateinit var socket: Socket
-    private lateinit var plainInputStream: DataInputStream
-    private lateinit var plainOutputStream: DataOutputStream
+/**
+ * [requireTls]: for a wireless debugging port, whose adbd always asks for TLS. A peer there that
+ * answers with A_AUTH instead is not adbd, and would get the key's signature of whatever it
+ * sent: only the legacy TCP port (adb tcpip) is let to authenticate that way.
+ */
+class AdbClient(
+    private val host: String,
+    private val port: Int,
+    private val key: AdbKey,
+    private val requireTls: Boolean = true,
+) : Closeable {
+
+    @Volatile
+    private var socket: Socket? = null
+
+    @Volatile
+    private var aborted = false
+    private var plainInputStream: DataInputStream? = null
+    private var plainOutputStream: DataOutputStream? = null
 
     private var useTls = false
 
-    private lateinit var tlsSocket: SSLSocket
-    private lateinit var tlsInputStream: DataInputStream
-    private lateinit var tlsOutputStream: DataOutputStream
+    private var tlsSocket: SSLSocket? = null
+    private var tlsInputStream: DataInputStream? = null
+    private var tlsOutputStream: DataOutputStream? = null
 
-    private val inputStream get() = if (useTls) tlsInputStream else plainInputStream
-    private val outputStream get() = if (useTls) tlsOutputStream else plainOutputStream
+    private val inputStream get() = checkNotNull(if (useTls) tlsInputStream else plainInputStream) { "Not connected" }
+    private val outputStream get() = checkNotNull(if (useTls) tlsOutputStream else plainOutputStream) { "Not connected" }
 
     fun connect() {
-        socket = Socket(host, port)
-        socket.tcpNoDelay = true
-        plainInputStream = DataInputStream(socket.getInputStream())
-        plainOutputStream = DataOutputStream(socket.getOutputStream())
+        // A second connect starts over: the streams of the first are closed, and TLS is not
+        // assumed for a connection that has not asked for it yet.
+        close()
+        useTls = false
+
+        // Timeouts, or a peer that stops answering holds the start forever.
+        val newSocket = Socket()
+        socket = newSocket
+        if (aborted) {
+            newSocket.close()
+            throw IOException("Aborted")
+        }
+        newSocket.connect(InetSocketAddress(host, port), 5000)
+        newSocket.soTimeout = SOCKET_TIMEOUT_MS
+        newSocket.tcpNoDelay = true
+        plainInputStream = DataInputStream(newSocket.getInputStream())
+        plainOutputStream = DataOutputStream(newSocket.getOutputStream())
 
         write(A_CNXN, A_VERSION, A_MAXDATA, "host::")
 
         var message = read()
+        if (requireTls && message.command != A_STLS) {
+            throw SSLProtocolException("The peer did not ask for TLS (command ${message.command})")
+        }
         if (message.command == A_STLS) {
             if (!BuildUtils.atLeast29) {
                 error("Connect to adb with TLS is not supported before Android 9")
@@ -57,17 +101,21 @@ class AdbClient(private val host: String, private val port: Int, private val key
             write(A_STLS, A_STLS_VERSION, 0)
 
             val sslContext = key.sslContext
-            tlsSocket = sslContext.socketFactory.createSocket(socket, host, port, true) as SSLSocket
-            tlsSocket.startHandshake()
+            val sslSocket = sslContext.socketFactory.createSocket(newSocket, host, port, true) as SSLSocket
+            sslSocket.soTimeout = SOCKET_TIMEOUT_MS
+            // What adbd speaks: nothing older is offered to whatever answers on this port.
+            sslSocket.enabledProtocols = arrayOf("TLSv1.3")
+            sslSocket.startHandshake()
             Log.d(TAG, "Handshake succeeded.")
 
-            tlsInputStream = DataInputStream(tlsSocket.inputStream)
-            tlsOutputStream = DataOutputStream(tlsSocket.outputStream)
+            tlsSocket = sslSocket
+            tlsInputStream = DataInputStream(sslSocket.inputStream)
+            tlsOutputStream = DataOutputStream(sslSocket.outputStream)
             useTls = true
 
             message = read()
         } else if (message.command == A_AUTH) {
-            if (message.command != A_AUTH && message.arg0 != ADB_AUTH_TOKEN) error("not A_AUTH ADB_AUTH_TOKEN")
+            if (message.arg0 != ADB_AUTH_TOKEN) error("not A_AUTH ADB_AUTH_TOKEN")
             write(A_AUTH, ADB_AUTH_SIGNATURE, 0, key.sign(message.data))
 
             message = read()
@@ -80,17 +128,63 @@ class AdbClient(private val host: String, private val port: Int, private val key
         if (message.command != A_CNXN) error("not A_CNXN")
     }
 
-    fun shellCommand(command: String, listener: ((ByteArray) -> Unit)?) {
+    /**
+     * Runs [block], which connects and runs a command, and closes this client. Ended once
+     * [limitMs] has passed, or when the caller is cancelled: what answers on the port may not be
+     * adbd, and one that sends a byte now and then keeps every single read from timing out. The
+     * calls in [block] block on the socket, so it is closed under them.
+     */
+    suspend fun <T> runWithin(limitMs: Long, block: () -> T): T = coroutineScope {
+        val expired = AtomicBoolean()
+        // Undispatched, so that it is there to close the socket before the block begins.
+        val guard = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) {
+            try {
+                delay(limitMs)
+                expired.set(true)
+            } finally {
+                abort()
+            }
+        }
+        try {
+            withContext(Dispatchers.IO) { block() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            throw if (expired.get()) IOException("port $port: not done after $limitMs ms", e) else e
+        } finally {
+            guard.cancel()
+            close()
+        }
+    }
+
+    /**
+     * Runs [command], giving its output to [listener]. At most [maxOutput] bytes of output: what
+     * answers on the port may not be adbd, and could otherwise send it without end. The time it
+     * takes is limited by [runWithin].
+     */
+    fun shellCommand(
+        command: String,
+        maxOutput: Int = 256 * 1024,
+        stdin: ByteArray? = null,
+        listener: ((ByteArray) -> Unit)?
+    ) {
         val localId = 1
+        var output = 0L
         write(A_OPEN, localId, 0, "shell:$command")
 
         var message = read()
         when (message.command) {
             A_OKAY -> {
+                // A command's shell is not a terminal: what is written here is its stdin.
+                if (stdin != null) write(A_WRTE, localId, message.arg0, stdin)
                 while (true) {
                     message = read()
                     val remoteId = message.arg0
                     if (message.command == A_WRTE) {
+                        output += message.data_length
+                        if (output > maxOutput) {
+                            throw IOException("more than $maxOutput bytes of output")
+                        }
                         if (message.data_length > 0) {
                             listener?.invoke(message.data!!)
                         }
@@ -98,6 +192,8 @@ class AdbClient(private val host: String, private val port: Int, private val key
                     } else if (message.command == A_CLSE) {
                         write(A_CLSE, localId, remoteId)
                         break
+                    } else if (message.command == A_OKAY) {
+                        // adbd took what was written to stdin.
                     } else {
                         error("not A_WRTE or A_CLSE")
                     }
@@ -134,12 +230,17 @@ class AdbClient(private val host: String, private val port: Int, private val key
         val dataLength = buffer.int
         val checksum = buffer.int
         val magic = buffer.int
-        val data: ByteArray?
-        if (dataLength >= 0) {
-            data = ByteArray(dataLength)
+        // Checked before anything is allocated: the length is the peer's word, and a bad one
+        // asked for any amount of memory.
+        require(command == (magic xor -0x1)) {
+            "bad message header: cmd=$command magic=$magic"
+        }
+        require(dataLength in 0..MAX_PACKET_DATA) {
+            "invalid adb payload length: $dataLength"
+        }
+        val data = ByteArray(dataLength)
+        if (dataLength > 0) {
             inputStream.readFully(data, 0, dataLength)
-        } else {
-            data = null
         }
         val message = AdbMessage(command, arg0, arg1, dataLength, checksum, magic, data)
         message.validateOrThrow()
@@ -147,33 +248,29 @@ class AdbClient(private val host: String, private val port: Int, private val key
         return message
     }
 
-    override fun close() {
-        try {
-            plainInputStream.close()
-        } catch (e: Throwable) {
-        }
-        try {
-            plainOutputStream.close()
-        } catch (e: Throwable) {
-        }
-        try {
-            socket.close()
-        } catch (e: Exception) {
-        }
+    /**
+     * Ends a [connect] or command that is blocked on the socket, from another thread: closing the
+     * socket under it makes the blocked call throw. Nothing else may be done with this client after.
+     */
+    fun abort() {
+        aborted = true
+        runCatching { socket?.close() }
+    }
 
-        if (useTls) {
-            try {
-                tlsInputStream.close()
-            } catch (e: Throwable) {
-            }
-            try {
-                tlsOutputStream.close()
-            } catch (e: Throwable) {
-            }
-            try {
-                tlsSocket.close()
-            } catch (e: Exception) {
-            }
-        }
+    override fun close() {
+        runCatching { plainInputStream?.close() }
+        plainInputStream = null
+        runCatching { plainOutputStream?.close() }
+        plainOutputStream = null
+        runCatching { socket?.close() }
+        socket = null
+
+        runCatching { tlsInputStream?.close() }
+        tlsInputStream = null
+        runCatching { tlsOutputStream?.close() }
+        tlsOutputStream = null
+        runCatching { tlsSocket?.close() }
+        tlsSocket = null
+        useTls = false
     }
 }

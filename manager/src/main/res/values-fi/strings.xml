@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Käynnistä käynnistyksen yhteydessä</string>
+    <string name="settings_start_on_boot_summary">Käynnistä Shizuku automaattisesti uudelleenkäynnistyksen jälkeen, rootilla tai ilman rootia langattoman virheenkorjauksen kautta (Android 13 tai uudempi, vaatii Wi-Fin)</string>
+    <string name="settings_start_on_boot_summary_no_root">Käynnistä Shizuku automaattisesti uudelleenkäynnistyksen jälkeen langattoman virheenkorjauksen kautta (Android 13 tai uudempi, vaatii Wi-Fin)</string>
+    <string name="settings_start_on_boot_needs_wireless">Ilman rootia käynnistä Shizuku kerran langattoman virheenkorjauksen kautta (Android 13 tai uudempi), jotta se voi käynnistyä itse laitteen käynnistyessä.</string>
+    <string name="notification_channel_boot_start">Käynnistä käynnistyksen yhteydessä</string>
+    <string name="notification_boot_start_title">Käynnistetään Shizukua</string>
+    <string name="notification_boot_start_working">Käynnistetään langattoman virheenkorjauksen kautta</string>
+    <string name="notification_boot_start_failed_title">Shizuku ei käynnistynyt laitteen käynnistyessä</string>
+    <string name="notification_boot_start_failed_wifi">Wi-Fi-verkkoa ei ollut saatavilla. Käynnistä Shizuku sovelluksesta, kun yhteys on muodostettu.</string>
+    <string name="notification_boot_start_failed_permission">Shizukulla ei ole lupaa ottaa langatonta virheenkorjausta käyttöön. Käynnistä se kerran langattoman virheenkorjauksen kautta sovelluksesta.</string>
+    <string name="notification_boot_start_failed_key">Langaton virheenkorjaus ei hyväksynyt Shizukun avainta. Muodosta laitepari uudelleen sovelluksesta.</string>
+    <string name="notification_boot_start_failed_no_port">Langaton virheenkorjaus ei käynnistynyt. Tarkista, että kehittäjäasetukset ovat päällä.</string>
+    <string name="notification_boot_start_failed_no_binder">Palvelin käynnistettiin, mutta se ei vastannut.</string>
+    <string name="notification_adb_pairing_stopped_title">Laiteparin muodostus pysäytetty</string>
+    <string name="notification_adb_pairing_stopped_text">Laiteparikoodia ei syötetty 10 minuutin kuluessa. Napauta Yritä uudelleen etsiäksesi uudelleen.</string>
+    <string name="terminal_export_done">Tiedostot viety</string>
+    <string name="terminal_export_failed">Tiedostoja ei voitu viedä</string>
+    <string name="home_status_service_unverified">Shizuku ei voinut varmistaa, että tämä on sen käynnistämä palvelu. Jos et käynnistänyt sitä itse, pysäytä se ja käynnistä se uudelleen täältä.</string>
+</resources>

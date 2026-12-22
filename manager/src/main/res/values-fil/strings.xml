@@ -105,8 +105,7 @@
     <string name="about_view_source_code">Tingnan ang source code sa %s</string>
     <string name="action_about">Tungkol</string>
     <string name="settings_use_system_color">Gamitin ang kulay ng tema ng sistema</string>
-    <string name="settings_start_on_boot_summary">Pwede itakdang tumakbo agad pagka-boot ang Shizuku sa mga naka-root na device</string>
-    <string name="settings_start_on_boot">Buksan pagka-boot (root)</string>
+    <string name="settings_start_on_boot">Buksan pagka-boot</string>
     <string name="settings_translation_summary">Tulungan kaming isalin ang %s sa iyong wika</string>
     <string name="settings_translation">Sumali sa pagsasalin</string>
     <string name="settings_translation_contributors">Mga nag-ambag sa pagsasalin</string>
@@ -129,9 +128,21 @@
     <string name="toast_copied_to_clipboard">Nakopya sa clipboard ang
 \n%s</string>
     <string name="toast_copied_to_clipboard_with_text">Nakopya ang <b>%s</b> sa clipboard.</string>
-    <string name="dialog_legacy_not_support_title">Hindi sinusuportahan ng %1$s ang makabagong Shizuku (API v11+)</string>
-    <string name="dialog_legacy_not_support_message">Inihinto na ang suporta sa makalumang Shizuku (API v10-). Hindi na rin gagana ang makalumang Shizuku sa mga mas bagong bersyon ng Android.&lt;p&gt;Mangyaring ipaalam sa may-akda ng &lt;b&gt;%1$s&lt;/b&gt; na kailangan na nitong mag-update.</string>
-    <string name="dialog_requesting_legacy_title">Humihiling ng makalumang Shizuku ang %1$s</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Buksan ang Shizuku</string>
-    <string name="dialog_requesting_legacy_message">Suportado ng &lt;b&gt;%1$s&lt;/b&gt; ang makabagong Shizuku, pero humihiling ito nang makalumang Shizuku. Pakitingnan sa Shizuku app kung tumatakbo ba nang maayos ang Shizuku dahil baka ito ay dahil nagkakaproblema ang Shizuku.&lt;p&gt;Hindi na suportado ang makalumang Shizuku simula Marso 2019.</string>
+    <string name="settings_start_on_boot_summary">Awtomatikong simulan ang Shizuku pagkatapos mag-reboot, gamit ang root, o walang root sa pamamagitan ng wireless debugging (Android 13 o mas bago, kailangan ng Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Awtomatikong simulan ang Shizuku pagkatapos mag-reboot sa pamamagitan ng wireless debugging (Android 13 o mas bago, kailangan ng Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Kung walang root, simulan ang Shizuku nang isang beses sa pamamagitan ng wireless debugging (Android 13 o mas bago) para makapagsimula ito nang mag-isa sa pag-boot.</string>
+    <string name="notification_channel_boot_start">Simulan sa pag-boot</string>
+    <string name="notification_boot_start_title">Sinisimulan ang Shizuku</string>
+    <string name="notification_boot_start_working">Sinisimulan sa pamamagitan ng wireless debugging</string>
+    <string name="notification_boot_start_failed_title">Hindi nakapagsimula ang Shizuku sa pag-boot</string>
+    <string name="notification_boot_start_failed_wifi">Walang available na Wi-Fi network. Simulan ang Shizuku mula sa app kapag nakakonekta na.</string>
+    <string name="notification_boot_start_failed_permission">Hindi pinapayagan ang Shizuku na i-on ang wireless debugging. Simulan ito nang isang beses sa pamamagitan ng wireless debugging mula sa app.</string>
+    <string name="notification_boot_start_failed_key">Hindi tinanggap ng wireless debugging ang key ng Shizuku. Mag-pair ulit mula sa app.</string>
+    <string name="notification_boot_start_failed_no_port">Hindi gumana ang wireless debugging. Tingnan kung naka-on ang Mga opsyon ng developer.</string>
+    <string name="notification_boot_start_failed_no_binder">Nasimulan ang server pero hindi ito sumagot.</string>
+    <string name="notification_adb_pairing_stopped_title">Itinigil ang pag-pair</string>
+    <string name="notification_adb_pairing_stopped_text">Walang inilagay na pairing code sa loob ng 10 minuto. I-tap ang Subukang muli para maghanap ulit.</string>
+    <string name="terminal_export_done">Na-export ang mga file</string>
+    <string name="terminal_export_failed">Hindi ma-export ang mga file</string>
+    <string name="home_status_service_unverified">Hindi makumpirma ng Shizuku na ito ang serbisyong sinimulan nito. Kung hindi ikaw ang nagsimula nito, ihinto ito at simulan muli mula rito.</string>
 </resources>

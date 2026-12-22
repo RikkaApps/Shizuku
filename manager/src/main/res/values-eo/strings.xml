@@ -20,4 +20,22 @@
     <string name="home_status_service_not_running">%1$s ne estas funkcianta</string>
     <string name="home_status_service_is_running">%1$s estas funkcianta</string>
     <string name="translation_contributors">JakubFabijan</string>
+    <string name="settings_start_on_boot">Lanĉi je startigo</string>
+    <string name="settings_start_on_boot_summary">Aŭtomate lanĉi Shizuku post restartigo, kun root aŭ sen root per sendrata sencimigo (Android 13 aŭ pli nova, necesas Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Aŭtomate lanĉi Shizuku post restartigo per sendrata sencimigo (Android 13 aŭ pli nova, necesas Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Sen root, lanĉu Shizuku unufoje per sendrata sencimigo (Android 13 aŭ pli nova), por ke ĝi povu mem lanĉiĝi je startigo.</string>
+    <string name="notification_channel_boot_start">Lanĉi je startigo</string>
+    <string name="notification_boot_start_title">Lanĉante Shizuku</string>
+    <string name="notification_boot_start_working">Lanĉante per sendrata sencimigo</string>
+    <string name="notification_boot_start_failed_title">Shizuku ne povis lanĉiĝi je startigo</string>
+    <string name="notification_boot_start_failed_wifi">Neniu Wi-Fi-reto disponeblis. Lanĉu Shizuku el la aplikaĵo post konektiĝo.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku ne rajtas ŝalti sendratan sencimigon. Lanĉu ĝin unufoje per sendrata sencimigo el la aplikaĵo.</string>
+    <string name="notification_boot_start_failed_key">Sendrata sencimigo ne akceptis la ŝlosilon de Shizuku. Parigu denove el la aplikaĵo.</string>
+    <string name="notification_boot_start_failed_no_port">Sendrata sencimigo ne ekfunkciis. Kontrolu, ke la programistaj agordoj estas ŝaltitaj.</string>
+    <string name="notification_boot_start_failed_no_binder">La servilo estis lanĉita sed ne respondis.</string>
+    <string name="notification_adb_pairing_stopped_title">Parigo ĉesis</string>
+    <string name="notification_adb_pairing_stopped_text">Neniu pariga kodo estis enigita dum 10 minutoj. Tuŝu Reprovi por serĉi denove.</string>
+    <string name="terminal_export_done">Dosieroj eksportitaj</string>
+    <string name="terminal_export_failed">Ne eblis eksporti la dosierojn</string>
+    <string name="home_status_service_unverified">Shizuku ne povis konfirmi, ke ĉi tiu estas la servo, kiun ĝi lanĉis. Se vi ne lanĉis ĝin mem, haltigu ĝin kaj relanĉu ĝin de ĉi tie.</string>
 </resources>

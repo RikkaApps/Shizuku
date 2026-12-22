@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">بوٹ پر شروع کریں</string>
+    <string name="settings_start_on_boot_summary">ری بوٹ کے بعد Shizuku خودکار طور پر شروع کریں، روٹ کے ساتھ، یا روٹ کے بغیر وائرلیس ڈیبگنگ کے ذریعے (Android 13 یا بعد کا، Wi-Fi ضروری)</string>
+    <string name="settings_start_on_boot_summary_no_root">ری بوٹ کے بعد وائرلیس ڈیبگنگ کے ذریعے Shizuku خودکار طور پر شروع کریں (Android 13 یا بعد کا، Wi-Fi ضروری)</string>
+    <string name="settings_start_on_boot_needs_wireless">روٹ کے بغیر، Shizuku کو ایک بار وائرلیس ڈیبگنگ کے ذریعے شروع کریں (Android 13 یا بعد کا) تاکہ یہ بوٹ پر خود شروع ہو سکے۔</string>
+    <string name="notification_channel_boot_start">بوٹ پر شروع کریں</string>
+    <string name="notification_boot_start_title">Shizuku شروع ہو رہا ہے</string>
+    <string name="notification_boot_start_working">وائرلیس ڈیبگنگ کے ذریعے شروع ہو رہا ہے</string>
+    <string name="notification_boot_start_failed_title">بوٹ پر Shizuku شروع نہیں ہو سکا</string>
+    <string name="notification_boot_start_failed_wifi">کوئی Wi-Fi نیٹ ورک دستیاب نہیں تھا۔ منسلک ہونے کے بعد ایپ سے Shizuku شروع کریں۔</string>
+    <string name="notification_boot_start_failed_permission">Shizuku کو وائرلیس ڈیبگنگ آن کرنے کی اجازت نہیں ہے۔ ایپ سے اسے ایک بار وائرلیس ڈیبگنگ کے ذریعے شروع کریں۔</string>
+    <string name="notification_boot_start_failed_key">وائرلیس ڈیبگنگ نے Shizuku کی کلید قبول نہیں کی۔ ایپ سے دوبارہ جوڑا بنائیں۔</string>
+    <string name="notification_boot_start_failed_no_port">وائرلیس ڈیبگنگ شروع نہیں ہوئی۔ چیک کریں کہ ڈویلپر کے اختیارات آن ہیں۔</string>
+    <string name="notification_boot_start_failed_no_binder">سرور شروع ہو گیا لیکن اس نے جواب نہیں دیا۔</string>
+    <string name="notification_adb_pairing_stopped_title">جوڑا بنانا روک دیا گیا</string>
+    <string name="notification_adb_pairing_stopped_text">10 منٹ کے اندر کوئی جوڑا بنانے کا کوڈ درج نہیں کیا گیا۔ دوبارہ تلاش کرنے کے لیے دوبارہ کوشش کریں پر ٹیپ کریں۔</string>
+    <string name="terminal_export_done">فائلیں برآمد ہو گئیں</string>
+    <string name="terminal_export_failed">فائلیں برآمد نہیں ہو سکیں</string>
+    <string name="home_status_service_unverified">Shizuku تصدیق نہیں کر سکا کہ یہ وہی سروس ہے جو اس نے شروع کی تھی۔ اگر آپ نے اسے خود شروع نہیں کیا تو اسے روکیں اور یہاں سے دوبارہ شروع کریں۔</string>
+</resources>

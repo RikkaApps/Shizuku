@@ -21,13 +21,16 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.*
 import moe.shizuku.manager.databinding.AdbPairDialogBinding
 import rikka.lifecycle.viewModels
+import java.io.IOException
 import java.net.ConnectException
 
 @RequiresApi(VERSION_CODES.R)
@@ -36,6 +39,9 @@ class AdbPairDialogFragment : DialogFragment() {
     private lateinit var binding: AdbPairDialogBinding
 
     private val viewModel by viewModels { ViewModel(requireContext()) }
+
+    /** The port last announced and put in the field, or -1. */
+    private var lastAnnouncedPort = -1
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val context = requireContext()
@@ -92,6 +98,14 @@ class AdbPairDialogFragment : DialogFragment() {
         }
 
         viewModel.port.observe(this) {
+            // A port the user typed is not replaced by one announced later: any app can announce
+            // one, and the one Settings shows next to the code is the one to use.
+            // Lost included: a port the user set stays, and the code with it, whatever comes after.
+            val shown = binding.port.editText!!.text.toString()
+            if (lastAnnouncedPort != -1 && shown != lastAnnouncedPort.toString()) {
+                return@observe
+            }
+            lastAnnouncedPort = it
             if (it == -1) {
                 dialog.setTitle(R.string.dialog_adb_pairing_discovery)
                 binding.text1.isVisible = true
@@ -103,6 +117,8 @@ class AdbPairDialogFragment : DialogFragment() {
                 dialog.setTitle(R.string.dialog_adb_pairing_title)
                 binding.text1.isVisible = false
                 binding.pairingCode.isVisible = true
+                // Shown, to compare with the port Settings shows, and to correct.
+                binding.port.isVisible = true
                 binding.port.editText!!.setText(it.toString())
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).isVisible = true
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isVisible = false
@@ -141,6 +157,12 @@ class AdbPairDialogFragment : DialogFragment() {
                         Toast.makeText(context, context.getString(R.string.adb_error_key_store), Toast.LENGTH_LONG)
                             .apply { setGravity(Gravity.CENTER, 0, 0) }.show()
                     }
+                    else -> {
+                        // Anything else, a dropped connection among them: said, as the dialog
+                        // otherwise stayed as it was and the tap on OK seemed to do nothing.
+                        Toast.makeText(context, R.string.notification_adb_pairing_failed_title, Toast.LENGTH_LONG)
+                            .apply { setGravity(Gravity.CENTER, 0, 0) }.show()
+                    }
                 }
             }
         }
@@ -173,33 +195,60 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
         adbMdns.start()
     }
 
+    /** The pairing under way, ended with the dialog: it may be waiting on whatever answered. */
+    @Volatile
+    private var activeClient: AdbPairingClient? = null
+
+    /** On the main thread only. */
+    private var pairing: Job? = null
+
     fun run(port: Int, password: String) {
-        GlobalScope.launch(Dispatchers.IO) {
+        // One at a time: a second tap on OK started a second pairing with the same code, which
+        // can be used once, and the first was no longer ended with the dialog.
+        if (pairing?.isActive == true) return
+        pairing = viewModelScope.launch(Dispatchers.IO) {
             val host = "127.0.0.1"
 
             val key = try {
-                AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+                AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getState()), "shizuku")
             } catch (e: Throwable) {
                 e.printStackTrace()
                 _result.postValue(AdbKeyException(e))
                 return@launch
             }
 
-            AdbPairingClient(host, port, password, key).runCatching {
-                start()
+            // Closed while the key was made, when there was no client yet to abort: it would
+            // still connect and spend the code.
+            if (cleared || !isActive) return@launch
+
+            runCatching {
+                AdbPairingClient(host, port, password, key).use {
+                    activeClient = it
+                    try {
+                        // Closed between the check above and now: onCleared found no client.
+                        if (cleared) it.abort()
+                        it.start()
+                    } finally {
+                        activeClient = null
+                    }
+                }
             }.onFailure {
                 _result.postValue(it)
                 it.printStackTrace()
             }.onSuccess {
-                if (it) {
-                    _result.postValue(null)
-                }
+                _result.postValue(if (it) null else IOException("the peer did not go through with the pairing"))
             }
         }
     }
 
+    @Volatile
+    private var cleared = false
+
     override fun onCleared() {
         super.onCleared()
+        cleared = true
         adbMdns.stop()
+        // Aborted, not closed: closing frees what the pairing thread may be using right then.
+        activeClient?.abort()
     }
 }

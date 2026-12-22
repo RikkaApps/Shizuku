@@ -49,6 +49,25 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/rish_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="16dp"
+            android:minHeight="48dp"
+            android:saveEnabled="false"
+            android:text="@string/rish_access"
+            android:textSize="16sp" />
+
+        <TextView
+            style="@style/TerminalTutorialText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/rish_access_summary"
+            android:textColor="?android:textColorSecondary" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

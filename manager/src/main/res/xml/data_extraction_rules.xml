@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The settings only, which live in device-protected storage (ShizukuSettings). What belongs to this
+     device, the paired ADB key among it, is in state.xml beside them and is not backed up. -->
 <data-extraction-rules>
     <cloud-backup>
         <include
-            domain="sharedpref"
+            domain="device_sharedpref"
             path="settings.xml" />
     </cloud-backup>
     <device-transfer>
         <include
-            domain="sharedpref"
+            domain="device_sharedpref"
             path="settings.xml" />
     </device-transfer>
 </data-extraction-rules>

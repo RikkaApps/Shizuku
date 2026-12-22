@@ -4,6 +4,7 @@ import android.app.ActivityThread;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -26,10 +27,19 @@ public class ShizukuSettings {
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
 
+    /** Not in the backup rules: what holds for this device, or this boot, only. */
+    private static final String STATE_NAME = "state";
+
     private static SharedPreferences sPreferences;
+    private static SharedPreferences sState;
 
     public static SharedPreferences getPreferences() {
         return sPreferences;
+    }
+
+    /** What this app keeps for itself on this device, which is not a setting and not backed up. */
+    public static SharedPreferences getState() {
+        return sState;
     }
 
     @NonNull
@@ -60,6 +70,38 @@ public class ShizukuSettings {
         if (sPreferences == null) {
             sPreferences = getSettingsStorageContext(context)
                     .getSharedPreferences(NAME, Context.MODE_PRIVATE);
+            sState = getSettingsStorageContext(context)
+                    .getSharedPreferences(STATE_NAME, Context.MODE_PRIVATE);
+            moveState();
+        }
+    }
+
+    /** Takes the state earlier versions kept among the settings out of them. */
+    private static void moveState() {
+        // The key adbd was paired with, for this device only, was backed up with the settings.
+        String adbKey = sPreferences.getString("adbkey", null);
+        if (adbKey != null && (sState.contains("adbkey")
+                || sState.edit().putString("adbkey", adbKey).commit())) {
+            sPreferences.edit().remove("adbkey").apply();
+        }
+        if (sPreferences.contains("watchdog_boot_count")) {
+            sState.edit()
+                    .putBoolean("watchdog_paused", sPreferences.getBoolean("watchdog_paused", false))
+                    .putInt("watchdog_boot_count", sPreferences.getInt("watchdog_boot_count", -1))
+                    .commit();
+        }
+        String token = sPreferences.getString("start_token", null);
+        if (token != null) {
+            sState.edit()
+                    .putString("start_tokens", token)
+                    .putInt("start_token_boot", sPreferences.getInt("start_token_boot", -2))
+                    .commit();
+        }
+        if (token != null || sPreferences.contains("watchdog_boot_count") || sPreferences.contains("watchdog_paused")) {
+            sPreferences.edit()
+                    .remove("watchdog_paused").remove("watchdog_boot_count")
+                    .remove("start_token").remove("start_token_boot")
+                    .apply();
         }
     }
 
@@ -93,11 +135,23 @@ public class ShizukuSettings {
         return getPreferences().getInt(NIGHT_MODE, defValue);
     }
 
-    public static Locale getLocale() {
+    public static boolean isFollowingSystemLocale() {
         String tag = getPreferences().getString(LANGUAGE, null);
-        if (TextUtils.isEmpty(tag) || "SYSTEM".equals(tag)) {
-            return Locale.getDefault();
+        return TextUtils.isEmpty(tag) || "SYSTEM".equals(tag);
+    }
+
+    public static Locale getLocale() {
+        if (isFollowingSystemLocale()) {
+            return getSystemLocale();
         }
-        return Locale.forLanguageTag(tag);
+        return Locale.forLanguageTag(getPreferences().getString(LANGUAGE, null));
+    }
+
+    /**
+     * The language the system gives this app now: the device language, or the app language set in
+     * the system settings. Read each time, as it changes while the process lives.
+     */
+    public static Locale getSystemLocale() {
+        return Resources.getSystem().getConfiguration().getLocales().get(0);
     }
 }

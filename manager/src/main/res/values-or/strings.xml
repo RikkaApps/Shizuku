@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">ବୁଟ୍ ସମୟରେ ଆରମ୍ଭ କରନ୍ତୁ</string>
+    <string name="settings_start_on_boot_summary">ପୁନଃବୁଟ୍ ପରେ Shizuku ସ୍ୱୟଂଚାଳିତ ଭାବେ ଆରମ୍ଭ କରନ୍ତୁ, ରୁଟ୍ ସହିତ, କିମ୍ବା ରୁଟ୍ ବିନା ୱାୟାରଲେସ୍ ଡିବଗିଂ ମାଧ୍ୟମରେ (Android 13 କିମ୍ବା ପରବର୍ତ୍ତୀ, Wi-Fi ଆବଶ୍ୟକ)</string>
+    <string name="settings_start_on_boot_summary_no_root">ପୁନଃବୁଟ୍ ପରେ ୱାୟାରଲେସ୍ ଡିବଗିଂ ମାଧ୍ୟମରେ Shizuku ସ୍ୱୟଂଚାଳିତ ଭାବେ ଆରମ୍ଭ କରନ୍ତୁ (Android 13 କିମ୍ବା ପରବର୍ତ୍ତୀ, Wi-Fi ଆବଶ୍ୟକ)</string>
+    <string name="settings_start_on_boot_needs_wireless">ରୁଟ୍ ବିନା, ୱାୟାରଲେସ୍ ଡିବଗିଂ ମାଧ୍ୟମରେ Shizuku ଥରେ ଆରମ୍ଭ କରନ୍ତୁ (Android 13 କିମ୍ବା ପରବର୍ତ୍ତୀ), ଯାହାଦ୍ୱାରା ଏହା ବୁଟ୍ ସମୟରେ ନିଜେ ଆରମ୍ଭ ହୋଇପାରିବ।</string>
+    <string name="notification_channel_boot_start">ବୁଟ୍ ସମୟରେ ଆରମ୍ଭ କରନ୍ତୁ</string>
+    <string name="notification_boot_start_title">Shizuku ଆରମ୍ଭ ହେଉଛି</string>
+    <string name="notification_boot_start_working">ୱାୟାରଲେସ୍ ଡିବଗିଂ ମାଧ୍ୟମରେ ଆରମ୍ଭ ହେଉଛି</string>
+    <string name="notification_boot_start_failed_title">ବୁଟ୍ ସମୟରେ Shizuku ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ</string>
+    <string name="notification_boot_start_failed_wifi">କୌଣସି Wi-Fi ନେଟୱାର୍କ ଉପଲବ୍ଧ ନଥିଲା। ସଂଯୁକ୍ତ ହେବା ପରେ ଆପରୁ Shizuku ଆରମ୍ଭ କରନ୍ତୁ।</string>
+    <string name="notification_boot_start_failed_permission">Shizuku କୁ ୱାୟାରଲେସ୍ ଡିବଗିଂ ଚାଲୁ କରିବାକୁ ଅନୁମତି ନାହିଁ। ଆପରୁ ଥରେ ୱାୟାରଲେସ୍ ଡିବଗିଂ ମାଧ୍ୟମରେ ଏହାକୁ ଆରମ୍ଭ କରନ୍ତୁ।</string>
+    <string name="notification_boot_start_failed_key">ୱାୟାରଲେସ୍ ଡିବଗିଂ Shizuku ର କି ଗ୍ରହଣ କଲା ନାହିଁ। ଆପରୁ ପୁଣି ପେୟାର କରନ୍ତୁ।</string>
+    <string name="notification_boot_start_failed_no_port">ୱାୟାରଲେସ୍ ଡିବଗିଂ ଆରମ୍ଭ ହେଲା ନାହିଁ। ଡେଭେଲପର୍ ବିକଳ୍ପ ଚାଲୁ ଅଛି କି ନାହିଁ ଯାଞ୍ଚ କରନ୍ତୁ।</string>
+    <string name="notification_boot_start_failed_no_binder">ସର୍ଭର ଆରମ୍ଭ ହେଲା କିନ୍ତୁ ଉତ୍ତର ଦେଲା ନାହିଁ।</string>
+    <string name="notification_adb_pairing_stopped_title">ପେୟାରିଂ ବନ୍ଦ ହେଲା</string>
+    <string name="notification_adb_pairing_stopped_text">10 ମିନିଟ ମଧ୍ୟରେ କୌଣସି ପେୟାରିଂ କୋଡ୍ ଦିଆଯାଇନଥିଲା। ପୁଣି ଖୋଜିବାକୁ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ଟାପ୍ କରନ୍ତୁ।</string>
+    <string name="terminal_export_done">ଫାଇଲଗୁଡ଼ିକ ରପ୍ତାନି ହେଲା</string>
+    <string name="terminal_export_failed">ଫାଇଲଗୁଡ଼ିକ ରପ୍ତାନି କରାଯାଇପାରିଲା ନାହିଁ</string>
+    <string name="home_status_service_unverified">ଏହା Shizuku ଆରମ୍ଭ କରିଥିବା ସେବା ବୋଲି ନିଶ୍ଚିତ କରାଯାଇପାରିଲା ନାହିଁ। ଯଦି ଆପଣ ନିଜେ ଏହାକୁ ଆରମ୍ଭ କରିନାହାଁନ୍ତି, ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ ଏବଂ ଏଠାରୁ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ।</string>
+</resources>

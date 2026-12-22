@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Otevřít Shizuku</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s &lt;/b&gt; má podporu pro moderní Shizuku, ale vyžaduje starší Shizuku. Mohlo by to být proto, že Shizuku není spuštěno, zkontrolujte aplikaci Shizuku. &lt;p&gt; Podpora staršího Shizuku je od března 2019 ukončena.</string>
-    <string name="dialog_requesting_legacy_title">%1$s vyžaduje starší Shizuku</string>
-    <string name="dialog_legacy_not_support_message">Podpora starší verze Shizuku je od března 2019. Starší verze Shizuku také nefunguje na novějších systémech Android. &lt;p&gt; O aktualizaci požádejte vývojáře &lt;b&gt;%1$s &lt;/b&gt;.</string>
-    <string name="dialog_legacy_not_support_title">%1$s nepodporuje moderní Shizuku</string>
     <string name="toast_copied_to_clipboard_with_text">&lt;b&gt;%s&lt;/b&gt; byl zkopírován do schránky.</string>
     <string name="toast_copied_to_clipboard">%s
 \nbyl zkopírován do schránky.</string>
@@ -23,8 +18,7 @@
     <string name="action_stop">Zastavit Shizuku</string>
     <string name="about_view_source_code">Zobrazit zdrojový kód na %su</string>
     <string name="action_about">O Shizuku</string>
-    <string name="settings_start_on_boot_summary">U rootovaných zařízení je Shizuku schopen automaticky spustit při spuštění</string>
-    <string name="settings_start_on_boot">Spustit při spuštění (root)</string>
+    <string name="settings_start_on_boot">Spustit při spuštění</string>
     <string name="settings_translation_summary">Pomozte nám přeložit %s do vašeho jazyka</string>
     <string name="settings_translation">Podílet se na překladu</string>
     <string name="settings_translation_contributors">Přispěvatelé překladu</string>
@@ -133,4 +127,21 @@
 \nFunkce exportu používá SAF (Storage Access Framework - \"Rámcový přístup k úložišti\"). Je nahlašováno že MIUI rozbíjí funkce SAF. Pokud používáte MIUI, možná budete muset extraktovat ty soubory z apk Shizuku nebo je stáhnout z GitHubu.</string>
     <string name="notification_adb_pairing_searching_for_service_title">Hledání párovací služby</string>
     <string name="adb_pairing_tutorial_content_left_is_clickable">Prosím pamatujte, levá strana možnosti \"Bezdrátové ladění\" se dá rozkliknout, což otevře novou stranu. Pouhé přepnutí přepínače napravo je nesprávné.</string>
+    <string name="settings_start_on_boot_summary">Automaticky spustit Shizuku po restartu, s rootem, nebo bez rootu přes bezdrátové ladění (Android 13 nebo novější, nutná Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Automaticky spustit Shizuku po restartu přes bezdrátové ladění (Android 13 nebo novější, nutná Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Bez rootu spusťte Shizuku jednou přes bezdrátové ladění (Android 13 nebo novější), aby se mohlo samo spouštět při startu.</string>
+    <string name="notification_channel_boot_start">Spustit při startu</string>
+    <string name="notification_boot_start_title">Spouštění Shizuku</string>
+    <string name="notification_boot_start_working">Spouštění přes bezdrátové ladění</string>
+    <string name="notification_boot_start_failed_title">Shizuku se při startu nepodařilo spustit</string>
+    <string name="notification_boot_start_failed_wifi">Nebyla k dispozici žádná síť Wi-Fi. Po připojení spusťte Shizuku z aplikace.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku nemá povolení zapnout bezdrátové ladění. Spusťte ho jednou přes bezdrátové ladění z aplikace.</string>
+    <string name="notification_boot_start_failed_key">Bezdrátové ladění nepřijalo klíč Shizuku. Spárujte znovu z aplikace.</string>
+    <string name="notification_boot_start_failed_no_port">Bezdrátové ladění se nespustilo. Zkontrolujte, že jsou zapnuté Možnosti pro vývojáře.</string>
+    <string name="notification_boot_start_failed_no_binder">Server byl spuštěn, ale neodpověděl.</string>
+    <string name="notification_adb_pairing_stopped_title">Párování zastaveno</string>
+    <string name="notification_adb_pairing_stopped_text">Během 10 minut nebyl zadán žádný párovací kód. Klepnutím na Zkusit znovu začnete hledat znovu.</string>
+    <string name="terminal_export_done">Soubory exportovány</string>
+    <string name="terminal_export_failed">Soubory se nepodařilo exportovat</string>
+    <string name="home_status_service_unverified">Shizuku nemohlo ověřit, že jde o službu, kterou spustilo. Pokud jste ji nespustili sami, zastavte ji a spusťte ji znovu odtud.</string>
 </resources>

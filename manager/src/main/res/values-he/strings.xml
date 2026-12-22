@@ -13,4 +13,22 @@
     <string name="home_adb_dialog_view_command_copy_button">העתק</string>
     <string name="home_wireless_adb_description">באנדרואיד 11 ומעלה, אתם יכולים להפעיל ניפוי באגים אלחוטי ולהתחיל את Shizuku ישירות מהמכשיר שלכם, ללא חיבור למחשב. קודם כל, הביטו בבקשה במדריך.</string>
     <string name="home_wireless_adb_title">התחל עם ניפוי באגים אלחוטי</string>
+    <string name="settings_start_on_boot">הפעלה בעת אתחול</string>
+    <string name="settings_start_on_boot_summary">הפעלה אוטומטית של Shizuku לאחר אתחול, עם root או בלי root דרך ניפוי באגים אלחוטי (Android 13 ומעלה, נדרש Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">הפעלה אוטומטית של Shizuku לאחר אתחול דרך ניפוי באגים אלחוטי (Android 13 ומעלה, נדרש Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">בלי root, יש להפעיל את Shizuku פעם אחת דרך ניפוי באגים אלחוטי (Android 13 ומעלה) כדי שיוכל להפעיל את עצמו בעת אתחול.</string>
+    <string name="notification_channel_boot_start">הפעלה בעת אתחול</string>
+    <string name="notification_boot_start_title">Shizuku מופעל</string>
+    <string name="notification_boot_start_working">מופעל דרך ניפוי באגים אלחוטי</string>
+    <string name="notification_boot_start_failed_title">לא ניתן היה להפעיל את Shizuku בעת האתחול</string>
+    <string name="notification_boot_start_failed_wifi">לא הייתה רשת Wi-Fi זמינה. יש להפעיל את Shizuku מהאפליקציה לאחר ההתחברות.</string>
+    <string name="notification_boot_start_failed_permission">ל-Shizuku אין הרשאה להפעיל ניפוי באגים אלחוטי. יש להפעיל אותו פעם אחת דרך ניפוי באגים אלחוטי מהאפליקציה.</string>
+    <string name="notification_boot_start_failed_key">ניפוי הבאגים האלחוטי לא קיבל את המפתח של Shizuku. יש לבצע התאמה מחדש מהאפליקציה.</string>
+    <string name="notification_boot_start_failed_no_port">ניפוי הבאגים האלחוטי לא עלה. יש לוודא שאפשרויות למפתחים מופעלות.</string>
+    <string name="notification_boot_start_failed_no_binder">השרת הופעל אך לא הגיב.</string>
+    <string name="notification_adb_pairing_stopped_title">ההתאמה הופסקה</string>
+    <string name="notification_adb_pairing_stopped_text">לא הוזן קוד התאמה בתוך 10 דקות. יש להקיש על ניסיון חוזר כדי לחפש שוב.</string>
+    <string name="terminal_export_done">הקבצים יוצאו</string>
+    <string name="terminal_export_failed">לא ניתן לייצא את הקבצים</string>
+    <string name="home_status_service_unverified">Shizuku לא הצליח לאשר שזהו השירות שהוא הפעיל. אם לא הפעלת אותו בעצמך, יש לעצור אותו ולהפעיל אותו שוב מכאן.</string>
 </resources>

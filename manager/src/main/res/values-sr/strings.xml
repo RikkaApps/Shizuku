@@ -38,4 +38,22 @@
     <string name="adb_pairing_tutorial_title">Uparite Shizuku sa Vašim uređajem</string>
     <string name="adb_pairing_tutorial_content_notification">Notifikacija iz Shizuku aplikacije će Vam pomoći da dovršite uparivanje.</string>
     <string name="adb_pairing_tutorial_content_steps">Otvorite sekciju \"Razvojne opcije programera\" - \"Bežično otklanjanje grešaka\". Dodirnite \"Uparivanje uređaja pomoću kóda za uparivanje\" i pojaviće Vam se 6-cifreni kód.</string>
+    <string name="settings_start_on_boot">Покрени при покретању система</string>
+    <string name="settings_start_on_boot_summary">Аутоматски покрени Shizuku после поновног покретања, са root-ом или без root-а преко бежичног отклањања грешака (Android 13 или новији, потребан Wi-Fi)</string>
+    <string name="settings_start_on_boot_summary_no_root">Аутоматски покрени Shizuku после поновног покретања преко бежичног отклањања грешака (Android 13 или новији, потребан Wi-Fi)</string>
+    <string name="settings_start_on_boot_needs_wireless">Без root-а покрените Shizuku једном преко бежичног отклањања грешака (Android 13 или новији) да би могао сам да се покреће при покретању система.</string>
+    <string name="notification_channel_boot_start">Покрени при покретању система</string>
+    <string name="notification_boot_start_title">Покреће се Shizuku</string>
+    <string name="notification_boot_start_working">Покретање преко бежичног отклањања грешака</string>
+    <string name="notification_boot_start_failed_title">Shizuku није могао да се покрене при покретању система</string>
+    <string name="notification_boot_start_failed_wifi">Ниједна Wi-Fi мрежа није била доступна. Покрените Shizuku из апликације када се повежете.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku нема дозволу да укључи бежично отклањање грешака. Покрените га једном преко бежичног отклањања грешака из апликације.</string>
+    <string name="notification_boot_start_failed_key">Бежично отклањање грешака није прихватило Shizuku кључ. Поново упарите из апликације.</string>
+    <string name="notification_boot_start_failed_no_port">Бежично отклањање грешака се није укључило. Проверите да ли су укључене опције за програмере.</string>
+    <string name="notification_boot_start_failed_no_binder">Сервер је покренут, али није одговорио.</string>
+    <string name="notification_adb_pairing_stopped_title">Упаривање је заустављено</string>
+    <string name="notification_adb_pairing_stopped_text">Кôд за упаривање није унет у року од 10 минута. Додирните Покушај поново да бисте поново тражили.</string>
+    <string name="terminal_export_done">Датотеке су извезене</string>
+    <string name="terminal_export_failed">Датотеке није могуће извести</string>
+    <string name="home_status_service_unverified">Shizuku није могао да потврди да је ово услуга коју је покренуо. Ако је нисте сами покренули, зауставите је и поново покрените одавде.</string>
 </resources>

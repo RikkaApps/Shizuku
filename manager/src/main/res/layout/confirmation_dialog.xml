@@ -30,6 +30,18 @@
         tools:text="@string/permission_warning_template" />
 
     <TextView
+        android:id="@+id/unverified"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp"
+        android:text="@string/home_status_service_unverified"
+        android:textColor="?colorError"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@android:id/button1"
         style="@style/GrantPermissionsButtons.Top"
         android:text="@string/grant_dialog_button_allow_always" />

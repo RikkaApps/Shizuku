@@ -16,17 +16,12 @@
     <string name="home_adb_dialog_view_command_button_send">发送</string>
     <string name="home_adb_button_view_command">查看指令</string>
     <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* 还有一些其他注意事项，请确认你已阅读帮助。]]></string>
-    <string name="dialog_legacy_not_support_title">%1$s 不支持现代 Shizuku</string>
-    <string name="dialog_legacy_not_support_message"><![CDATA[旧式 Shizuku 已于 2019 年 3 月被弃用。此外，旧式 Shizuku 无法在较新版本的 Android 系统上工作。<p>请要求 <b>%1$s</b> 的开发者进行更新。]]></string>
-    <string name="dialog_requesting_legacy_title">%1$s 正在请求旧式 Shizuku</string>
-    <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> 支持现代 Shizuku，但它正在请求旧式 Shizuku。这可能是因为 Shizuku 没有运行，请在 Shizuku 应用内检查。<p>旧式 Shizuku 已于 2019 年 3 月被弃用。]]></string>
     <string name="home_app_management_title">应用管理</string>
     <plurals name="home_app_management_authorized_apps_count">
         <item quantity="other"><![CDATA[已授权 %d 个应用]]></item>
     </plurals>
     <string name="home_app_management_view_authorized_apps">点按以管理授权的应用</string>
     <string name="toast_copied_to_clipboard">%s\n已被复制到剪贴板。</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">打开 Shizuku</string>
     <string name="action_about">关于</string>
     <string name="about_view_source_code"><![CDATA[在 %s 查看源码]]></string>
     <string name="settings_title">设置</string>
@@ -82,8 +77,7 @@
 \n配对过程开始后，您将能够输入配对码。</string>
     <string name="development_settings">开发者选项</string>
     <string name="home_root_description_sui"><![CDATA[如果您正在使用 Magisk，可以尝试 %1$s。对于 root 用户，它将最终取代 Shizuku。注意，已有的应用需要一点点修改来使用 %2$s。]]></string>
-    <string name="settings_start_on_boot_summary">对于已 root 设备，Shizuku 可以开机启动</string>
-    <string name="settings_start_on_boot">开机启动（root）</string>
+    <string name="settings_start_on_boot">开机启动</string>
     <string name="permission_warning_template"><![CDATA[要允许<b>%1$s</b>%2$s吗？]]></string>
     <string name="grant_dialog_button_allow_always">始终允许</string>
     <string name="grant_dialog_button_deny">拒绝</string>
@@ -128,4 +122,21 @@
     <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+    <string name="settings_start_on_boot_summary">重启后自动启动 Shizuku：使用 root，或在没有 root 时通过无线调试启动（Android 13 或更高版本，需要 Wi-Fi）</string>
+    <string name="settings_start_on_boot_summary_no_root">重启后通过无线调试自动启动 Shizuku（Android 13 或更高版本，需要 Wi-Fi）</string>
+    <string name="settings_start_on_boot_needs_wireless">没有 root 时，请先通过无线调试启动一次 Shizuku（Android 13 或更高版本），之后它就能在开机时自行启动。</string>
+    <string name="notification_channel_boot_start">开机时启动</string>
+    <string name="notification_boot_start_title">正在启动 Shizuku</string>
+    <string name="notification_boot_start_working">正在通过无线调试启动</string>
+    <string name="notification_boot_start_failed_title">开机时无法启动 Shizuku</string>
+    <string name="notification_boot_start_failed_wifi">没有可用的 Wi-Fi 网络。连接后请从应用中启动 Shizuku。</string>
+    <string name="notification_boot_start_failed_permission">Shizuku 无权开启无线调试。请从应用中通过无线调试启动一次。</string>
+    <string name="notification_boot_start_failed_key">无线调试未接受 Shizuku 的密钥。请从应用中重新配对。</string>
+    <string name="notification_boot_start_failed_no_port">无线调试未能启动。请检查开发者选项是否已开启。</string>
+    <string name="notification_boot_start_failed_no_binder">服务已启动，但没有响应。</string>
+    <string name="notification_adb_pairing_stopped_title">配对已停止</string>
+    <string name="notification_adb_pairing_stopped_text">10 分钟内未输入配对码。点按“重试”以重新搜索。</string>
+    <string name="terminal_export_done">文件已导出</string>
+    <string name="terminal_export_failed">无法导出文件</string>
+    <string name="home_status_service_unverified">Shizuku 无法确认这是由它启动的服务。如果不是您自己启动的，请停止该服务，然后从这里重新启动。</string>
 </resources>

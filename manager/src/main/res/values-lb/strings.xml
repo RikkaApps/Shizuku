@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="settings_start_on_boot">Beim Opstarten starten</string>
+    <string name="settings_start_on_boot_summary">Shizuku no engem Neistart automatesch starten, mat Root oder ouni Root iwwer drotlost Debugging (Android 13 oder méi nei, WLAN néideg)</string>
+    <string name="settings_start_on_boot_summary_no_root">Shizuku no engem Neistart automatesch iwwer drotlost Debugging starten (Android 13 oder méi nei, WLAN néideg)</string>
+    <string name="settings_start_on_boot_needs_wireless">Ouni Root, start Shizuku eemol iwwer drotlost Debugging (Android 13 oder méi nei), fir datt et sech beim Opstarten selwer starte kann.</string>
+    <string name="notification_channel_boot_start">Beim Opstarten starten</string>
+    <string name="notification_boot_start_title">Shizuku gëtt gestart</string>
+    <string name="notification_boot_start_working">Start iwwer drotlost Debugging</string>
+    <string name="notification_boot_start_failed_title">Shizuku konnt beim Opstarten net starten</string>
+    <string name="notification_boot_start_failed_wifi">Et war keen WLAN disponibel. Start Shizuku aus der App, soubal s du verbonne bass.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku däerf drotlost Debugging net uschalten. Start et eemol iwwer drotlost Debugging aus der App.</string>
+    <string name="notification_boot_start_failed_key">Drotlost Debugging huet de Schlëssel vu Shizuku net akzeptéiert. Koppel nach eng Kéier aus der App.</string>
+    <string name="notification_boot_start_failed_no_port">Drotlost Debugging ass net ugaangen. Kuck, ob d\'Entwéckleroptiounen ageschalt sinn.</string>
+    <string name="notification_boot_start_failed_no_binder">De Server gouf gestart, huet awer net geäntwert.</string>
+    <string name="notification_adb_pairing_stopped_title">Koppelen gestoppt</string>
+    <string name="notification_adb_pairing_stopped_text">Bannent 10 Minutten gouf kee Koppelcode aginn. Tipp op Nach eng Kéier fir nei ze sichen.</string>
+    <string name="terminal_export_done">Fichieren exportéiert</string>
+    <string name="terminal_export_failed">D\'Fichiere konnten net exportéiert ginn</string>
+    <string name="home_status_service_unverified">Shizuku konnt net bestätegen, datt dëst de Service ass, deen et gestart huet. Wann Dir en net selwer gestart hutt, stoppt en a start en nei vun hei aus.</string>
+</resources>

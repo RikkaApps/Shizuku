@@ -26,7 +26,7 @@ import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 import java.net.Inet4Address
 
-class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: View) :
+class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBinding, root: View) :
     BaseViewHolder<Any?>(root) {
 
     companion object {
@@ -39,7 +39,7 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
 
     init {
         binding.button1.setOnClickListener { v: View ->
-            onAdbClicked(v.context)
+            withLocalNetworkPermission(v.context) { onAdbClicked(v.context) }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -47,7 +47,7 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
                 CustomTabsHelper.launchUrlOrCopy(v.context, Helps.ADB_ANDROID11.get())
             }
             binding.button2.setOnClickListener { v: View ->
-                onPairClicked(v.context)
+                withLocalNetworkPermission(v.context) { onPairClicked(v.context) }
             }
             binding.text1.movementMethod = LinkMovementMethod.getInstance()
             binding.text1.text = context.getString(R.string.home_wireless_adb_description)
@@ -60,8 +60,16 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         }
     }
 
-    override fun onBind(payloads: MutableList<Any>) {
-        super.onBind(payloads)
+    override fun onBind() {
+        // Starting again replaces a running server, so that is what the button says.
+        val running = data == true
+        binding.button1.setText(if (running) R.string.home_root_button_restart else R.string.home_root_button_start)
+        binding.button1.setIconResource(if (running) R.drawable.ic_server_restart else R.drawable.ic_server_start_24dp)
+    }
+
+    private fun withLocalNetworkPermission(context: Context, action: () -> Unit) {
+        (context.asActivity<FragmentActivity>() as? HomeActivity)?.withLocalNetworkPermission(action)
+            ?: action()
     }
 
     private fun onAdbClicked(context: Context) {
@@ -77,6 +85,8 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
                 putExtra(StarterActivity.EXTRA_IS_ROOT, false)
                 putExtra(StarterActivity.EXTRA_HOST, host)
                 putExtra(StarterActivity.EXTRA_PORT, port)
+                // The legacy TCP port (adb tcpip): its adbd does not use TLS.
+                putExtra(StarterActivity.EXTRA_REQUIRE_TLS, false)
             }
             context.startActivity(intent)
         } else {

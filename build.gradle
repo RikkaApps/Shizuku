@@ -1,5 +1,24 @@
+buildscript {
+    dependencies {
+        // Newer than what the Android Gradle plugin asks for, which have known vulnerabilities.
+        // Used while building only: none of them is in the APK.
+        constraints {
+            classpath("org.jdom:jdom2:2.0.6.1")
+            classpath("org.bitbucket.b_c:jose4j:0.9.6")
+            classpath("org.apache.commons:commons-lang3:3.18.0")
+            classpath("org.bouncycastle:bcprov-jdk18on:1.82")
+            classpath("org.bouncycastle:bcpkix-jdk18on:1.82")
+            classpath("org.bouncycastle:bcutil-jdk18on:1.82")
+        }
+    }
+}
+
 plugins {
     id("idea")
+    // Loaded once here for every subproject: the Kotlin plugin breaks when each one loads its own.
+    id("com.android.application") apply false
+    id("com.android.library") apply false
+    id("org.jetbrains.kotlin.android") apply false
 }
 
 idea.module {
@@ -9,12 +28,17 @@ idea.module {
 subprojects {
     plugins.withId("com.android.base") {
         android {
-            compileSdk = 36
-            buildToolsVersion = "36.0.0"
-            ndkVersion = "29.0.13113456"
+            // As the API builds: Android 17 QPR2 SDK (37.2), build tools 37, NDK 30.
+            compileSdk {
+                version = release(37) {
+                    minorApiLevel = 2
+                }
+            }
+            buildToolsVersion = "37.0.0"
+            ndkVersion = "30.0.16248370"
             defaultConfig {
                 minSdk = 24
-                targetSdk = 36
+                targetSdk = 37
             }
             compileOptions {
                 sourceCompatibility = JavaVersion.VERSION_21
@@ -25,8 +49,15 @@ subprojects {
 }
 
 apply from: 'api/manifest.gradle'
-def gitCommitId = 'git rev-parse --short HEAD'.execute([], project.rootDir).text.trim()
-def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
+// Through providers.exec: Gradle 9 deprecates starting processes at configuration time otherwise.
+def git = { String... args ->
+    providers.exec {
+        commandLine(['git'] + args.toList())
+        workingDir = rootDir
+    }.standardOutput.asText.get().trim()
+}
+def gitCommitId = git('rev-parse', '--short', 'HEAD')
+def gitCommitCount = Integer.parseInt(git('rev-list', '--count', 'HEAD'))
 def baseVersionName = "${api_version_major}.6.0"
 ext {
     versionCode = gitCommitCount

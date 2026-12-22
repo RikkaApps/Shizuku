@@ -3,6 +3,7 @@ package moe.shizuku.manager.home
 import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import android.app.Dialog
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -43,7 +44,8 @@ class AdbDialogFragment : DialogFragment() {
             setNegativeButton(android.R.string.cancel, null)
             setPositiveButton(R.string.development_settings, null)
 
-            if (port != -1) {
+            // 0 is a device where the port was turned off, not one to connect to.
+            if (port > 0) {
                 setNeutralButton("$port", null)
             }
         }
@@ -55,17 +57,21 @@ class AdbDialogFragment : DialogFragment() {
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
+        tcpWarning?.dismiss()
+        tcpWarning = null
         adbMdns.stop()
     }
 
     private fun onDialogShow(dialog: AlertDialog) {
         adbMdns.start()
         val context = dialog.context
+        // Wireless debugging only, which is what was asked for. Not USB debugging, and not the
+        // expiry of every computer's authorization, which is the user's to keep.
         if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
-            val cr = context.contentResolver
-            Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
-            Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
-            Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
+            try {
+                Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", 1)
+            } catch (_: SecurityException) {
+            }
         }
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -79,21 +85,44 @@ class AdbDialogFragment : DialogFragment() {
         }
 
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
-            startAndDismiss(EnvironmentUtils.getAdbTcpPort())
+            confirmTcpPort(it.context, EnvironmentUtils.getAdbTcpPort())
         }
 
         port.observe(this) {
             if (it > 65535 || it < 1) return@observe
-            startAndDismiss(it)
+            startAndDismiss(it, requireTls = true)
         }
     }
 
-    private fun startAndDismiss(port: Int) {
+    /** The warning about the TCP port, closed with this dialog. */
+    private var tcpWarning: Dialog? = null
+
+    /**
+     * The TCP port of "adb tcpip" is open to the network, unencrypted: with wireless debugging
+     * there to use instead, it is not used without saying so. That is still searched for behind
+     * the warning, and used as soon as it is found.
+     */
+    private fun confirmTcpPort(context: Context, port: Int) {
+        if (port <= 0) return
+        tcpWarning?.dismiss()
+        tcpWarning = MaterialAlertDialogBuilder(context)
+            .setTitle(getString(R.string.dialog_adb_tcp_title, port))
+            .setMessage(R.string.dialog_adb_tcp_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.dialog_adb_tcp_start) { _, _ ->
+                if (isAdded) startAndDismiss(port, requireTls = false)
+            }
+            .show()
+    }
+
+    private fun startAndDismiss(port: Int, requireTls: Boolean) {
         val host = "127.0.0.1"
         val intent = Intent(context, StarterActivity::class.java).apply {
             putExtra(StarterActivity.EXTRA_IS_ROOT, false)
             putExtra(StarterActivity.EXTRA_HOST, host)
             putExtra(StarterActivity.EXTRA_PORT, port)
+            putExtra(StarterActivity.EXTRA_REQUIRE_TLS, requireTls)
+            putExtra(StarterActivity.EXTRA_DISCOVERED, requireTls)
         }
         requireContext().startActivity(intent)
 

@@ -41,11 +41,6 @@
     <string name="home_root_description_sui">Wenn Sie Magisk verwenden, können Sie %1$s ausprobieren. Für Root-Nutzer wird es irgendwann Shizuku ersetzen. Beachten Sie, dass bestehende Apps ein wenig geändert werden müssen, um %2$s zu verwenden.</string>
     <string name="adb_pairing">Kopplung</string>
     <string name="dialog_adb_port">Port</string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Shizuku öffnen</string>
-    <string name="dialog_requesting_legacy_title">%1$s bittet um Legacy Shizuku</string>
-    <string name="dialog_legacy_not_support_message">Legacy Shizuku ist seit März 2019 veraltet. Außerdem funktioniert Legacy Shizuku nicht auf neueren Android-Systemen.&lt;p&gt;Bitte bitten Sie den Entwickler von &lt;b&gt;%1$s&lt;/b&gt; es zu aktualisieren.</string>
-    <string name="dialog_requesting_legacy_message">&lt;b&gt;%1$s&lt;/b&gt; hat moderne Shizuku-Unterstützung, aber es fordert Legacy Shizuku an. Dies könnte daran liegen, dass Shizuku nicht läuft. Bitte in der Shizuku-App überprüfen.&lt;p&gt;Legacy Shizuku wird seit März 2019 nicht mehr unterstützt.</string>
-    <string name="dialog_legacy_not_support_title">%1$s unterstützt das moderne Shizuku nicht</string>
     <string name="toast_copied_to_clipboard_with_text"><b>%s</b> wurde in Zwischenablage kopiert.</string>
     <string name="toast_copied_to_clipboard">%s
 \nwurde in Zwischenablage kopiert.</string>
@@ -61,8 +56,7 @@
     <string name="settings_translation">An der Übersetzung mitarbeiten</string>
     <string name="settings_translation_contributors">Zur Übersetzung beigetragen</string>
     <string name="settings_translation_summary">Uns helfen, %s in Ihre Sprache zu übersetzen</string>
-    <string name="settings_start_on_boot_summary">Bei gerooteten Geräten kann Shizuku beim Booten automatisch starten</string>
-    <string name="settings_start_on_boot">Beim Hochfahren starten (Root)</string>
+    <string name="settings_start_on_boot">Beim Hochfahren starten</string>
     <string name="settings_startup">Beim Starten</string>
     <string name="settings_user_interface">Aussehen</string>
     <string name="settings_language">Sprache</string>
@@ -134,4 +128,21 @@
     <string name="home_app_management_empty">Apps, die Shizuku angefordert oder deklariert haben, werden hier angezeigt.</string>
     <string name="adb_pairing_tutorial_content_left_is_clickable">Bitte beachte, dass der linke Teil der \"Wireless debugging\"-Option anklickbar ist; wird es angetippt öffnet es eine neue Seite. Lediglich den Schalter auf der rechten Seite umzulegen ist falsch.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Bitte versuche \"Wireless debugging\" aus- und einzuschalten, falls es weiterhin sucht.</string>
+    <string name="settings_start_on_boot_summary">Shizuku nach einem Neustart automatisch starten, mit Root oder ohne Root über kabelloses Debugging (Android 13 oder höher, WLAN erforderlich)</string>
+    <string name="settings_start_on_boot_summary_no_root">Shizuku nach einem Neustart automatisch über kabelloses Debugging starten (Android 13 oder höher, WLAN erforderlich)</string>
+    <string name="settings_start_on_boot_needs_wireless">Starte Shizuku ohne Root einmal über kabelloses Debugging (Android 13 oder höher), damit es sich beim Hochfahren selbst starten kann.</string>
+    <string name="notification_channel_boot_start">Beim Hochfahren starten</string>
+    <string name="notification_boot_start_title">Shizuku wird gestartet</string>
+    <string name="notification_boot_start_working">Start über kabelloses Debugging</string>
+    <string name="notification_boot_start_failed_title">Shizuku konnte beim Hochfahren nicht starten</string>
+    <string name="notification_boot_start_failed_wifi">Es war kein WLAN verfügbar. Starte Shizuku nach dem Verbinden aus der App.</string>
+    <string name="notification_boot_start_failed_permission">Shizuku darf kabelloses Debugging nicht einschalten. Starte es einmal über kabelloses Debugging aus der App.</string>
+    <string name="notification_boot_start_failed_key">Kabelloses Debugging hat den Schlüssel von Shizuku nicht akzeptiert. Koppele es erneut aus der App.</string>
+    <string name="notification_boot_start_failed_no_port">Kabelloses Debugging ist nicht gestartet. Prüfe, ob die Entwickleroptionen aktiviert sind.</string>
+    <string name="notification_boot_start_failed_no_binder">Der Server wurde gestartet, hat aber nicht geantwortet.</string>
+    <string name="notification_adb_pairing_stopped_title">Kopplung beendet</string>
+    <string name="notification_adb_pairing_stopped_text">Innerhalb von 10 Minuten wurde kein Kopplungscode eingegeben. Tippe auf Wiederholen, um erneut zu suchen.</string>
+    <string name="terminal_export_done">Dateien exportiert</string>
+    <string name="terminal_export_failed">Die Dateien konnten nicht exportiert werden</string>
+    <string name="home_status_service_unverified">Shizuku konnte nicht bestätigen, dass dies der von ihm gestartete Dienst ist. Wenn du ihn nicht selbst gestartet hast, beende ihn und starte ihn von hier aus neu.</string>
 </resources>

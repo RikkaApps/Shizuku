@@ -11,10 +11,6 @@
 	public static void throw*(...);
 }
 
--assumenosideeffects class java.util.Objects{
-    ** requireNonNull(...);
-}
-
 -keepnames class moe.shizuku.api.BinderContainer
 
 # Missing class android.app.IProcessObserver$Stub
@@ -35,6 +31,8 @@
 # Entrance of user service starter
 -keep class moe.shizuku.starter.ServiceStarter {
     public static void main(java.lang.String[]);
+    # Only written: R8 removed it, and with it the only reference to the server's binder.
+    private static android.os.IBinder shizukuBinder;
 }
 
 # Entrance of shell
