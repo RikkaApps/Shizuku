@@ -8,6 +8,8 @@ import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.util.Log;
 
+import androidx.annotation.Nullable;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -165,23 +167,38 @@ public class Android17Compat {
         }
     }
 
-    /** Whether the process with [uid] holds [permissionName]. */
+    /**
+     * Whether [uid] holds [permissionName]. Denied when the platform could not be asked: for
+     * deciding on access. What acts on a permission being gone asks [checkPermissionOrNull].
+     */
     public static int checkPermission(String permissionName, int uid) {
+        Integer result = checkPermissionOrNull(permissionName, uid);
+        return result != null ? result : android.content.pm.PackageManager.PERMISSION_DENIED;
+    }
+
+    /**
+     * Whether [uid] holds [permissionName], or null when the platform gave no answer: a service
+     * that is restarting, or no signature known here that fits. That says nothing about the
+     * permission, and taken for a denial it read as the user having revoked it.
+     */
+    @Nullable
+    public static Integer checkPermissionOrNull(String permissionName, int uid) {
         try {
             return PermissionManagerApis.checkPermission(permissionName, uid);
-        } catch (NoSuchMethodError e) {
+        } catch (LinkageError e) {
             Object pm = permissionManager();
-            if (pm == null) return android.content.pm.PackageManager.PERMISSION_DENIED;
 
             // The permission manager spells this one checkPermission(permission, deviceId, uid)
             // and the package manager spells it checkUidPermission(uid, permission); both are
             // tried because the one that exists is the one that answers.
-            for (Method method : overloads(pm, "android.permission.IPermissionManager", "checkPermission")) {
-                Invocation outcome = invokeFirst(method, pm,
-                        new Object[]{permissionName, DEVICE_ID_DEFAULT, uid},
-                        new Object[]{permissionName, uid});
-                if (outcome.ran && outcome.result instanceof Integer) {
-                    return (Integer) outcome.result;
+            if (pm != null) {
+                for (Method method : overloads(pm, "android.permission.IPermissionManager", "checkPermission")) {
+                    Invocation outcome = invokeFirst(method, pm,
+                            new Object[]{permissionName, DEVICE_ID_DEFAULT, uid},
+                            new Object[]{permissionName, uid});
+                    if (outcome.ran && outcome.result instanceof Integer) {
+                        return (Integer) outcome.result;
+                    }
                 }
             }
 
@@ -196,10 +213,12 @@ public class Android17Compat {
                     }
                 }
             }
-            return android.content.pm.PackageManager.PERMISSION_DENIED;
+            Log.w(TAG, "could not check " + permissionName + " of uid " + uid
+                    + ": no checkPermission signature on this platform accepted it");
+            return null;
         } catch (Throwable tr) {
             Log.w(TAG, "checkPermission for a uid failed", tr);
-            return android.content.pm.PackageManager.PERMISSION_DENIED;
+            return null;
         }
     }
 

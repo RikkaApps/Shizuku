@@ -367,13 +367,13 @@ public class ShizukuConfigManager extends ConfigManager {
 
                 clients.add(pi);
                 int uid = pi.applicationInfo.uid;
-                boolean allowed;
-                try {
-                    allowed = Android17Compat.checkPermission(PERMISSION, uid) == PackageManager.PERMISSION_GRANTED;
-                } catch (Throwable e) {
-                    LOGGER.w("checkPermission");
+                Integer held = Android17Compat.checkPermissionOrNull(PERMISSION, uid);
+                if (held == null) {
+                    // Not known now: what is recorded stays as it is.
+                    LOGGER.w("could not check %s of uid %d (%s)", PERMISSION, uid, pi.packageName);
                     continue;
                 }
+                boolean allowed = held == PackageManager.PERMISSION_GRANTED;
 
                 List<String> packages = new ArrayList<>();
                 packages.add(pi.packageName);

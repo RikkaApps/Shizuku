@@ -1141,12 +1141,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         if (!requests) {
             return false;
         }
-        try {
-            if (Android17Compat.checkPermission(PERMISSION, uid) == PackageManager.PERMISSION_GRANTED) {
-                return false;
-            }
-        } catch (Throwable e) {
-            LOGGER.w(e, "checkPermission %d", uid);
+        Integer held = Android17Compat.checkPermissionOrNull(PERMISSION, uid);
+        if (held == null) {
+            // Not known now, which is no revoke: it is asked again the next time.
+            LOGGER.w("could not check %s of uid %d", PERMISSION, uid);
+            return false;
+        }
+        if (held == PackageManager.PERMISSION_GRANTED) {
             return false;
         }
         LOGGER.i("%s was revoked from uid %d in the system settings", PERMISSION, uid);
