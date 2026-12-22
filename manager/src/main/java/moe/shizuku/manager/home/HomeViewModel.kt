@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
 import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.application
 import moe.shizuku.manager.BuildConfig
@@ -58,15 +60,23 @@ class HomeViewModel : ViewModel() {
         return ServiceStatus(uid, apiVersion, patchVersion, seContext, permissionTest, verification)
     }
 
-    fun reload() {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val status = load()
-                _serviceStatus.postValue(Resource.success(status))
-            } catch (e: CancellationException) {
+    private var statusRead: Job? = null
 
+    /**
+     * Reads the status again. Only the read asked for last is shown: an older one, held up by a
+     * server that is going away, could come after it and say that nothing runs.
+     */
+    fun reload() {
+        statusRead?.cancel()
+        // Not begun at once: asked for again right after, for the binder and for the screen, the
+        // status is read once.
+        statusRead = viewModelScope.launch(Dispatchers.Main) {
+            _serviceStatus.value = try {
+                Resource.success(withContext(Dispatchers.IO) { load() })
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Throwable) {
-                _serviceStatus.postValue(Resource.error(e, ServiceStatus()))
+                Resource.error(e, ServiceStatus())
             }
         }
     }

@@ -10,7 +10,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
-import moe.shizuku.manager.ktx.asAppLabel
 import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.AppListItemBinding
@@ -81,9 +80,7 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
         // Until the cached icon comes: loading the app's own here, on the main thread, for
         // every row, is what made scrolling stutter.
         icon.setImageDrawable(pm.defaultActivityIcon)
-        // The app's own text: without direction overrides, line breaks or a length that could
-        // pass it off as another app or push its own name out of its row.
-        val label = ai.loadLabel(pm).asAppLabel(ai.packageName)
+        val label = viewModel?.labelOf(packageName, uid) ?: packageName
         name.text = if (userId != UserHandleCompat.myUserId()) {
             // Read with the list, off the main thread: asked here, the server was called for
             // each row as it scrolled in.

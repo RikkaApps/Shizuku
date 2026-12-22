@@ -23,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import moe.shizuku.manager.application
 import moe.shizuku.manager.authorization.AuthorizationManager
+import moe.shizuku.manager.ktx.asAppLabel
 import moe.shizuku.manager.starter.StartToken
 import moe.shizuku.manager.utils.ShizukuSystemApis
 import moe.shizuku.manager.utils.UserHandleCompat
@@ -69,6 +70,14 @@ class AppsViewModel(context: Context) : ViewModel() {
      * not from the server one call per row on the main thread.
      */
     val granted: MutableMap<Int, Boolean> = ConcurrentHashMap()
+
+    /**
+     * The name of each app of the list, by package and uid, read with it: a name is in the app's
+     * own APK, which was opened for each row on the main thread as it scrolled in.
+     */
+    private val labels: MutableMap<Pair<String, Int>, String> = ConcurrentHashMap()
+
+    fun labelOf(packageName: String, uid: Int): String = labels[packageName to uid] ?: packageName
 
     /**
      * Held while a read checks it is up to date and keeps what it read, and while a tap counts
@@ -152,6 +161,13 @@ class AppsViewModel(context: Context) : ViewModel() {
             // The users' names, read here off the main thread for the rows of other users.
             if (!onlyCount && list.any { it.applicationInfo!!.uid / 100000 != UserHandleCompat.myUserId() }) {
                 ShizukuSystemApis.getUsers()
+            }
+            if (!onlyCount) {
+                for (pi in list) {
+                    if (!current()) return
+                    val ai = pi.applicationInfo!!
+                    labels[pi.packageName to ai.uid] = ai.loadLabel(application.packageManager).asAppLabel(pi.packageName)
+                }
             }
             if (!current()) return
             // The switches only: the apps listed are the same whatever was changed since.
