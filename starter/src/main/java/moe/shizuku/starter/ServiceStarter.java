@@ -59,6 +59,12 @@ public class ServiceStarter {
     /** The uid of the manager the server started with, which alone may be given the binder. */
     private static final String ENV_MANAGER_UID = "SHIZUKU_MANAGER_UID";
 
+    /** What service to make: see [processForUserService]. */
+    private static final String ENV_PACKAGE = "SHIZUKU_SERVICE_PACKAGE";
+    private static final String ENV_CLASS = "SHIZUKU_SERVICE_CLASS";
+    private static final String ENV_UID = "SHIZUKU_SERVICE_UID";
+    private static final String ENV_DEBUG_NAME = "SHIZUKU_SERVICE_DEBUG_NAME";
+
     /**
      * The server's binder. The platform unlinks a binder's death recipients once nothing holds the
      * binder, and this field is what holds it: R8 removed it while it was only written, and after
@@ -80,6 +86,9 @@ public class ServiceStarter {
      * The process of a user service: app_process run as it is, with no shell in between, so what
      * the app named (its class, its process name) is never parsed as a command. Without the
      * token, which the server writes to the process's input: see [readToken].
+     *
+     * What to make goes through the environment, not the command line: names of a usual length
+     * took that past 256 bytes, which the media libraries of some devices do not take.
      */
     public static ProcessBuilder processForUserService(String appProcess, String managerApkPath, int managerUid, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
         String processName = String.format("%s:%s", packageName, processNameSuffix);
@@ -91,15 +100,18 @@ public class ServiceStarter {
         command.add("/system/bin");
         command.add("--nice-name=" + processName);
         command.add("moe.shizuku.starter.ServiceStarter");
-        command.add("--package=" + packageName);
-        command.add("--class=" + classname);
-        command.add("--uid=" + callingUid);
-        if (debug) {
-            command.add("--debug-name=" + processName);
-        }
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().put("CLASSPATH", managerApkPath);
         builder.environment().put(ENV_MANAGER_UID, String.valueOf(managerUid));
+        builder.environment().put(ENV_PACKAGE, packageName);
+        builder.environment().put(ENV_CLASS, classname);
+        builder.environment().put(ENV_UID, String.valueOf(callingUid));
+        if (debug) {
+            builder.environment().put(ENV_DEBUG_NAME, processName);
+        } else {
+            // Not the one of a debugged service this server may itself have been started from.
+            builder.environment().remove(ENV_DEBUG_NAME);
+        }
         return builder;
     }
 
@@ -142,9 +154,16 @@ public class ServiceStarter {
             System.exit(1);
             return;
         }
-        String[] fullArgs = Arrays.copyOf(args, args.length + 1);
-        fullArgs[args.length] = "--token=" + inputToken;
-        Pair<IBinder, String> result = UserService.create(fullArgs);
+        List<String> serviceArgs = new ArrayList<>(Arrays.asList(args));
+        serviceArgs.add("--package=" + System.getenv(ENV_PACKAGE));
+        serviceArgs.add("--class=" + System.getenv(ENV_CLASS));
+        serviceArgs.add("--uid=" + System.getenv(ENV_UID));
+        String debugName = System.getenv(ENV_DEBUG_NAME);
+        if (debugName != null) {
+            serviceArgs.add("--debug-name=" + debugName);
+        }
+        serviceArgs.add("--token=" + inputToken);
+        Pair<IBinder, String> result = UserService.create(serviceArgs.toArray(new String[0]));
 
         if (result == null) {
             System.exit(1);
