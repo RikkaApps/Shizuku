@@ -55,6 +55,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.HashSet;
+import java.util.Set;
 
 import kotlin.collections.ArraysKt;
 import moe.shizuku.api.BinderContainer;
@@ -325,37 +327,54 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         BinderSender.sendToManager(this::sendBinderToManager);
         new Thread(() -> {
             // Asked before the binder is sent: unlocked in between, it is sent once more in vain.
-            boolean locked = Boolean.FALSE.equals(UsersCompat.isUserUnlocked(0));
+            Set<Integer> locked = new HashSet<>();
+            for (int userId : UsersCompat.getUserIdsNoThrow()) {
+                if (Boolean.FALSE.equals(UsersCompat.isUserUnlocked(userId))) {
+                    locked.add(userId);
+                }
+            }
             sendBinderToClient();
-            if (locked) {
-                sendBinderAfterUnlock();
+            if (!locked.isEmpty()) {
+                sendBinderAfterUnlock(locked);
             }
         }, "shizuku-binder-sender-start").start();
     }
 
     /**
-     * Sends the binder to the apps again once user 0 has unlocked the device. An app that runs
-     * before that, through a part of it that may, has no provider yet to send to, and
-     * [BinderSender] looks at an app when it starts and not again.
+     * Sends the binder to the apps of each of [locked] again once that user or profile has been
+     * unlocked. An app that runs before that, through a part of it that may, has no provider yet
+     * to send to, and [BinderSender] looks at an app when it starts and not again.
      */
-    private void sendBinderAfterUnlock() {
-        LOGGER.i("user 0 is locked, apps that run already are sent the binder again after the unlock");
+    private void sendBinderAfterUnlock(Set<Integer> locked) {
+        LOGGER.i("users %s are locked, apps that run already are sent the binder again after the unlock", locked);
         long wait = 1000;
-        while (!Boolean.TRUE.equals(UsersCompat.isUserUnlocked(0))) {
+        while (!locked.isEmpty()) {
+            List<Integer> unlocked = new ArrayList<>();
             try {
                 Thread.sleep(wait);
+                for (int userId : locked) {
+                    if (Boolean.TRUE.equals(UsersCompat.isUserUnlocked(userId))) {
+                        unlocked.add(userId);
+                    }
+                }
+                if (!unlocked.isEmpty()) {
+                    // Their providers are made just after the unlock.
+                    Thread.sleep(2000);
+                }
             } catch (InterruptedException e) {
                 return;
             }
-            wait = Math.min(wait + 1000, 10_000);
+            for (int userId : unlocked) {
+                sendBinderToClient(this, userId);
+                locked.remove(userId);
+            }
+            // The device's own unlock is waited for closely. A second user or a paused profile may
+            // stay locked for days, and may be gone by then.
+            if (!locked.contains(0)) {
+                locked.retainAll(UsersCompat.getUserIdsNoThrow());
+            }
+            wait = Math.min(wait + 1000, locked.contains(0) ? 10_000 : 60_000);
         }
-        // Their providers are made just after the unlock.
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            return;
-        }
-        sendBinderToClient();
     }
 
     /** How long to let an update or uninstall settle before the manager is looked up again. */
@@ -1171,6 +1190,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
      * the system settings, that is taken over.
      */
     void onUidGone(int uid) {
+        destroyProcessesWithoutOwner(uid);
         ShizukuConfig.PackageEntry entry = configManager.find(uid);
         if (entry == null) {
             return;

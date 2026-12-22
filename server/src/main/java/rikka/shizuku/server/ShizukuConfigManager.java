@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -295,6 +296,28 @@ public class ShizukuConfigManager extends ConfigManager {
      */
     private volatile Map<Integer, Integer> flagsByUid = Collections.emptyMap();
 
+    /**
+     * Leaves one entry per uid, as every lookup expects: with two, one lookup took the first and
+     * another the last. What they do not agree on is not kept, so an app that one of them allows
+     * and the other does not is asked about again. Returns whether there were any.
+     */
+    private static boolean mergeDuplicates(List<ShizukuConfig.PackageEntry> entries) {
+        Map<Integer, ShizukuConfig.PackageEntry> byUid = new HashMap<>();
+        boolean merged = false;
+        for (Iterator<ShizukuConfig.PackageEntry> it = entries.iterator(); it.hasNext(); ) {
+            ShizukuConfig.PackageEntry entry = it.next();
+            ShizukuConfig.PackageEntry first = byUid.putIfAbsent(entry.uid, entry);
+            if (first == null) {
+                continue;
+            }
+            LOGGER.w("uid %d has more than one entry in the config, merged", entry.uid);
+            first.flags &= entry.flags;
+            it.remove();
+            merged = true;
+        }
+        return merged;
+    }
+
     public ShizukuConfigManager() {
         this.config = load();
 
@@ -309,6 +332,9 @@ public class ShizukuConfigManager extends ConfigManager {
         // A file that was edited or cut short can hold an empty element, and the server must not
         // fail to start over it.
         if (config.packages.removeIf(Objects::isNull)) {
+            changed = true;
+        }
+        if (mergeDuplicates(config.packages)) {
             changed = true;
         }
 

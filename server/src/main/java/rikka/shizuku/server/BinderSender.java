@@ -15,6 +15,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.RequiresApi;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,22 @@ public class BinderSender {
     /** The apps a send is queued or running for, as "userId:packageName". */
     private static final Set<String> IN_FLIGHT = ConcurrentHashMap.newKeySet();
 
+    /**
+     * Sends asked for while one to the same app was going on, done once it ends: the app may have
+     * restarted since, and that one gone to the process before.
+     */
+    private static final Map<String, Runnable> SEND_AGAIN = new HashMap<>();
+
+    /** The send to [key] is over: starts the one asked for meanwhile, if any. */
+    private static void onSendDone(String key) {
+        Runnable again;
+        synchronized (SEND_AGAIN) {
+            IN_FLIGHT.remove(key);
+            again = SEND_AGAIN.remove(key);
+        }
+        if (again != null) again.run();
+    }
+
     private static final int CLIENT_THREADS = 4;
     private static final int CLIENT_QUEUE = 256;
     /** Threads a pool may grow to, one more for each app that holds one. */
@@ -106,7 +123,7 @@ public class BinderSender {
         }, (r, e) -> {
             // Dropped when the queue is full: nothing will run it, so it is not in flight anymore.
             if (r instanceof ClientSend) {
-                IN_FLIGHT.remove(((ClientSend) r).key);
+                forgetSend(((ClientSend) r).key);
                 LOGGER.w("binder queue full, not sent to %s", ((ClientSend) r).key);
             }
         });
@@ -135,11 +152,19 @@ public class BinderSender {
                 LOGGER.w(tr, "send binder to %s", key);
             } finally {
                 running.remove(key);
-                IN_FLIGHT.remove(key);
+                onSendDone(key);
             }
         }
     }
 
+
+    /** A send that could not be made: with no thread or room for it, neither is the next one. */
+    private static void forgetSend(String key) {
+        synchronized (SEND_AGAIN) {
+            IN_FLIGHT.remove(key);
+            SEND_AGAIN.remove(key);
+        }
+    }
 
     /** Sends the binder to the manager of [userId], on the manager's own thread. */
     static void sendToManager(Runnable send) {
@@ -158,9 +183,12 @@ public class BinderSender {
      */
     static void sendToApp(String packageName, int userId, boolean allowed) {
         String key = userId + ":" + packageName;
-        if (!IN_FLIGHT.add(key)) {
-            LOGGER.v("binder for %s is still being sent", key);
-            return;
+        synchronized (SEND_AGAIN) {
+            if (!IN_FLIGHT.add(key)) {
+                LOGGER.v("binder for %s is still being sent, sent again after", key);
+                SEND_AGAIN.put(key, () -> sendToApp(packageName, userId, allowed));
+                return;
+            }
         }
         try {
             ThreadPoolExecutor executor = allowed ? CLIENT_EXECUTOR : UNDECIDED_EXECUTOR;
@@ -170,7 +198,7 @@ public class BinderSender {
                     ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId, allowed)));
             scheduleHungCheck(executor, running, allowed ? CLIENT_CHECK_SCHEDULED : UNDECIDED_CHECK_SCHEDULED);
         } catch (Throwable tr) {
-            IN_FLIGHT.remove(key);
+            forgetSend(key);
             LOGGER.w(tr, "queue binder for %s", key);
         }
     }
