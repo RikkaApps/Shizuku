@@ -1,8 +1,8 @@
 package moe.shizuku.manager.legacy
 
-import android.os.Build
 import android.os.Bundle
 import moe.shizuku.manager.app.AppActivity
+import moe.shizuku.manager.shell.RishAccess
 import moe.shizuku.manager.shell.ShellBinderRequestHandler
 
 class ShellRequestHandlerActivity : AppActivity() {
@@ -10,11 +10,9 @@ class ShellRequestHandlerActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // rish asks through this activity on Android 8.0 and 8.1, where it can't send the
-        // broadcast, and from Android 16 on, where some builds drop it. Elsewhere this was one
-        // more way for any app to be handed the binder.
-        val sdk = Build.VERSION.SDK_INT
-        if (sdk == Build.VERSION_CODES.O || sdk == Build.VERSION_CODES.O_MR1 || sdk >= 36) {
+        // Elsewhere this would only be one more way for any app to be handed the binder: it is
+        // not enabled there, unless the system was updated since.
+        if (RishAccess.usesActivity) {
             ShellBinderRequestHandler.handleRequest(applicationContext, intent, WAIT_MS) {}
         }
         finish()

@@ -117,9 +117,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Both hand the server's connection to any app that asks, for rish. Off until the user turns
+             it on (RishAccess). -->
         <activity
             android:name=".legacy.ShellRequestHandlerActivity"
             android:directBootAware="true"
+            android:enabled="false"
             android:excludeFromRecents="true"
             android:exported="true"
             android:theme="@style/GrantPermissions">
@@ -177,7 +180,7 @@
         <receiver
             android:name=".receiver.ShizukuReceiver"
             android:directBootAware="true"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             tools:ignore="ExportedReceiver">
             <intent-filter>

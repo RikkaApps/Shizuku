@@ -2,8 +2,10 @@ package rikka.shizuku.shell;
 
 import android.app.ActivityManagerNative;
 import android.app.IActivityManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Bundle;
@@ -40,6 +42,34 @@ public class ShizukuShellLoader {
     private static final long BROADCAST_WAIT_MS = 1500;
 
     private static final String MANAGER_APPLICATION_ID = "moe.shizuku.privileged.api";
+
+    /** What takes the request in the manager, disabled while the user has not turned rish on. */
+    private static final String MANAGER_RECEIVER = "moe.shizuku.manager.receiver.ShizukuReceiver";
+
+    private static final long ANSWER_TIMEOUT_MS = 5000;
+    /** When the manager looks as if rish is off in it: one of another version may still answer. */
+    private static final long ANSWER_TIMEOUT_OFF_MS = 3000;
+
+    private static final String RISH_IS_OFF = "Shizuku does not let terminal apps connect. " +
+            "To allow it, open the Shizuku app, tap \"Use Shizuku in terminal apps\" " +
+            "and turn on \"Let terminal apps connect\".";
+
+    /**
+     * The state of the manager's receiver, as in PackageManager.COMPONENT_ENABLED_STATE_*, or -1
+     * when it can't be read.
+     */
+    private static int managerReceiverState() {
+        try {
+            Object pm = Class.forName("android.content.pm.IPackageManager$Stub")
+                    .getMethod("asInterface", IBinder.class)
+                    .invoke(null, ServiceManager.getService("package"));
+            return (Integer) Class.forName("android.content.pm.IPackageManager")
+                    .getMethod("getComponentEnabledSetting", ComponentName.class, int.class)
+                    .invoke(pm, new ComponentName(MANAGER_APPLICATION_ID, MANAGER_RECEIVER), Os.getuid() / 100000);
+        } catch (Throwable tr) {
+            return -1;
+        }
+    }
 
     private static final Binder receiverBinder = new Binder() {
 
@@ -252,6 +282,13 @@ public class ShizukuShellLoader {
 
         handler = new Handler(Looper.getMainLooper());
 
+        int state = managerReceiverState();
+        if (state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+            abort(RISH_IS_OFF);
+        }
+        // Never turned on nor off, which is off, but was on in versions before the setting.
+        boolean looksOff = state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
+
         try {
             requestForBinder();
         } catch (Throwable tr) {
@@ -260,13 +297,13 @@ public class ShizukuShellLoader {
             System.exit(1);
         }
 
-        timeoutRunnable = () -> abort(
+        timeoutRunnable = () -> abort(looksOff ? RISH_IS_OFF :
                 String.format(
                         "Request timeout. The connection between the current app (%1$s) and Shizuku app may be blocked by your system. " +
                                 "Please disable all battery optimization features for both current app (%1$s) and Shizuku app.",
                         packageName)
         );
-        handler.postDelayed(timeoutRunnable, 5000);
+        handler.postDelayed(timeoutRunnable, looksOff ? ANSWER_TIMEOUT_OFF_MS : ANSWER_TIMEOUT_MS);
 
         Looper.loop();
         System.exit(0);

@@ -152,6 +152,11 @@ class ShellTutorialActivity : AppBarActivity() {
                 shName, "<font face=\"monospace\">PATH</font>"
             ).toHtml()
 
+            rishSwitch.isChecked = RishAccess.isEnabled(this@ShellTutorialActivity)
+            rishSwitch.setOnCheckedChangeListener { _, checked ->
+                RishAccess.setEnabled(this@ShellTutorialActivity, checked)
+            }
+
             button1.setOnClickListener { openDocumentsTree.launch(null) }
             button2.setOnClickListener { v: View -> CustomTabsHelper.launchUrlOrCopy(v.context, Helps.RISH.get()) }
         }

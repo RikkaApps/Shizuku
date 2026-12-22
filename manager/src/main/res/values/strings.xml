@@ -90,6 +90,8 @@
     <!-- Terminal -->
     <string name="home_terminal_title">Use Shizuku in terminal apps</string>
     <string name="home_terminal_description">Run commands through Shizuku in terminal apps you like</string>
+    <string name="rish_access">Let terminal apps connect</string>
+    <string name="rish_access_summary">rish can only connect while this is on. Any app can then ask Shizuku for a connection the way rish does, though it still needs your permission to use it.</string>
     <string name="terminal_tutorial_1">First, Export files to any where you want. You will find two files, %1$s and %2$s.</string>
     <string name="terminal_tutorial_1_description">If there are files with the same name in the selected folder, they will be deleted.\n\nThe export function uses SAF (Storage Access Framework). It\'s reported that MIUI breaks the functions of SAF. If you are using MIUI, you may have to extract the file from Shizuku\'s apk or download from GitHub.</string>
     <string name="terminal_export_files">Export files</string>
