@@ -121,6 +121,20 @@ public final class UsersCompat {
         return um == null ? Collections.emptyList() : usersOf(um);
     }
 
+    /**
+     * The user that {@code profile} is a profile of; 0 when it does not say, which the first
+     * user, the only one with profiles on most devices, is.
+     */
+    public static int getProfileParentId(UserInfo profile) {
+        try {
+            // By reflection: the stubs this is compiled against do not have it. Negative for none.
+            return Math.max(UserInfo.class.getField("profileGroupId").getInt(profile), 0);
+        } catch (Throwable tr) {
+            Log.w(TAG, "could not read the parent of user " + profile.id, tr);
+            return 0;
+        }
+    }
+
     private static List<UserInfo> usersOf(Object um) {
         for (Method method : overloads(um, "getUsers")) {
             Invocation outcome = invokeFirst(method, um, THREE_BOOLEANS, ONE_BOOLEAN);

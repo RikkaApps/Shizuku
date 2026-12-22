@@ -603,11 +603,21 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         PackageInfo pi = Android17Compat.getPackageInfo(MANAGER_APPLICATION_ID, 0, userId);
         UserInfo userInfo = UserManagerApis.getUserInfo(userId);
-        boolean isWorkProfileUser = userInfo != null && (BuildUtils.atLeast30() ?
-                "android.os.usertype.profile.MANAGED".equals(userInfo.userType) :
+        // A profile of any kind, a work profile, cloned apps or the private space: the manager is
+        // usually not in it, and its user sees the dialog of the user it belongs to.
+        boolean isProfile = userInfo != null && (BuildUtils.atLeast30() ?
+                userInfo.userType != null && userInfo.userType.startsWith("android.os.usertype.profile.") :
                 (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0);
-        if (pi == null && !isWorkProfileUser) {
-            LOGGER.w("Manager not found in non work profile user %d. Revoke permission", userId);
+        int dialogUserId = userId;
+        if (isProfile) {
+            int parent = UsersCompat.getProfileParentId(userInfo);
+            if (parent == 0 || pi == null
+                    || Android17Compat.getPackageInfo(MANAGER_APPLICATION_ID, 0, parent) != null) {
+                dialogUserId = parent;
+            }
+        }
+        if (pi == null && !isProfile) {
+            LOGGER.w("Manager not found in user %d, which is no profile. Revoke permission", userId);
             clientRecord.dispatchRequestPermissionResult(requestCode, false);
             return;
         }
@@ -619,7 +629,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         boolean foreground = isInForeground(clientRecord.packageName, userId);
         // The dialog is the manager's: with no process of it left, a dialog shown is gone, as
         // when it is swiped away from recents with the manager's last task, and never answers.
-        boolean managerRunning = isRunning(MANAGER_APPLICATION_ID, isWorkProfileUser ? 0 : userId, PROCESS_STATE_NONEXISTENT);
+        boolean managerRunning = isRunning(MANAGER_APPLICATION_ID, dialogUserId, PROCESS_STATE_NONEXISTENT);
 
         // One dialog per app at a time: another request while it is open is answered with it.
         // Without this an app could open dialog over dialog, as fast as it liked, from the
@@ -699,7 +709,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 .putExtra("applicationInfo", ai)
                 .putExtra(ServerConstants.REQUEST_PERMISSION_TOKEN, token);
         try {
-            ActivityManagerApis.startActivity(intent, null, isWorkProfileUser ? 0 : userId);
+            ActivityManagerApis.startActivity(intent, null, dialogUserId);
         } catch (Throwable tr) {
             // No dialog came: the requests waiting for one are answered now, and not after it
             // was due, when the app asking would have been kept waiting and refused another go.

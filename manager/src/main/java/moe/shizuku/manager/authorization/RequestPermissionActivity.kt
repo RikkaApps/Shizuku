@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.TextUtils
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -212,7 +213,7 @@ class RequestPermissionActivity : AppActivity() {
             // The label is the requesting app's own text, read as HTML here: escaped, so it
             // cannot add words or markup to the question.
             title.text = HtmlCompat.fromHtml(getString(R.string.permission_warning_template,
-                    label.asHtmlAppLabel(app.packageName), getString(R.string.permission_group_description)))
+                    label.asHtmlAppLabel(app.packageName) + profileSuffix(uid), getString(R.string.permission_group_description)))
         }
 
         shownDialog = MaterialAlertDialogBuilder(this)
@@ -240,6 +241,17 @@ class RequestPermissionActivity : AppActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             shownDialog.window?.setHideOverlayWindows(true)
         }
+    }
+
+    /**
+     * For an app of another user or profile, which one, as HTML: a cloned app has the name and
+     * icon of the one it is a clone of.
+     */
+    private fun profileSuffix(uid: Int): String {
+        val userId = UserHandleCompat.getUserId(uid)
+        if (userId == UserHandleCompat.myUserId()) return ""
+        val name = ShizukuSystemApis.getUsers().firstOrNull { it.id == userId }?.name
+        return if (name.isNullOrBlank()) " ($userId)" else " - ${TextUtils.htmlEncode(name.take(50))} ($userId)"
     }
 
     /**
