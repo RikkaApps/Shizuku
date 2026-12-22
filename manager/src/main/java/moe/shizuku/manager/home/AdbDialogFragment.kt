@@ -3,6 +3,7 @@ package moe.shizuku.manager.home
 import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import android.app.Dialog
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -56,6 +57,8 @@ class AdbDialogFragment : DialogFragment() {
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
+        tcpWarning?.dismiss()
+        tcpWarning = null
         adbMdns.stop()
     }
 
@@ -82,13 +85,34 @@ class AdbDialogFragment : DialogFragment() {
         }
 
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
-            startAndDismiss(EnvironmentUtils.getAdbTcpPort(), requireTls = false)
+            confirmTcpPort(it.context, EnvironmentUtils.getAdbTcpPort())
         }
 
         port.observe(this) {
             if (it > 65535 || it < 1) return@observe
             startAndDismiss(it, requireTls = true)
         }
+    }
+
+    /** The warning about the TCP port, closed with this dialog. */
+    private var tcpWarning: Dialog? = null
+
+    /**
+     * The TCP port of "adb tcpip" is open to the network, unencrypted: with wireless debugging
+     * there to use instead, it is not used without saying so. That is still searched for behind
+     * the warning, and used as soon as it is found.
+     */
+    private fun confirmTcpPort(context: Context, port: Int) {
+        if (port <= 0) return
+        tcpWarning?.dismiss()
+        tcpWarning = MaterialAlertDialogBuilder(context)
+            .setTitle(getString(R.string.dialog_adb_tcp_title, port))
+            .setMessage(R.string.dialog_adb_tcp_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.dialog_adb_tcp_start) { _, _ ->
+                if (isAdded) startAndDismiss(port, requireTls = false)
+            }
+            .show()
     }
 
     private fun startAndDismiss(port: Int, requireTls: Boolean) {

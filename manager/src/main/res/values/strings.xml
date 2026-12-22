@@ -43,6 +43,9 @@
     <string name="adb_pairing_requires_multi_window">Please enter split-screen (multi-window) mode first.</string>
     <string name="adb_pairing_requires_multi_window_reason">The system requires the pairing dialog always visible, using split-screen mode is the only way to let this app and system dialog visible at the same time.</string>
     <string name="adb_error_key_store">Unable to generate key for wireless debugging.\nThis may be because KeyStore mechanism of this device is broken.</string>
+    <string name="dialog_adb_tcp_title">Start over TCP port %1$d?</string>
+    <string name="dialog_adb_tcp_message">This port was opened with "adb tcpip". It is open to every network the device joins, without encryption, until you close it or restart the device. Wireless debugging is safer.</string>
+    <string name="dialog_adb_tcp_start">Start anyway</string>
     <string name="adb_pair_required">Please go through the pairing step first.</string>
     <string name="development_settings">Developer options</string>
     <string name="notification_settings">Notification options</string>
@@ -120,6 +123,7 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="settings_start_on_boot">Start on boot</string>
     <string name="settings_start_on_boot_summary">Start Shizuku automatically after a reboot, with root, or without root through wireless debugging (Android 13 or later, Wi-Fi needed)</string>
     <string name="settings_start_on_boot_summary_no_root">Start Shizuku automatically after a reboot through wireless debugging (Android 13 or later, Wi-Fi needed)</string>
+    <string name="settings_start_on_boot_wireless_note">Wireless debugging is turned on for it, and stays on.</string>
     <string name="settings_start_on_boot_needs_wireless">Without root, start Shizuku once through wireless debugging (Android 13 or later) so it can start itself on boot.</string>
     <string name="notification_channel_boot_start">Start on boot</string>
     <string name="notification_boot_start_title">Starting Shizuku</string>

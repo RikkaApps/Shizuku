@@ -71,6 +71,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (!EnvironmentUtils.isRooted()) {
             startOnBootPreference.setSummary(R.string.settings_start_on_boot_summary_no_root)
         }
+        if (ShizukuSettings.getLastLaunchMode() != ShizukuSettings.LaunchMethod.ROOT) {
+            startOnBootPreference.summary =
+                "${startOnBootPreference.summary}\n${getString(R.string.settings_start_on_boot_wireless_note)}"
+        }
         startOnBootPreference.onPreferenceChangeListener =
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is Boolean) {
