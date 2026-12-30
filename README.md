@@ -1,3 +1,9 @@
+# Shizuku Huawei Fix
+This project is to write a fix for the following issue: adb gets reset after unplugging your device and Shizuku stops.
+
+Here is the original README.md:
+
+
 # Shizuku
 
 ## Background
