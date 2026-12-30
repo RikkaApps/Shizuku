@@ -1,6 +1,12 @@
 # Shizuku Huawei Fix
 This project is to write a fix for the following issue: adb gets reset after unplugging your device and Shizuku stops.
 
+## Local ADB recovery on older Android
+
+On pre-Android-11 devices that already expose ADB on TCP port 5555, the manager offers an opt-in foreground monitor under **Start via Wireless debugging**. It reconnects to `127.0.0.1:5555` and starts Shizuku only after checking that `shizuku_server` is absent. It does not enable TCP ADB or disable ADB authorization.
+
+`adb tcpip 5555` may expose ADB to other devices on the network, so use trusted networks and keep ADB authorization enabled. After a reboot, run `adb tcpip 5555` again and open the manager to resume recovery. EMUI may still stop a foreground service; allow the manager to run in the background using the options actually available on the device.
+
 Here is the original README.md:
 
 

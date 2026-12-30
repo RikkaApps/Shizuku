@@ -3,17 +3,19 @@ package moe.shizuku.manager.home
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.SystemProperties
 import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
 import moe.shizuku.manager.adb.AdbPairingTutorialActivity
+import moe.shizuku.manager.adb.LocalAdbRecoveryService
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeStartWirelessAdbBinding
 import moe.shizuku.manager.ktx.toHtml
@@ -26,7 +28,7 @@ import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 import java.net.Inet4Address
 
-class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: View) :
+class StartWirelessAdbViewHolder(private val binding: HomeStartWirelessAdbBinding, root: View) :
     BaseViewHolder<Any?>(root) {
 
     companion object {
@@ -55,7 +57,13 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         } else {
             binding.text1.text = context.getString(R.string.home_wireless_adb_description_pre_11)
                 .toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)
-            binding.button2.isVisible = false
+            binding.button2.isVisible =
+                EnvironmentUtils.getAdbTcpPort() == LocalAdbRecoveryService.PORT
+                    || LocalAdbRecoveryService.isEnabled()
+            binding.button2.text = context.getString(R.string.home_tcp_recovery_button)
+            binding.button2.setOnClickListener { v: View ->
+                onKeepAliveClicked(v.context)
+            }
             binding.button3.isVisible = false
         }
     }
@@ -72,6 +80,10 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
 
         val port = EnvironmentUtils.getAdbTcpPort()
         if (port > 0) {
+            if (LocalAdbRecoveryService.isEnabled()) {
+                Toast.makeText(context, R.string.home_tcp_recovery_active, Toast.LENGTH_SHORT).show()
+                return
+            }
             val host = "127.0.0.1"
             val intent = Intent(context, StarterActivity::class.java).apply {
                 putExtra(StarterActivity.EXTRA_IS_ROOT, false)
@@ -82,6 +94,29 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         } else {
             WadbNotEnabledDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
         }
+    }
+
+    private fun onKeepAliveClicked(context: Context) {
+        if (LocalAdbRecoveryService.isEnabled()) {
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.home_tcp_recovery_title)
+                .setMessage(R.string.home_tcp_recovery_disable_message)
+                .setPositiveButton(R.string.home_tcp_recovery_disable) { _, _ ->
+                    LocalAdbRecoveryService.stop(context)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.home_tcp_recovery_title)
+            .setMessage(R.string.home_tcp_recovery_message)
+            .setPositiveButton(R.string.home_tcp_recovery_enable) { _, _ ->
+                LocalAdbRecoveryService.start(context)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     @RequiresApi(Build.VERSION_CODES.R)

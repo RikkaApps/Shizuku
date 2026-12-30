@@ -22,8 +22,21 @@
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Start via Wireless debugging]]></string>
     <string name="home_wireless_adb_description"><![CDATA[On Android 11 or above, you can enable Wireless debugging and start Shizuku directly from your device, without connecting to a computer.<p>Please view the step-by-step guide first.]]></string>
-    <string name="home_wireless_adb_description_pre_11"><![CDATA[Before Android 11, connecting to a computer is required to enable Wireless debugging.]]></string>
+    <string name="home_wireless_adb_description_pre_11"><![CDATA[Before Android 11, use a computer to enable ADB over TCP. After running <b>adb tcpip 5555</b>, you can optionally enable automatic recovery below.]]></string>
     <string name="home_wireless_adb_view_guide_button">Step-by-step guide</string>
+    <string name="home_tcp_recovery_button">Automatic recovery</string>
+    <string name="home_tcp_recovery_title">Keep Shizuku running</string>
+    <string name="home_tcp_recovery_message">This keeps a foreground monitor running and reconnects to 127.0.0.1:5555 to restart Shizuku after its server exits. Accept Shizuku\'s ADB key if the device asks. adb tcpip 5555 may make ADB reachable by other devices on your network. Keep ADB authorization enabled and use only trusted networks. After every reboot, run adb tcpip 5555 again and open Shizuku to resume. EMUI may still stop background services; allow Shizuku to run in the background using the options available on your device.</string>
+    <string name="home_tcp_recovery_enable">Enable recovery</string>
+    <string name="home_tcp_recovery_disable_message">Stop monitoring and automatic recovery?</string>
+    <string name="home_tcp_recovery_disable">Stop recovery</string>
+    <string name="home_tcp_recovery_active">Automatic recovery is enabled. Check its foreground notification for monitor status.</string>
+    <string name="notification_channel_tcp_recovery">Local ADB recovery</string>
+    <string name="notification_tcp_recovery_title">Shizuku automatic recovery</string>
+    <string name="notification_tcp_recovery_running">Shizuku is running; watching for server exit.</string>
+    <string name="notification_tcp_recovery_waiting_server">A Shizuku process exists; waiting for its service.</string>
+    <string name="notification_tcp_recovery_waiting_adb">Waiting for ADB at 127.0.0.1:5555.</string>
+    <string name="notification_tcp_recovery_starting">Starting Shizuku through local ADB.</string>
 
     <!-- Adb -->
     <string name="dialog_adb_discovery">Searching for wireless debugging service</string>

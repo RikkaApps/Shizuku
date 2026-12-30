@@ -1,6 +1,7 @@
 package moe.shizuku.manager.home
 
 import android.os.Build
+import moe.shizuku.manager.adb.LocalAdbRecoveryService
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.UserHandleCompat
@@ -59,7 +60,9 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
                 addItem(StartRootViewHolder.CREATOR, rootRestart, ID_START_ROOT)
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || EnvironmentUtils.getAdbTcpPort() > 0) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                || EnvironmentUtils.getAdbTcpPort() > 0
+                || LocalAdbRecoveryService.isEnabled()) {
                 addItem(StartWirelessAdbViewHolder.CREATOR, null, ID_START_WADB)
             }
 
