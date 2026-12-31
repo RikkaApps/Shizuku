@@ -8,7 +8,7 @@
 #include <cstring>
 #include "selinux.h"
 
-#define LOG_TAG "ShizukuServer"
+#define LOG_TAG "HuaweiZukuServer"
 
 #include "logging.h"
 

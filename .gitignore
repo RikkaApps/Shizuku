@@ -11,3 +11,7 @@
 /manager/signing.properties
 /out
 /signing.properties
+/manager/release
+/.kotlin
+*.jks
+*.keystore

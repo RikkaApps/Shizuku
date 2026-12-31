@@ -2,7 +2,7 @@
 <resources>
     <string name="dialog_adb_discovery_message">“ارجوك شغل ”المعالجة اللاسلكية</string>
     <string name="dialog_adb_discovery">\"عم نشيّك خاصية \"المعالجة اللاسلكية</string>
-    <string name="home_wireless_adb_description">على إصدارات الأندرويد ١١ او اعلى، فيك تشغل \"المعالجة اللاسلكية\" وتشغل معها شيزوكو مباشرا من جهازك، من دون ما تتصل بالكمبيوتر
+    <string name="home_wireless_adb_description">على إصدارات الأندرويد ١١ او اعلى، فيك تشغل \"المعالجة اللاسلكية\" وتشغل معها HuaweiZuku مباشرا من جهازك، من دون ما تتصل بالكمبيوتر
 \nبحيات ربك، ارجوك شوف التعليمات</string>
     <string name="home_wireless_adb_title">بلش بـالمعالجة اللاسلكية</string>
     <string name="home_adb_dialog_view_command_copy_button">نسخ</string>

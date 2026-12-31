@@ -2,7 +2,7 @@ package moe.shizuku.manager;
 
 public class AppConstants {
 
-    public static final String TAG = "ShizukuManager";
+    public static final String TAG = "HuaweiZukuManager";
 
     public static final String NOTIFICATION_CHANNEL_STATUS = "starter";
     public static final String NOTIFICATION_CHANNEL_WORK = "work";
