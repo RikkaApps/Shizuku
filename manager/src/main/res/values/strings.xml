@@ -34,7 +34,7 @@
     <string name="home_huawei_recovery_stop">Stop recovery</string>
     <string name="home_huawei_recovery_disable_message">Stop monitoring and automatic recovery?</string>
     <string name="home_huawei_recovery_active_title">Automatic recovery is on</string>
-    <string name="home_huawei_recovery_active_message">Shizuku will be restarted over local ADB whenever its server exits. The ongoing notification shows the live status.\n\nStopping Shizuku manually from the menu above also stops this.</string>
+    <string name="home_huawei_recovery_active_message">Shizuku will be restarted over local ADB whenever its server exits. The ongoing notification shows the live status.\n\nStopping Shizuku manually from the menu above also stops this. Shizuku might stop for a second or two before running again when this is turned on. </string>
 
     <string name="home_huawei_recovery_port_closed_title">Open port 5555 again</string>
     <string name="home_huawei_recovery_port_closed_message">Automatic recovery is enabled but port 5555 is closed. If you just rebooted, this is expected — run <b>adb tcpip 5555</b> from a computer once to resume.</string>
