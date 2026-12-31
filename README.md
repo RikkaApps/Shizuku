@@ -2,7 +2,17 @@
 
 A fork of [Shizuku](https://github.com/RikkaApps/Shizuku) for Huawei devices. Uninstall the official Shizuku app before installing Huzuku: both declare the same API permission, so Android does not allow them side by side.
 
-This project is to write a fix for the following issue: adb gets reset after unplugging your device and Huzuku stops.
+This project is to write a fix for the following issue: adb gets reset after unplugging your device and Shizuku stops.
+
+## How to make it work (Huawei/EMUI/HarmonyOS 2-4.3)
+1. Plug your device in your computer. Make sure to have USB Debugging and ADB in Charge Only mode enabled.
+2. Open a Terminal window and execute the following command: `adb tcpip 5555`
+3. Enable automatic recovery.
+4. Execute the command given in Huzuku
+5. Unplug. Huzuku will stop before picking up again and restarting.
+
+Please read below what it does to understand the risks and info! <br>
+Huzuku still works like normal Shizuku on non EMUI or HarmonyOS devices.
 
 ## Automatic recovery on Huawei devices
 
