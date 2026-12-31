@@ -123,6 +123,11 @@ abstract class HomeActivity : AppBarActivity() {
                 MaterialAlertDialogBuilder(this)
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
+                        // Turn off Huawei auto-recovery first, otherwise the service's
+                        // binder-dead listener would immediately relaunch the server.
+                        if (LocalAdbRecoveryService.isEnabled()) {
+                            LocalAdbRecoveryService.stop(this)
+                        }
                         try {
                             Shizuku.exit()
                         } catch (e: Throwable) {

@@ -19,6 +19,7 @@ import moe.shizuku.manager.ShizukuSettings.LaunchMethod
 import moe.shizuku.manager.adb.AdbClient
 import moe.shizuku.manager.adb.AdbKey
 import moe.shizuku.manager.adb.AdbMdns
+import moe.shizuku.manager.adb.LocalAdbRecoveryService
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.utils.UserHandleCompat
@@ -35,6 +36,12 @@ class BootCompleteReceiver : BroadcastReceiver() {
         }
 
         if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
+
+        // Huawei recovery monitor: survives reboot, picks up as soon as adbd is listening on 5555.
+        if (LocalAdbRecoveryService.isApplicable() && LocalAdbRecoveryService.isEnabled()) {
+            Log.i(AppConstants.TAG, "Boot: resuming LocalAdbRecoveryService")
+            LocalAdbRecoveryService.start(context)
+        }
 
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
             rootStart(context)

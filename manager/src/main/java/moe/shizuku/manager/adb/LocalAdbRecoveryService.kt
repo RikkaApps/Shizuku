@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
@@ -26,8 +27,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.starter.Starter
+import moe.shizuku.manager.utils.HuaweiUtils
 import rikka.shizuku.Shizuku
 import java.io.ByteArrayOutputStream
+import java.net.ConnectException
+import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
 import kotlin.coroutines.coroutineContext
 
@@ -43,22 +47,31 @@ class LocalAdbRecoveryService : Service() {
         private const val CONNECT_TIMEOUT_MS = 3_000
         private const val READ_TIMEOUT_MS = 5_000
         private const val STARTUP_GRACE_MS = 15_000L
+        private const val MAX_BACKOFF_MS = 30_000L
         private const val SERVER_PROBE_COMMAND =
             "if [ -x /system/bin/pidof ] || [ -x /system/bin/ps ]; then " +
                     "if /system/bin/pidof shizuku_server >/dev/null 2>&1 || " +
                     "/system/bin/ps -A 2>/dev/null | grep -q '[s]hizuku_server'; " +
                     "then echo RUNNING; else echo ABSENT; fi; else echo UNKNOWN; fi"
-        private const val START_IF_ABSENT_COMMAND =
+        private val START_IF_ABSENT_COMMAND =
             "if /system/bin/pidof shizuku_server >/dev/null 2>&1 || " +
                     "/system/bin/ps -A 2>/dev/null | grep -q '[s]hizuku_server'; " +
                     "then echo ALREADY_RUNNING; else ${Starter.internalCommand}; fi"
 
-        private const val KEY_ENABLED = "local_adb_recovery_enabled"
+        const val KEY_ENABLED = "local_adb_recovery_enabled"
 
         fun isEnabled(): Boolean =
             ShizukuSettings.getPreferences().getBoolean(KEY_ENABLED, false)
 
+        fun isApplicable(): Boolean = HuaweiUtils.isHuawei()
+
+        fun setEnabled(enabled: Boolean) {
+            ShizukuSettings.getPreferences().edit().putBoolean(KEY_ENABLED, enabled).apply()
+        }
+
         fun start(context: Context) {
+            Log.i(TAG, "start() requested")
+            setEnabled(true)
             ContextCompat.startForegroundService(
                 context.applicationContext,
                 Intent(context, LocalAdbRecoveryService::class.java).setAction(ACTION_START)
@@ -66,15 +79,20 @@ class LocalAdbRecoveryService : Service() {
         }
 
         fun ensureStarted(context: Context) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (isEnabled()) stop(context)
-            } else if (isEnabled()) {
-                start(context)
+            if (isApplicable() && isEnabled()) {
+                Log.i(TAG, "ensureStarted(): applicable + enabled, starting service")
+                ContextCompat.startForegroundService(
+                    context.applicationContext,
+                    Intent(context, LocalAdbRecoveryService::class.java).setAction(ACTION_START)
+                )
+            } else {
+                Log.d(TAG, "ensureStarted(): skip (applicable=${isApplicable()}, enabled=${isEnabled()})")
             }
         }
 
         fun stop(context: Context) {
-            ShizukuSettings.getPreferences().edit().putBoolean(KEY_ENABLED, false).apply()
+            Log.i(TAG, "stop() requested")
+            setEnabled(false)
             context.stopService(Intent(context, LocalAdbRecoveryService::class.java))
         }
     }
@@ -90,46 +108,68 @@ class LocalAdbRecoveryService : Service() {
     private var recoveryJob: Job? = null
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+        Log.i(TAG, "binder received — Shizuku is up")
         wakeups.trySend(Unit)
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
+        Log.w(TAG, "binder dead — Shizuku server exited, scheduling recovery")
         wakeups.trySend(Unit)
     }
 
     override fun onCreate() {
         super.onCreate()
+        Log.i(TAG, "onCreate")
         createNotificationChannel()
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            stop(this)
-            return START_NOT_STICKY
-        }
-
-        if (intent?.action == ACTION_START) {
-            ShizukuSettings.getPreferences().edit().putBoolean(KEY_ENABLED, true).apply()
-        } else if (!isEnabled()) {
+        if (!isApplicable()) {
+            Log.i(TAG, "onStartCommand: not Huawei, nothing to do")
             stopSelf(startId)
             return START_NOT_STICKY
         }
 
-        startForeground(NOTIFICATION_ID, notification(R.string.notification_tcp_recovery_waiting_adb))
+        if (intent?.action == ACTION_START) {
+            setEnabled(true)
+        } else if (!isEnabled()) {
+            Log.i(TAG, "onStartCommand: disabled by preference, stopping")
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
+        startForegroundCompat(notification(R.string.notification_tcp_recovery_waiting_adb))
         if (recoveryJob?.isActive != true) {
+            Log.i(TAG, "starting supervise loop")
             recoveryJob = scope.launch { supervise() }
         }
         return START_STICKY
+    }
+
+    private fun startForegroundCompat(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                    or ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
     }
 
     private suspend fun supervise() {
         var retryDelayMs = 1_000L
         var launchAttemptAt: Long? = null
 
-        while (coroutineContext.isActive && isEnabled()) {
+        while (coroutineContext.isActive && isEnabled() && isApplicable()) {
             if (Shizuku.pingBinder()) {
+                if (launchAttemptAt != null) {
+                    Log.i(TAG, "binder is alive again after launch, resetting backoff")
+                }
                 launchAttemptAt = null
                 retryDelayMs = 1_000L
                 updateNotification(R.string.notification_tcp_recovery_running)
@@ -140,28 +180,33 @@ class LocalAdbRecoveryService : Service() {
             try {
                 when (probeServerProcess()) {
                     ServerProcessState.RUNNING -> {
+                        Log.i(TAG, "probe: shizuku_server process exists but binder absent — waiting")
                         updateNotification(R.string.notification_tcp_recovery_waiting_server)
                         awaitWakeup(2_000L)
                     }
                     ServerProcessState.UNKNOWN -> {
+                        Log.w(TAG, "probe: process state UNKNOWN, retrying in ${retryDelayMs} ms")
                         updateNotification(R.string.notification_tcp_recovery_waiting_adb)
                         awaitWakeup(retryDelayMs)
-                        retryDelayMs = (retryDelayMs * 2).coerceAtMost(30_000L)
+                        retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_BACKOFF_MS)
                     }
                     ServerProcessState.ABSENT -> {
                         val now = SystemClock.elapsedRealtime()
                         val startedAt = launchAttemptAt
                         if (startedAt != null) {
                             if (now - startedAt < STARTUP_GRACE_MS) {
+                                Log.i(TAG, "within startup grace, waiting 1 s")
                                 awaitWakeup(1_000L)
                                 continue
                             }
+                            Log.w(TAG, "startup grace expired without binder, backing off")
                             launchAttemptAt = null
-                            retryDelayMs = (retryDelayMs * 2).coerceAtMost(30_000L)
+                            retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_BACKOFF_MS)
                             awaitWakeup(retryDelayMs)
                             continue
                         }
 
+                        Log.i(TAG, "probe: shizuku_server ABSENT, launching via local ADB")
                         updateNotification(R.string.notification_tcp_recovery_starting)
                         launchAttemptAt = now
                         startServerIfAbsent()
@@ -170,12 +215,23 @@ class LocalAdbRecoveryService : Service() {
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Log.w(TAG, "Could not check or start Shizuku through local ADB", e)
-                updateNotification(R.string.notification_tcp_recovery_waiting_adb)
+                val cause = describeAdbFailure(e)
+                Log.w(TAG, "ADB operation failed ($cause), retry in ${retryDelayMs} ms", e)
+                updateNotification(
+                    if (cause == "refused") R.string.notification_tcp_recovery_port_closed
+                    else R.string.notification_tcp_recovery_waiting_adb
+                )
                 awaitWakeup(retryDelayMs)
-                retryDelayMs = (retryDelayMs * 2).coerceAtMost(30_000L)
+                retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_BACKOFF_MS)
             }
         }
+        Log.i(TAG, "supervise loop ended (active=${coroutineContext.isActive}, enabled=${isEnabled()})")
+    }
+
+    private fun describeAdbFailure(e: Throwable): String = when (e) {
+        is ConnectException -> "refused"
+        is SocketTimeoutException -> "timeout"
+        else -> e::class.simpleName ?: "unknown"
     }
 
     private suspend fun probeServerProcess(): ServerProcessState {
@@ -248,6 +304,7 @@ class LocalAdbRecoveryService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        Log.i(TAG, "onDestroy")
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
         scope.cancel()

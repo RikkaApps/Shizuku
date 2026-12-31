@@ -12,4 +12,6 @@ object Starter {
     val adbCommand = "adb shell $userCommand"
 
     val internalCommand = "$userCommand --apk=${application.applicationInfo.sourceDir}"
+
+    fun adbTcpipCommand(): String = "adb tcpip 5555"
 }
