@@ -2,6 +2,7 @@ package moe.shizuku.manager.home
 
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.Process
 import android.text.method.LinkMovementMethod
@@ -39,6 +40,13 @@ abstract class HomeActivity : AppBarActivity() {
         checkServerStatus()
     }
 
+    // Recovery can be stopped from its notification while this screen stays resumed.
+    private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == LocalAdbRecoveryService.KEY_ENABLED || key == HuaweiRecoveryViewHolder.KEY_DISMISSED) {
+            adapter.updateData()
+        }
+    }
+
     private val homeModel by viewModels { HomeViewModel() }
     private val appsModel by appsViewModel()
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
@@ -70,6 +78,7 @@ abstract class HomeActivity : AppBarActivity() {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
+        ShizukuSettings.getPreferences().registerOnSharedPreferenceChangeListener(preferenceListener)
     }
 
     override fun onResume() {
@@ -86,6 +95,7 @@ abstract class HomeActivity : AppBarActivity() {
         super.onDestroy()
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
+        ShizukuSettings.getPreferences().unregisterOnSharedPreferenceChangeListener(preferenceListener)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

@@ -3,6 +3,7 @@ package moe.shizuku.manager.adb
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +44,7 @@ class LocalAdbRecoveryService : Service() {
 
         private const val TAG = "LocalAdbRecovery"
         private const val ACTION_START = "moe.shizuku.manager.action.START_LOCAL_ADB_RECOVERY"
+        private const val ACTION_STOP = "moe.shizuku.manager.action.STOP_LOCAL_ADB_RECOVERY"
         private const val CHANNEL_ID = "local_adb_recovery"
         private const val NOTIFICATION_ID = 1002
         private const val CONNECT_TIMEOUT_MS = 3_000
@@ -107,6 +110,10 @@ class LocalAdbRecoveryService : Service() {
     private val wakeups = Channel<Unit>(Channel.CONFLATED)
     private var recoveryJob: Job? = null
 
+    // Guards against the supervise loop re-posting the notification after it was removed.
+    private val notificationLock = Any()
+    private var notificationsAllowed = false
+
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         Log.i(TAG, "binder received — Shizuku is up")
         wakeups.trySend(Unit)
@@ -126,6 +133,15 @@ class LocalAdbRecoveryService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            Log.i(TAG, "onStartCommand: stopped from notification")
+            setEnabled(false)
+            recoveryJob?.cancel()
+            removeNotification()
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
         if (!isApplicable()) {
             Log.i(TAG, "onStartCommand: not Huawei, nothing to do")
             stopSelf(startId)
@@ -140,7 +156,10 @@ class LocalAdbRecoveryService : Service() {
             return START_NOT_STICKY
         }
 
-        startForegroundCompat(notification(R.string.notification_tcp_recovery_waiting_adb))
+        synchronized(notificationLock) {
+            notificationsAllowed = true
+            startForegroundCompat(notification(R.string.notification_tcp_recovery_waiting_adb))
+        }
         if (recoveryJob?.isActive != true) {
             Log.i(TAG, "starting supervise loop")
             recoveryJob = scope.launch { supervise() }
@@ -294,11 +313,36 @@ class LocalAdbRecoveryService : Service() {
             .setContentText(getString(message))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .addAction(
+                R.drawable.ic_close_24,
+                getString(R.string.home_huawei_recovery_stop),
+                stopPendingIntent()
+            )
             .build()
 
+    private fun stopPendingIntent(): PendingIntent =
+        PendingIntent.getService(
+            this,
+            0,
+            Intent(this, LocalAdbRecoveryService::class.java).setAction(ACTION_STOP),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        )
+
     private fun updateNotification(message: Int) {
-        getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, notification(message))
+        synchronized(notificationLock) {
+            if (!notificationsAllowed) return
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, notification(message))
+        }
+    }
+
+    private fun removeNotification() {
+        synchronized(notificationLock) {
+            notificationsAllowed = false
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            // Also clears a notification left behind by a previous, killed instance.
+            getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -308,6 +352,7 @@ class LocalAdbRecoveryService : Service() {
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
         scope.cancel()
+        removeNotification()
         wakeups.close()
         super.onDestroy()
     }

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
@@ -51,10 +52,12 @@ class HuaweiRecoveryViewHolder(binding: HomeHuaweiRecoveryBinding, root: View) :
     private val textView = binding.text1
     private val button1 = binding.button1
     private val button2 = binding.button2
+    private val dismissView = binding.dismiss
 
     init {
         button1.setOnClickListener { onPrimary(it.context) }
-        button2.setOnClickListener { onSecondary(it.context) }
+        button2.setOnClickListener { confirmStop(it.context) }
+        dismissView.setOnClickListener { onDismiss() }
     }
 
     private fun currentState(): CardState {
@@ -66,24 +69,25 @@ class HuaweiRecoveryViewHolder(binding: HomeHuaweiRecoveryBinding, root: View) :
 
     override fun onBind() {
         super.onBind()
-        when (currentState()) {
+        val state = currentState()
+        // While the port is closed the card offers "Stop recovery" and can't be dismissed.
+        button2.isVisible = state == CardState.PORT_CLOSED
+        dismissView.isVisible = state != CardState.PORT_CLOSED
+        when (state) {
             CardState.PITCH -> {
                 titleView.setText(R.string.home_huawei_recovery_title)
                 textView.setText(R.string.home_huawei_recovery_message)
                 button1.setText(R.string.home_huawei_recovery_enable)
-                button2.setText(R.string.home_huawei_recovery_dismiss)
             }
             CardState.ACTIVE -> {
                 titleView.setText(R.string.home_huawei_recovery_active_title)
                 textView.setText(R.string.home_huawei_recovery_active_message)
                 button1.setText(R.string.home_huawei_recovery_stop)
-                button2.setText(R.string.home_huawei_recovery_dismiss)
             }
             CardState.PORT_CLOSED -> {
                 titleView.setText(R.string.home_huawei_recovery_port_closed_title)
                 textView.setText(R.string.home_huawei_recovery_port_closed_message)
                 button1.setText(R.string.home_huawei_recovery_show_command)
-                button2.setText(R.string.home_huawei_recovery_stop)
             }
         }
     }
@@ -96,15 +100,10 @@ class HuaweiRecoveryViewHolder(binding: HomeHuaweiRecoveryBinding, root: View) :
         }
     }
 
-    private fun onSecondary(context: Context) {
-        when (currentState()) {
-            CardState.PITCH, CardState.ACTIVE -> {
-                Log.i(TAG, "user dismissed Huawei recovery card")
-                setDismissed(true)
-                refreshHome()
-            }
-            CardState.PORT_CLOSED -> confirmStop(context)
-        }
+    private fun onDismiss() {
+        Log.i(TAG, "user dismissed Huawei recovery card")
+        setDismissed(true)
+        refreshHome()
     }
 
     private fun confirmEnable(context: Context) {

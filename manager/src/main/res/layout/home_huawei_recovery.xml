@@ -49,6 +49,19 @@
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button2"
         style="@style/CardButton"
-        android:text="@string/home_huawei_recovery_dismiss" />
+        android:text="@string/home_huawei_recovery_stop"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/dismiss"
+        style="@style/CardContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:alpha="0.7"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:text="@string/home_huawei_recovery_dismiss"
+        android:textSize="12sp" />
 
 </LinearLayout>

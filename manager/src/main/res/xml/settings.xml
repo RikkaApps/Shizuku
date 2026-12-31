@@ -10,6 +10,12 @@
             android:summary="@string/settings_start_on_boot_summary"
             android:title="@string/settings_start_on_boot" />
 
+        <rikka.material.preference.MaterialSwitchPreference
+            android:key="show_huawei_recovery_card"
+            android:persistent="false"
+            android:summary="@string/settings_show_huawei_recovery_card_summary"
+            android:title="@string/settings_show_huawei_recovery_card" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_language">
