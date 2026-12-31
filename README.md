@@ -1,11 +1,20 @@
 # Shizuku Huawei Fix
 This project is to write a fix for the following issue: adb gets reset after unplugging your device and Shizuku stops.
 
-## Local ADB recovery on older Android
+## Automatic recovery on Huawei devices
 
-On pre-Android-11 devices that already expose ADB on TCP port 5555, the manager offers an opt-in foreground monitor under **Start via Wireless debugging**. It reconnects to `127.0.0.1:5555` and starts Shizuku only after checking that `shizuku_server` is absent. It does not enable TCP ADB or disable ADB authorization.
+On Huawei devices (EMUI and HarmonyOS before NEXT), the home screen shows a card that lets you turn on automatic recovery. While it is on, a foreground service watches the Shizuku server and, if it exits, reconnects to ADB at `127.0.0.1:5555` and starts it again.
 
-`adb tcpip 5555` may expose ADB to other devices on the network, so use trusted networks and keep ADB authorization enabled. After a reboot, run `adb tcpip 5555` again and open the manager to resume recovery. EMUI may still stop a foreground service; allow the manager to run in the background using the options actually available on the device.
+1. Connect the device to a computer and run `adb tcpip 5555`.
+2. Open the app and tap **Enable recovery** on the Huawei card.
+
+To stop it, use **Stop recovery** on the card or in the ongoing notification. If you hid the card, turn on **Settings > Startup > Show Huawei recovery card** to bring it back.
+
+Things to know:
+
+- `adb tcpip 5555` may expose ADB to other devices on the network. Use trusted networks and keep ADB authorization enabled. The app does not open the port or disable authorization itself.
+- After a reboot the port is closed, so run `adb tcpip 5555` again.
+- EMUI may still stop the foreground service. Allow the app to run in the background in the system settings.
 
 Here is the original README.md:
 
