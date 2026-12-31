@@ -3,14 +3,18 @@ pluginManagement {
         google()
         mavenLocal()
         mavenCentral()
+        gradlePluginPortal()
     }
     plugins {
-        id("com.android.application") version "8.10.1"
-        id("com.android.library") version "8.10.1"
+        id("com.android.application") version "8.13.2"
+        id("com.android.library") version "8.13.2"
         id("org.jetbrains.kotlin.android") version "2.1.21"
         id("dev.rikka.tools.materialthemebuilder") version "1.5.1"
         id("dev.rikka.tools.refine") version "4.4.0"
     }
+}
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.10.0'
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
