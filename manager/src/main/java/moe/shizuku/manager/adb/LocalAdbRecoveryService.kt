@@ -43,8 +43,8 @@ class LocalAdbRecoveryService : Service() {
         const val PORT = 5555
 
         private const val TAG = "LocalAdbRecovery"
-        private const val ACTION_START = "com.acer51_doctom.huaweizuku.action.START_LOCAL_ADB_RECOVERY"
-        private const val ACTION_STOP = "com.acer51_doctom.huaweizuku.action.STOP_LOCAL_ADB_RECOVERY"
+        private const val ACTION_START = "com.acer51_doctom.huzuku.action.START_LOCAL_ADB_RECOVERY"
+        private const val ACTION_STOP = "com.acer51_doctom.huzuku.action.STOP_LOCAL_ADB_RECOVERY"
         private const val CHANNEL_ID = "local_adb_recovery"
         private const val NOTIFICATION_ID = 1002
         private const val CONNECT_TIMEOUT_MS = 3_000
@@ -115,12 +115,12 @@ class LocalAdbRecoveryService : Service() {
     private var notificationsAllowed = false
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        Log.i(TAG, "binder received — HuaweiZuku is up")
+        Log.i(TAG, "binder received — Huzuku is up")
         wakeups.trySend(Unit)
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        Log.w(TAG, "binder dead — HuaweiZuku server exited, scheduling recovery")
+        Log.w(TAG, "binder dead — Huzuku server exited, scheduling recovery")
         wakeups.trySend(Unit)
     }
 
@@ -268,7 +268,7 @@ class LocalAdbRecoveryService : Service() {
 
     private suspend fun runAdbShell(command: String): String {
         val output = ByteArrayOutputStream()
-        val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "HuaweiZuku")
+        val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "Huzuku")
         AdbClient(
             "127.0.0.1",
             PORT,

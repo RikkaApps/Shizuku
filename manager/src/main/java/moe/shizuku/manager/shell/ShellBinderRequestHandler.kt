@@ -17,7 +17,7 @@ object ShellBinderRequestHandler {
         val binder = intent.getBundleExtra("data")?.getBinder("binder") ?: return false
         val shizukuBinder = Shizuku.getBinder()
         if (shizukuBinder == null) {
-            LOGGER.w("Binder not received or HuaweiZuku service not running")
+            LOGGER.w("Binder not received or Huzuku service not running")
         }
 
         val data = Parcel.obtain()

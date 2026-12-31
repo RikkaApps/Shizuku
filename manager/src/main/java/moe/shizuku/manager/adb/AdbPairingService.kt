@@ -145,7 +145,7 @@ class AdbPairingService : Service() {
             val host = "127.0.0.1"
 
             val key = try {
-                AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "HuaweiZuku")
+                AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "Huzuku")
             } catch (e: Throwable) {
                 e.printStackTrace()
                 return@launch

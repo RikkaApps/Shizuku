@@ -19,7 +19,7 @@ import rikka.shizuku.server.UserService;
 
 public class ServiceStarter {
 
-    private static final String TAG = "HuaweiZukuStarter";
+    private static final String TAG = "HuzukuStarter";
 
     // Part of the Shizuku API contract with client apps, must not be renamed.
     private static final String EXTRA_BINDER = "moe.shizuku.privileged.api.intent.extra.BINDER";
@@ -93,7 +93,7 @@ public class ServiceStarter {
     }
 
     private static boolean sendBinder(IBinder binder, String token, boolean retry) {
-        String packageName = "com.acer51_doctom.huaweizuku";
+        String packageName = "com.acer51_doctom.huzuku";
         String name = packageName + ".shizuku";
         int userId = 0;
         IContentProvider provider = null;

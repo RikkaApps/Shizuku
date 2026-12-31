@@ -1,12 +1,12 @@
-# HuaweiZuku
+# Huzuku
 
-A fork of [Shizuku](https://github.com/RikkaApps/Shizuku) for Huawei devices. Uninstall the official Shizuku app before installing HuaweiZuku: both declare the same API permission, so Android does not allow them side by side.
+A fork of [Shizuku](https://github.com/RikkaApps/Shizuku) for Huawei devices. Uninstall the official Shizuku app before installing Huzuku: both declare the same API permission, so Android does not allow them side by side.
 
-This project is to write a fix for the following issue: adb gets reset after unplugging your device and HuaweiZuku stops.
+This project is to write a fix for the following issue: adb gets reset after unplugging your device and Huzuku stops.
 
 ## Automatic recovery on Huawei devices
 
-On Huawei devices (EMUI and HarmonyOS before NEXT), the home screen shows a card that lets you turn on automatic recovery. While it is on, a foreground service watches the HuaweiZuku server and, if it exits, reconnects to ADB at `127.0.0.1:5555` and starts it again.
+On Huawei devices (EMUI and HarmonyOS before NEXT), the home screen shows a card that lets you turn on automatic recovery. While it is on, a foreground service watches the Huzuku server and, if it exits, reconnects to ADB at `127.0.0.1:5555` and starts it again.
 
 1. Connect the device to a computer and run `adb tcpip 5555`.
 2. Open the app and tap **Enable recovery** on the Huawei card.
@@ -21,7 +21,7 @@ Things to know:
 
 ## Names that still say "Shizuku"
 
-The app is called HuaweiZuku, but some hooks and internal names keep the old Shizuku name. These are things that cannot be changed without breaking compatibility:
+The app is called Huzuku, but some hooks and internal names keep the old Shizuku name. These are things that cannot be changed without breaking compatibility:
 
 - The API permission `moe.shizuku.manager.permission.API_V23`, the `moe.shizuku.privileged.api.intent.extra.BINDER` key, the `moe.shizuku.client.*` metadata and the `.shizuku` provider suffix. Apps that support Shizuku have these built in and could not connect if they were renamed.
 - The `rikka.shizuku.*` and `moe.shizuku.*` code packages and classes. They are shared with the Shizuku API library or follow the original source code, so that upstream fixes can still be merged.

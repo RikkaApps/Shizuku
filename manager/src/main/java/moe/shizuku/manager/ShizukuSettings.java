@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.text.TextUtils;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -23,7 +22,6 @@ public class ShizukuSettings {
 
     public static final String NAME = "settings";
     public static final String NIGHT_MODE = "night_mode";
-    public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
 
     private static SharedPreferences sPreferences;
@@ -94,10 +92,6 @@ public class ShizukuSettings {
     }
 
     public static Locale getLocale() {
-        String tag = getPreferences().getString(LANGUAGE, null);
-        if (TextUtils.isEmpty(tag) || "SYSTEM".equals(tag)) {
-            return Locale.getDefault();
-        }
-        return Locale.forLanguageTag(tag);
+        return Locale.ENGLISH;
     }
 }

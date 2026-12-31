@@ -6,7 +6,7 @@ import java.util.Locale;
 
 public class Logger {
 
-    public static final Logger LOGGER = new Logger("HuaweiZukuManager");
+    public static final Logger LOGGER = new Logger("HuzukuManager");
 
     private String TAG;
 

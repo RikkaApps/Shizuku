@@ -5,14 +5,13 @@ plugins {
     id('com.android.application')
     id('org.jetbrains.kotlin.android')
     id('dev.rikka.tools.refine')
-    id('dev.rikka.tools.autoresconfig')
     id('dev.rikka.tools.materialthemebuilder')
 }
 
 android {
     namespace 'moe.shizuku.manager'
     defaultConfig {
-        applicationId "com.acer51_doctom.huaweizuku"
+        applicationId "com.acer51_doctom.huzuku"
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionName
         externalNativeBuild {
@@ -58,19 +57,16 @@ android {
             excludes += ['**']
         }
     }
+    androidResources {
+        // English only: also drops translations bundled in libraries
+        localeFilters += ['en']
+    }
     dependenciesInfo {
         includeInApk false
     }
     lint {
         checkReleaseBuilds false
     }
-}
-
-autoResConfig {
-    generatedClassFullName = "rikka.shizuku.manager.ShizukuLocales"
-    generateRes = false
-    generatedArrayFirstItem = "SYSTEM"
-    generateLocaleConfig = true
 }
 
 materialThemeBuilder {
@@ -112,7 +108,7 @@ afterEvaluate {
 
 android.applicationVariants.configureEach { variant ->
     variant.outputs.configureEach {
-        outputFileName = "huaweizuku-v${variant.versionName}-${variant.name}.apk"
+        outputFileName = "huzuku-v${variant.versionName}-${variant.name}.apk"
 
         variant.assembleProvider.get().doLast {
             def outDir = new File(rootDir, "out")

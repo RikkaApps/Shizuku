@@ -62,7 +62,7 @@ class ApkChangedObserver(private val path: String) : FileObserver(path, DELETE) 
     }
 
     override fun onEvent(event: Int, path: String?) {
-        Log.d("HuaweiZukuServer", "onEvent: ${eventToString(event)} $path")
+        Log.d("HuzukuServer", "onEvent: ${eventToString(event)} $path")
 
         if ((event and 0x00008000 /* IN_IGNORED */) != 0 || path == null) {
             return
@@ -76,12 +76,12 @@ class ApkChangedObserver(private val path: String) : FileObserver(path, DELETE) 
 
     override fun startWatching() {
         super.startWatching()
-        Log.d("HuaweiZukuServer", "start watching $path")
+        Log.d("HuzukuServer", "start watching $path")
     }
 
     override fun stopWatching() {
         super.stopWatching()
-        Log.d("HuaweiZukuServer", "stop watching $path")
+        Log.d("HuzukuServer", "stop watching $path")
     }
 }
 

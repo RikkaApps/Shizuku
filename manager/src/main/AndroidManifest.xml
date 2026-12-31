@@ -60,7 +60,6 @@
         android:fullBackupContent="@xml/backup_descriptor"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
-        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         tools:ignore="GoogleAppIndexingWarning"
@@ -152,7 +151,7 @@
             android:foregroundServiceType="specialUse|dataSync">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keep the HuaweiZuku server alive on Huawei devices by reconnecting over the user's own ADB-over-TCP after each unplug event." />
+                android:value="Keep the Huzuku server alive on Huawei devices by reconnecting over the user's own ADB-over-TCP after each unplug event." />
         </service>
 
         <receiver

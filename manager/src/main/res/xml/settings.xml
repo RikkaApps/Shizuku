@@ -18,25 +18,6 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/settings_language">
-
-        <rikka.preference.SimpleMenuPreference
-            android:defaultValue="SYSTEM"
-            android:key="language"
-            android:summary="%s"
-            android:title="@string/settings_language" />
-
-        <Preference
-            style="?preferenceInformationStyle"
-            android:key="translation_contributors"
-            android:title="@string/settings_translation_contributors" />
-
-        <Preference
-            android:key="translation"
-            android:title="@string/settings_translation" />
-
-    </PreferenceCategory>
-
     <PreferenceCategory
         android:key="user_interface"
         android:title="@string/settings_user_interface">

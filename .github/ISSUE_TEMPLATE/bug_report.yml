@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug of HuaweiZuku
+description: Report a bug of Huzuku
 
 body:
   - type: checkboxes
@@ -7,14 +7,14 @@ body:
     attributes:
       label: Requirements
       options:
-        - label: HuaweiZuku is downloaded from this repository's GitHub releases
-        - label: HuaweiZuku is not running in a virtual environment or broken ROM (GrapheneOS)
-        - label: (Root users) No Xposed installed / Xposed is not enabled for HuaweiZuku
+        - label: Huzuku is downloaded from this repository's GitHub releases
+        - label: Huzuku is not running in a virtual environment or broken ROM (GrapheneOS)
+        - label: (Root users) No Xposed installed / Xposed is not enabled for Huzuku
 
   - type: input
     id: version
     attributes:
-      label: Latest HuaweiZuku version
+      label: Latest Huzuku version
     validations:
       required: true
 

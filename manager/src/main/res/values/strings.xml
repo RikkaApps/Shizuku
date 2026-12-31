@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">HuaweiZuku</string>
+    <string name="app_name" translatable="false">Huzuku</string>
 
     <!-- To translators: you can leave your here -->
     <string name="translation_contributors" />
@@ -12,7 +12,7 @@
 
     <!-- Home - Adb -->
     <string name="home_adb_title"><![CDATA[Start by connecting to a computer]]></string>
-    <string name="home_adb_description"><![CDATA[For devices without root, you need to use adb to start HuaweiZuku (requires computer connection). This process needs to be repeated every time the device is restarted. Please <b><a href=\"%1$s\">read the help</a></b>.]]></string>
+    <string name="home_adb_description"><![CDATA[For devices without root, you need to use adb to start Huzuku (requires computer connection). This process needs to be repeated every time the device is restarted. Please <b><a href=\"%1$s\">read the help</a></b>.]]></string>
     <string name="home_adb_button_view_help">Read help</string>
     <string name="home_adb_button_view_command">View command</string>
     <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* There are some other considerations, please confirm that you have read the help first.]]></string>
@@ -21,37 +21,37 @@
 
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Start via Wireless debugging]]></string>
-    <string name="home_wireless_adb_description"><![CDATA[On Android 11 or above, you can enable Wireless debugging and start HuaweiZuku directly from your device, without connecting to a computer.<p>Please view the step-by-step guide first.]]></string>
+    <string name="home_wireless_adb_description"><![CDATA[On Android 11 or above, you can enable Wireless debugging and start Huzuku directly from your device, without connecting to a computer.<p>Please view the step-by-step guide first.]]></string>
     <string name="home_wireless_adb_description_pre_11"><![CDATA[Before Android 11, connecting to a computer is required to enable Wireless debugging.]]></string>
     <string name="home_wireless_adb_view_guide_button">Step-by-step guide</string>
 
     <!-- Home - Huawei automatic recovery -->
-    <string name="home_huawei_recovery_title">HuaweiZuku stops on Huawei / HarmonyOS</string>
-    <string name="home_huawei_recovery_message">On EMUI and pre-NEXT HarmonyOS, HuaweiZuku\'s server is killed every time the USB cable is unplugged from a computer. HuaweiZuku can stay alive by reconnecting over local ADB whenever it dies.\n\nThis needs <b>adb tcpip 5555</b> to be run once from a computer. Running it exposes ADB to your Wi-Fi network — keep ADB authorization enabled and stay on trusted networks.</string>
-    <string name="home_huawei_recovery_confirm_message">Enable automatic recovery? A foreground notification will stay in your shade so the service isn\'t killed by EMUI\'s background policy. You can also allow HuaweiZuku to run in the background from the system settings.</string>
+    <string name="home_huawei_recovery_title">Huzuku stops on Huawei / HarmonyOS</string>
+    <string name="home_huawei_recovery_message">On EMUI and pre-NEXT HarmonyOS, Huzuku\'s server is killed every time the USB cable is unplugged from a computer. Huzuku can stay alive by reconnecting over local ADB whenever it dies.\n\nThis needs <b>adb tcpip 5555</b> to be run once from a computer. Running it exposes ADB to your Wi-Fi network — keep ADB authorization enabled and stay on trusted networks.</string>
+    <string name="home_huawei_recovery_confirm_message">Enable automatic recovery? A foreground notification will stay in your shade so the service isn\'t killed by EMUI\'s background policy. You can also allow Huzuku to run in the background from the system settings.</string>
     <string name="home_huawei_recovery_enable">Enable recovery</string>
     <string name="home_huawei_recovery_dismiss">Don\'t show again</string>
     <string name="home_huawei_recovery_stop">Stop recovery</string>
     <string name="home_huawei_recovery_disable_message">Stop monitoring and automatic recovery?</string>
     <string name="home_huawei_recovery_active_title">Automatic recovery is on</string>
-    <string name="home_huawei_recovery_active_message">HuaweiZuku will be restarted over local ADB whenever its server exits. The ongoing notification shows the live status.\n\nStopping HuaweiZuku manually from the menu above also stops this. HuaweiZuku might stop for a second or two before running again when this is turned on. </string>
+    <string name="home_huawei_recovery_active_message">Huzuku will be restarted over local ADB whenever its server exits. The ongoing notification shows the live status.\n\nStopping Huzuku manually from the menu above also stops this. Huzuku might stop for a second or two before running again when this is turned on. </string>
 
     <string name="home_huawei_recovery_port_closed_title">Open port 5555 again</string>
     <string name="home_huawei_recovery_port_closed_message">Automatic recovery is enabled but port 5555 is closed. If you just rebooted, this is expected — run <b>adb tcpip 5555</b> from a computer once to resume.</string>
     <string name="home_huawei_recovery_show_command">Show command</string>
-    <string name="home_huawei_recovery_command_message"><![CDATA[Run this from a computer with the device connected over USB:<br><br><font face=\"monospace\">%1$s</font><br><br>Then unplug the cable. HuaweiZuku will keep restarting itself as long as port 5555 stays open.]]></string>
+    <string name="home_huawei_recovery_command_message"><![CDATA[Run this from a computer with the device connected over USB:<br><br><font face=\"monospace\">%1$s</font><br><br>Then unplug the cable. Huzuku will keep restarting itself as long as port 5555 stays open.]]></string>
 
     <string name="notification_channel_tcp_recovery">Automatic recovery</string>
-    <string name="notification_tcp_recovery_title">HuaweiZuku automatic recovery</string>
-    <string name="notification_tcp_recovery_running">HuaweiZuku is running; watching for server exit.</string>
-    <string name="notification_tcp_recovery_waiting_server">A HuaweiZuku process exists; waiting for its service.</string>
+    <string name="notification_tcp_recovery_title">Huzuku automatic recovery</string>
+    <string name="notification_tcp_recovery_running">Huzuku is running; watching for server exit.</string>
+    <string name="notification_tcp_recovery_waiting_server">A Huzuku process exists; waiting for its service.</string>
     <string name="notification_tcp_recovery_waiting_adb">Waiting for ADB at 127.0.0.1:5555.</string>
     <string name="notification_tcp_recovery_port_closed">Port 5555 is closed. Run adb tcpip 5555 from a computer.</string>
-    <string name="notification_tcp_recovery_starting">Starting HuaweiZuku through local ADB.</string>
+    <string name="notification_tcp_recovery_starting">Starting Huzuku through local ADB.</string>
 
     <!-- Adb -->
     <string name="dialog_adb_discovery">Searching for wireless debugging service</string>
-    <string name="dialog_adb_discovery_message">Please enable \"Wireless debugging\" in \"Developer options\". \"Wireless debugging\" is automatically disabled when network changes.\n\nNote, do not disable \"Developer options\" or \"USB debugging\", or HuaweiZuku will be stopped.</string>
+    <string name="dialog_adb_discovery_message">Please enable \"Wireless debugging\" in \"Developer options\". \"Wireless debugging\" is automatically disabled when network changes.\n\nNote, do not disable \"Developer options\" or \"USB debugging\", or Huzuku will be stopped.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Please try to disable and enable \"Wireless debugging\" if it keeps searching.</string>
     <string name="dialog_adb_port">Port</string>
     <string name="dialog_adb_invalid_port">Port is an integer ranging from 1 to 65535.</string>
@@ -69,22 +69,22 @@
     <string name="adb_pair_required">Please go through the pairing step first.</string>
     <string name="development_settings">Developer options</string>
     <string name="notification_settings">Notification options</string>
-    <string name="adb_pairing_tutorial_title">Pair HuaweiZuku with your device</string>
-    <string name="adb_pairing_tutorial_content_notification">A notification from HuaweiZuku will help you complete the pairing.</string>
+    <string name="adb_pairing_tutorial_title">Pair Huzuku with your device</string>
+    <string name="adb_pairing_tutorial_content_notification">A notification from Huzuku will help you complete the pairing.</string>
     <string name="adb_pairing_tutorial_content_steps">Enter \"Developer options\" - \"Wireless debugging\". Tap \"Pair device with pairing code\", you will see a six-digit code.</string>
     <string name="adb_pairing_tutorial_content_enter_pairing_code">Enter the code in the notification to complete pairing.</string>
-    <string name="adb_pairing_tutorial_content_notification_blocked">The pairing process needs you to interact with a notification from HuaweiZuku. Please allow HuaweiZuku to post notifications.</string>
+    <string name="adb_pairing_tutorial_content_notification_blocked">The pairing process needs you to interact with a notification from Huzuku. Please allow Huzuku to post notifications.</string>
     <string name="adb_pairing_tutorial_content_miui">MIUI users may need to switch notification style to \"Android\" from \"Notification\" - \"Notification shade\" in system settings.</string>
     <string name="adb_pairing_tutorial_content_miui_2">Otherwise, you may not able to enter paring code from the notification.</string>
     <string name="adb_pairing_tutorial_content_left_is_clickable">Please note, left part of the \"Wireless debugging\" option is clickable, tapping it will open a new page. Only turing on the switch on the right is incorrect.</string>
-    <string name="adb_pairing_tutorial_content_finish">Back to HuaweiZuku and start HuaweiZuku.</string>
-    <string name="adb_pairing_tutorial_content_network">HuaweiZuku needs to access local network. It is controlled by the network permission.</string>
-    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">Some systems (such as MIUI) disallow apps to access the network when they are not visible, even if the app uses foreground service as standard. Please disable battery optimization features for HuaweiZuku on such systems.</string>
+    <string name="adb_pairing_tutorial_content_finish">Back to Huzuku and start Huzuku.</string>
+    <string name="adb_pairing_tutorial_content_network">Huzuku needs to access local network. It is controlled by the network permission.</string>
+    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">Some systems (such as MIUI) disallow apps to access the network when they are not visible, even if the app uses foreground service as standard. Please disable battery optimization features for Huzuku on such systems.</string>
 
     <!-- Home - Root -->
     <string name="home_root_title"><![CDATA[Start (for rooted devices)]]></string>
-    <string name="home_root_description"><![CDATA[In addition, HuaweiZuku can be started automatically on boot. If not, please check if your system or third-party tools have restricted HuaweiZuku.<br>You can refer to %s.]]></string>
-    <string name="home_root_description_sui"><![CDATA[If you are using Magisk, you can try %1$s. For root users, it will eventually replace HuaweiZuku. Note, existing applications needs to change a little to use %2$s.]]></string>
+    <string name="home_root_description"><![CDATA[In addition, Huzuku can be started automatically on boot. If not, please check if your system or third-party tools have restricted Huzuku.<br>You can refer to %s.]]></string>
+    <string name="home_root_description_sui"><![CDATA[If you are using Magisk, you can try %1$s. For root users, it will eventually replace Huzuku. Note, existing applications needs to change a little to use %2$s.]]></string>
     <string name="home_root_button_start">Start</string>
     <string name="home_root_button_restart">Restart</string>
 
@@ -95,33 +95,33 @@
         <item quantity="other"><![CDATA[Authorized %d applications]]></item>
     </plurals>
     <string name="home_app_management_view_authorized_apps"><![CDATA[Tap to manage authorized apps]]></string>
-    <string name="home_app_management_empty">Apps that has requested or declared HuaweiZuku will show here.</string>
+    <string name="home_app_management_empty">Apps that has requested or declared Huzuku will show here.</string>
 
     <!-- Home - Learn more -->
-    <string name="home_learn_more_title">Learn HuaweiZuku</string>
-    <string name="home_learn_more_description">Learn how to develop with HuaweiZuku</string>
+    <string name="home_learn_more_title">Learn Huzuku</string>
+    <string name="home_learn_more_description">Learn how to develop with Huzuku</string>
 
     <!-- Home - Adb permissions limited -->
     <string name="home_adb_is_limited_title">You need to take an extra step</string>
-    <string name="home_adb_is_limited_description">Your device manufacturer has restricted adb permissions and apps using HuaweiZuku will not work properly.\n\nUsually, this limitation can be lifted by adjusting some options in \"Developer options\". Please read the help for details on how to do this.\n\nYou may need to restart HuaweiZuku for the operation to take effect.</string>
+    <string name="home_adb_is_limited_description">Your device manufacturer has restricted adb permissions and apps using Huzuku will not work properly.\n\nUsually, this limitation can be lifted by adjusting some options in \"Developer options\". Please read the help for details on how to do this.\n\nYou may need to restart Huzuku for the operation to take effect.</string>
 
     <!-- Application management -->
     <string name="app_management_dialog_adb_is_limited_title">The permission of adb is limited</string>
     <string name="app_management_dialog_adb_is_limited_message"><![CDATA[It\'s highly possible that your device manufacturer limits the permission of adb.<p>There may be a solution for your system in <b><a href=\"%1$s\">this document</a></b>.]]></string>
-    <string name="app_management_item_summary_requires_root">* requires HuaweiZuku runs with root</string>
+    <string name="app_management_item_summary_requires_root">* requires Huzuku runs with root</string>
 
     <!-- Terminal -->
-    <string name="home_terminal_title">Use HuaweiZuku in terminal apps</string>
-    <string name="home_terminal_description">Run commands through HuaweiZuku in terminal apps you like</string>
+    <string name="home_terminal_title">Use Huzuku in terminal apps</string>
+    <string name="home_terminal_description">Run commands through Huzuku in terminal apps you like</string>
     <string name="terminal_tutorial_1">First, Export files to any where you want. You will find two files, %1$s and %2$s.</string>
-    <string name="terminal_tutorial_1_description">If there are files with the same name in the selected folder, they will be deleted.\n\nThe export function uses SAF (Storage Access Framework). It\'s reported that MIUI breaks the functions of SAF. If you are using MIUI, you may have to extract the file from HuaweiZuku\'s apk or download from GitHub.</string>
+    <string name="terminal_tutorial_1_description">If there are files with the same name in the selected folder, they will be deleted.\n\nThe export function uses SAF (Storage Access Framework). It\'s reported that MIUI breaks the functions of SAF. If you are using MIUI, you may have to extract the file from Huzuku\'s apk or download from GitHub.</string>
     <string name="terminal_export_files">Export files</string>
     <string name="terminal_tutorial_2">Then, use any text editor to open and edit %1$s.</string>
-    <string name="terminal_tutorial_2_description">For example, if you want to use HuaweiZuku in %1$s, you should replace %2$s with %3$s (%4$s is the package name of %1$s).</string>
-    <string name="terminal_tutorial_3">Finally, move the files to somewhere where your terminal app can access, you will be able to use %1$s to run commands through HuaweiZuku.</string>
+    <string name="terminal_tutorial_2_description">For example, if you want to use Huzuku in %1$s, you should replace %2$s with %3$s (%4$s is the package name of %1$s).</string>
+    <string name="terminal_tutorial_3">Finally, move the files to somewhere where your terminal app can access, you will be able to use %1$s to run commands through Huzuku.</string>
     <string name="terminal_tutorial_3_description">Some tips: grant execute permission to %1$s and add it to %2$s, you will able to use %1$s directly.</string>
     <string name="rish_description"><![CDATA[
-With %1$s, in any terminal app, you can connect to and interact with the shell runs by HuaweiZuku.
+With %1$s, in any terminal app, you can connect to and interact with the shell runs by Huzuku.
 <p>About the detailed usage %1$s, tap to view the document.
     ]]></string>
 
@@ -136,7 +136,7 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="settings_translation">Participate in translation</string>
     <string name="settings_translation_summary">Help us translate %s into your language</string>
     <string name="settings_start_on_boot">Start on boot (root)</string>
-    <string name="settings_start_on_boot_summary">For rooted devices, HuaweiZuku is able to start automatically on boot</string>
+    <string name="settings_start_on_boot_summary">For rooted devices, Huzuku is able to start automatically on boot</string>
     <string name="settings_show_huawei_recovery_card">Show Huawei recovery card</string>
     <string name="settings_show_huawei_recovery_card_summary">Show the automatic recovery card on the home screen</string>
     <string name="settings_use_system_color">Use system theme color</string>
@@ -146,13 +146,13 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="about_view_source_code"><![CDATA[View source code at %s]]></string>
 
     <!-- Stop -->
-    <string name="action_stop">Stop HuaweiZuku</string>
-    <string name="dialog_stop_message">HuaweiZuku service will be stopped.</string>
+    <string name="action_stop">Stop Huzuku</string>
+    <string name="dialog_stop_message">Huzuku service will be stopped.</string>
 
     <!-- Notification -->
     <string name="notification_channel_service_status">Service start status</string>
-    <string name="notification_service_starting">HuaweiZuku service is starting…</string>
-    <string name="notification_service_start_failed">Start HuaweiZuku service failed.</string>
+    <string name="notification_service_starting">Huzuku service is starting…</string>
+    <string name="notification_service_start_failed">Start Huzuku service failed.</string>
     <string name="notification_service_start_no_root">Failed to request root permission.</string>
     <string name="notification_working">Working…</string>
     <string name="notification_channel_adb_pairing">Wireless debugging pairing</string>
@@ -162,15 +162,15 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="notification_adb_pairing_stop_searching">Stop searching</string>
     <string name="notification_adb_pairing_working_title">Pairing in progress</string>
     <string name="notification_adb_pairing_succeed_title">Pairing successful</string>
-    <string name="notification_adb_pairing_succeed_text">You can start HuaweiZuku service now.</string>
+    <string name="notification_adb_pairing_succeed_text">You can start Huzuku service now.</string>
     <string name="notification_adb_pairing_failed_title">Pairing failed</string>
     <string name="notification_adb_pairing_retry">Retry</string>
 
     <!-- Permission related, appears in system permission UI -->
-    <string name="permission_group_label" translatable="false">HuaweiZuku</string>
+    <string name="permission_group_label" translatable="false">Huzuku</string>
     <string name="permission_group_description" translatable="false">@string/permission_label</string>
-    <string name="permission_label">access HuaweiZuku</string>
-    <string name="permission_description">Allow the app to use HuaweiZuku.</string>
+    <string name="permission_label">access Huzuku</string>
+    <string name="permission_description">Allow the app to use Huzuku.</string>
     <string name="permission_warning_template"><![CDATA[Allow <b>%1$s</b> to %2$s?]]></string>
     <string name="grant_dialog_button_allow_always">Allow all the time</string>
     <string name="grant_dialog_button_deny">"Deny"</string>
@@ -189,7 +189,7 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="dialog_legacy_not_support_title">%1$s does not support modern Shizuku</string>
     <string name="dialog_legacy_not_support_message"><![CDATA[Legacy Shizuku has been deprecated since March 2019. Also, legacy Shizuku does not work on newer Android systems.<p>Please ask the developer of <b>%1$s</b> to update.]]></string>
     <string name="dialog_requesting_legacy_title">%1$s is requesting legacy Shizuku</string>
-    <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern Shizuku support, but it\'s requesting legacy Shizuku. This could because Shizuku is not running, please check in the HuaweiZuku app.<p>Legacy Shizuku has been deprecated since March 2019.]]></string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Open HuaweiZuku</string>
+    <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern Shizuku support, but it\'s requesting legacy Shizuku. This could because Shizuku is not running, please check in the Huzuku app.<p>Legacy Shizuku has been deprecated since March 2019.]]></string>
+    <string name="dialog_requesting_legacy_button_open_shizuku">Open Huzuku</string>
 
 </resources>

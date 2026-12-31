@@ -5,7 +5,7 @@
 #include "android/log.h"
 
 #ifndef LOG_TAG
-#define LOG_TAG    "HuaweiZuku"
+#define LOG_TAG    "Huzuku"
 #endif
 
 #ifndef NO_LOG
