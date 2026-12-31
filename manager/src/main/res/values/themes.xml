@@ -4,6 +4,8 @@
     <style name="Base.AppTheme.Light" parent="Theme.Material3.Light.Shizuku">
         <item name="android:statusBarColor">?android:colorBackground</item>
 
+        <!-- The generated palette shifts the seed color, use the exact brand red. -->
+        <item name="colorPrimary">@color/app_color_light</item>
         <item name="appColorPrimary">@color/app_color_light</item>
         <item name="homeCardStyle">@style/Card.Light</item>
 
