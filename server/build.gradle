@@ -6,8 +6,11 @@ plugins {
 
 android {
     namespace 'moe.shizuku.server'
+    defaultConfig {
+        buildConfigField 'int', 'VERSION_MINOR', "${rootProject.ext.versionMinor}"
+    }
     buildFeatures {
-        buildConfig = false
+        buildConfig = true
     }
 }
 

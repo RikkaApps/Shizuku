@@ -27,8 +27,11 @@ subprojects {
 apply from: 'api/manifest.gradle'
 def gitCommitId = 'git rev-parse --short HEAD'.execute([], project.rootDir).text.trim()
 def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
-def baseVersionName = "${api_version_major}.7.0"
+def minorVersion = 7
+def baseVersionName = "${api_version_major}.${minorVersion}.0"
 ext {
+    // Also reported by the running server, see server/build.gradle
+    versionMinor = minorVersion
     versionCode = gitCommitCount
     versionName = "${baseVersionName}.r${gitCommitCount}.${gitCommitId}"
 }
